@@ -4,7 +4,7 @@ A Software Engineering project by **Team fATE** to connect an MCP-compatible AI 
 
 ## Project status
 
-The Software Requirements Specification (SRS) and initial work distribution have been prepared. Implementation has not started. This repository currently provides the project overview and Git ignore rules; the features below are planned, not implemented.
+The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available; see [handoff.md](handoff.md). The features below are planned, not implemented.
 
 ## Planned features
 
@@ -35,7 +35,7 @@ Each member owns tests and documentation for their portion. The team will agree 
 - pytest for offline tests and Ruff for linting/formatting.
 - Local SQLite storage where persistence is required.
 
-Exact dependency versions and setup instructions will be added when the initial environment is tested. There is no runnable server yet.
+The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` but exposes no feature tools yet.
 
 ## Initial development steps
 
