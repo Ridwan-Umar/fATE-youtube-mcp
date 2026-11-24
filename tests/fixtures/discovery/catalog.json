@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "provenance": "Entirely synthetic offline metadata authored for fATE development. IDs only imitate canonical formats; do not request them from YouTube.",
+  "seed_video_id": "fATEvid0001",
+  "videos": [
+    {
+      "id": "fATEvid0001",
+      "title": "Python lists and loops",
+      "description": "Practice Python lists and loops with small examples.",
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": ["python", "lists", "loops"],
+      "category_id": "27",
+      "duration_seconds": 600,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0002",
+      "title": "Python loops practice",
+      "description": "Python lists and loops practice examples.",
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": ["python", "loops"],
+      "duration_seconds": 1200,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0003",
+      "title": "Python loops practice",
+      "description": "Python lists and loops practice examples.",
+      "channel_id": "UCBBBBBBBBBBBBBBBBBBBBBB",
+      "channel_name": "Synthetic Mixed Classroom",
+      "tags": ["python", "loops"],
+      "duration_seconds": 1200,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0004",
+      "title": "Bread baking basics",
+      "description": "Flour yeast dough oven recipes.",
+      "channel_id": "UCBBBBBBBBBBBBBBBBBBBBBB",
+      "channel_name": "Synthetic Mixed Classroom",
+      "tags": ["bread", "baking"],
+      "duration_seconds": 300,
+      "declared_audio_language": "hi",
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0005",
+      "title": "Python exercises",
+      "description": null,
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": null,
+      "duration_seconds": null,
+      "declared_audio_language": null,
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0006",
+      "title": "",
+      "description": "",
+      "channel_id": "UCBBBBBBBBBBBBBBBBBBBBBB",
+      "channel_name": "Synthetic Mixed Classroom",
+      "tags": [],
+      "duration_seconds": 60,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0007",
+      "title": "Python lists extended lesson",
+      "description": "Long practice session about Python lists and loops.",
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": ["python", "lists"],
+      "duration_seconds": 1500,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0008",
+      "title": "Python live practice",
+      "description": "Python loops live workshop.",
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": ["python"],
+      "duration_seconds": 600,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "live"
+    },
+    {
+      "id": "fATEvid0009",
+      "title": "Upcoming Python workshop",
+      "description": "Python lists workshop announcement.",
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": ["python"],
+      "duration_seconds": null,
+      "declared_audio_language": "en",
+      "availability": "available",
+      "live_status": "upcoming"
+    },
+    {
+      "id": "fATEvid0010",
+      "title": "Unavailable Python lesson",
+      "description": "Synthetic stale metadata for an unavailable item.",
+      "channel_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "channel_name": "Synthetic Python Classroom",
+      "tags": ["python"],
+      "duration_seconds": 600,
+      "declared_audio_language": "en",
+      "availability": "unavailable",
+      "live_status": "not_live"
+    },
+    {
+      "id": "fATEvid0011",
+      "title": "Python lesson with uncertain status",
+      "description": null,
+      "channel_id": "UCBBBBBBBBBBBBBBBBBBBBBB",
+      "channel_name": "Synthetic Mixed Classroom",
+      "tags": null,
+      "duration_seconds": null,
+      "declared_audio_language": null,
+      "availability": "unknown",
+      "live_status": "unknown"
+    }
+  ],
+  "channels": [
+    {
+      "id": "UCAAAAAAAAAAAAAAAAAAAAAA",
+      "name": "Synthetic Python Classroom",
+      "description": "Python programming practice with lists and loops.",
+      "uploads_playlist_id": "UUAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "id": "UCBBBBBBBBBBBBBBBBBBBBBB",
+      "name": "Synthetic Mixed Classroom",
+      "description": "A synthetic mixed-topic learning channel.",
+      "uploads_playlist_id": "UUBBBBBBBBBBBBBBBBBBBBBB"
+    },
+    {
+      "id": "UCCCCCCCCCCCCCCCCCCCCCCC",
+      "name": "Synthetic Empty Channel",
+      "description": null,
+      "uploads_playlist_id": null
+    }
+  ],
+  "scenarios": {
+    "seed_and_duplicates": ["fATEvid0001", "fATEvid0003", "fATEvid0002", "fATEvid0002"],
+    "equal_metadata": ["fATEvid0003", "fATEvid0002"],
+    "unrelated_topic": ["fATEvid0004"],
+    "missing_metadata": ["fATEvid0005"],
+    "no_text": ["fATEvid0006"],
+    "playlist_edges": ["fATEvid0002", "fATEvid0003", "fATEvid0004", "fATEvid0005", "fATEvid0007", "fATEvid0008", "fATEvid0009", "fATEvid0010", "fATEvid0011"]
+  }
+}
