@@ -98,11 +98,91 @@ Tests cover shared models → text preparation → real TF-IDF scorer → respon
 mocked scorer calls, budgets, exclusions, cold starts, errors, and repeated and
 concurrent calls for two accounts. Access checks reject mismatched snapshots and
 all non-authorised states before scoring. This service has no provider dependency
-and makes zero personal-data requests in every state. Actual denied-provider-call
-and cache-isolation tests remain mandatory when retrieval/caching are connected.
+and makes zero personal-data requests in every state. Session 5 below adds denied-provider-call tests with the shared fake. Real OAuth
+and cache-isolation verification remain pending.
 
-Still owned by Srijan: bounded personal-source retrieval, candidate acquisition
+Still owned by Srijan after Session 5: candidate acquisition
 coordination, MCP adapters, saved-interest statistics, temporal comparisons,
 `brain-refine`, `brain-query`, sourced research notes and full AT-03/04 evidence.
 No OAuth, cache, live YouTube call, MCP feature registration or final acceptance
-is claimed by this increment. See the [current handoff](fake-provider-session-4-handoff-srijan.md).
+is claimed by this increment. See the [current handoff](collection-session-5-handoff-ridwan.md).
+
+## Session 5 provider-backed collection
+
+Srijan, 26 November 2026, with AI assistance. `collect_sources(account, personal,
+public)` in `personalisation/collection.py` uses the existing `PersonalReader` and
+`PublicReader` interfaces. It returns `SourceSnapshot` for `build_profile` or
+`recommend_videos`. The tests use Kkshiteej's shared `FakeReadProvider`, including
+a complete two-account collection → profile → real scorer → recommendation test.
+There is no retrieval of recommendation candidates in this increment.
+
+Access is checked before any provider method. All four non-authorised states make
+zero invocations. Unknown accounts are rejected by the fake before a request is
+made. All state is local to a call; concurrent accounts do not share profiles.
+This establishes fixture behaviour, not OAuth identity or real cache isolation.
+
+Collection uses one 500-item budget, in likes → subscription IDs → playlist refs
+→ playlist entries order. Playlist refs **do count**, preventing an unbounded
+scan of empty playlists. Duplicates and unresolved IDs returned by personal lists
+consume budget before deduplication. Every personal list receives the remaining
+positive budget; no call is made with zero. Public metadata lookup resolves already
+counted IDs and does not double-count them. Duplicate refs are counted but opened
+only once. Metadata requests contain unique IDs and never exceed 500.
+`collection_item_count` records the actual consumed total, including refs; it is
+not a unique-video count. This budget is independent of the 100 scoring candidates.
+
+A collected empty list remains available with count zero. A source omitted because
+the budget is exhausted has zero accepted records and is marked truncated: this
+means incomplete coverage, **not** evidence that the source is empty. Failed or
+unavailable whole sources are marked unavailable, never also truncated.
+Provider pagination flags are retained. One unreadable playlist among readable
+ones gives partial/truncated playlist coverage; if all attempted playlists are
+unreadable and budget remains, the source is unavailable. When budget prevents
+attempting the rest, it stays truncated. Empty successfully read playlists count
+as readable. No global source budget or fair allocation across sources is implied.
+
+Only `UNAVAILABLE_ITEM` is recoverable. An unavailable likes/subscription/playlist
+listing makes that source unavailable. An unavailable channel lookup marks its
+subscription source unavailable; individual unresolved channels yield partial
+coverage. A failed video lookup retains the playlist's listed IDs as unavailable
+and marks playlist coverage truncated. Access, scope, quota, rate-limit and all
+other defined errors propagate immediately with their original recovery information;
+no later read is made and there are no retries. Timeouts/outages still require
+the team's missing shared error contract.
+
+The personalisation-owned snapshot adds backward-compatible default fields:
+`unavailable_channel_ids`, `unavailable_playlist_ids`, `fetched_video_ids`, and
+`collection_item_count`. Shared provider/models/scoring contracts are unchanged.
+`fetched_video_ids` includes listed playlist video IDs even when metadata resolution
+fails, so recommendations cannot reintroduce them. Missing channel, playlist and
+video totals are carried into profile/response `missing_fields` when nonzero.
+Available records still deduplicate under the existing profile rule.
+
+The snapshot timestamp is the latest timestamp from successful provider responses,
+not a like/watch time or proof of a simultaneous snapshot. If every attempted read
+raises recoverable failure, the fallback is current UTC collection-attempt time.
+Per-source timestamps and playlist event history are not retained by this profile
+collector; the later temporal-analysis service needs its own event records.
+
+## Progress against the main work distribution
+
+Assessment on 26 November 2026 against Person 3 in the parent workspace's
+`fATE_PROJECT_WORK_DISTRIBUTION.md`. Days are work packages, not claims of elapsed
+days or equal effort. This is not final SRS acceptance.
+
+| Planned day | Current evidence and remaining work |
+|---|---|
+| 1: profile/report contracts and two-account fixtures | Profile contract and fixtures complete; analytical report contract/manual statistics expectations pending |
+| 2: collection, deduplication, limits, coverage | Complete against the shared fake provider in Session 5 |
+| 3: profiles and explainable recommendations | Offline core complete with supplied candidates; candidate acquisition and tool integration remain |
+| 4: counts, medians and duration bins | Pending |
+| 5: comparisons, cold starts and partial data | Cold starts/partial sources covered; temporal comparisons and history evidence pending |
+| 6: MCP adapters and both brain skills | Pending |
+| 7: isolation and analytical docs/evidence | Fixture account isolation covered; analytical documentation, tool/live/cache evidence and final AT-03/04 acceptance pending |
+
+The strongest completed portion is the Day 2–3 offline core, with parts of Days 1,
+5 and 7. A percentage would imply unmeasured effort equivalence. Remaining supporting
+work includes three sourced notes, a distilled-note-linked design decision,
+brain-refine/query evaluations, requirement/issue/PR/test/skill/note links and human
+review. Existing CI is initial coverage only. Incremental commits are evidence of
+actual work, not substitutes for these deliverables.
