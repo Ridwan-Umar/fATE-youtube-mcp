@@ -2,6 +2,7 @@
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from youtube_mcp.config import MAX_PERSONAL_SOURCE_ITEMS
 from youtube_mcp.errors import ErrorCategory, YouTubeMcpError
 from youtube_mcp.models import AccessState, AccountContext, Channel, Source, Video
 
@@ -18,6 +19,10 @@ class SourceSnapshot(BaseModel):
     subscriptions: tuple[Channel, ...] = ()
     playlists: tuple[Video, ...] = ()
     unavailable_video_ids: frozenset[str] = frozenset()
+    unavailable_channel_ids: frozenset[str] = frozenset()
+    unavailable_playlist_ids: frozenset[str] = frozenset()
+    fetched_video_ids: frozenset[str] = frozenset()
+    collection_item_count: int = Field(default=0, ge=0, le=MAX_PERSONAL_SOURCE_ITEMS)
     unavailable_sources: frozenset[Source] = frozenset()
     truncated_sources: frozenset[Source] = frozenset()
     collected_at: AwareDatetime
