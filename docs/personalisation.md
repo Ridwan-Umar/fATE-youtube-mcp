@@ -105,7 +105,7 @@ Still owned by Srijan after Session 5: candidate acquisition
 coordination, MCP adapters, saved-interest statistics, temporal comparisons,
 `brain-refine`, `brain-query`, sourced research notes and full AT-03/04 evidence.
 No OAuth, cache, live YouTube call, MCP feature registration or final acceptance
-is claimed by this increment. See the [current handoff](collection-session-5-handoff-ridwan.md).
+is claimed by this increment. See the [current handoff](candidates-session-6-handoff-srijan.md).
 
 ## Session 5 provider-backed collection
 
