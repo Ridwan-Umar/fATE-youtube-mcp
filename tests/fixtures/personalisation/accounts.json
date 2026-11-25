@@ -1,0 +1,39 @@
+{
+  "provenance": "Entirely synthetic, offline account/source metadata. Never request these IDs from YouTube.",
+  "collected_at": "2026-11-25T12:00:00Z",
+  "accounts": [
+    {
+      "account_id": "synthetic-account-a",
+      "likes": [
+        {"id": "a-liked", "title": "Python loops", "description": "Python practice", "tags": ["python"], "channel_id": "a-channel", "channel_name": "Code", "availability": "available"}
+      ],
+      "playlists": [
+        {"id": "a-liked", "title": "Python loops", "description": "Python practice", "tags": ["python"], "channel_id": "a-channel", "channel_name": "Code", "availability": "available"},
+        {"id": "a-saved", "title": "Lists exercises", "channel_id": "a-channel", "channel_name": "Code", "availability": "available"}
+      ],
+      "subscriptions": [{"id": "a-channel", "name": "Programming", "description": "Algorithms tutorials"}],
+      "unavailable_video_ids": ["a-deleted"],
+      "unavailable_sources": [],
+      "truncated_sources": ["playlists"],
+      "expected_unique_videos": 2
+    },
+    {
+      "account_id": "synthetic-account-b",
+      "likes": [
+        {"id": "b-liked", "title": "Bread baking", "description": "Flour yeast dough", "tags": ["bread"], "channel_id": "b-channel", "channel_name": "Kitchen", "availability": "available"}
+      ],
+      "playlists": [],
+      "subscriptions": [{"id": "b-channel", "name": "Cooking", "description": "Oven recipes"}],
+      "unavailable_video_ids": [],
+      "unavailable_sources": ["playlists"],
+      "truncated_sources": [],
+      "expected_unique_videos": 1
+    }
+  ],
+  "candidates": [
+    {"id": "candidate-code", "title": "Python loops practice", "channel_id": "other-code", "channel_name": "Coding", "availability": "available"},
+    {"id": "candidate-bread", "title": "Bread flour yeast recipes", "channel_id": "other-food", "channel_name": "Food", "availability": "available"},
+    {"id": "candidate-blank", "title": "", "channel_id": "unknown", "channel_name": "", "availability": "unknown"},
+    {"id": "candidate-deleted", "title": "Python bread", "channel_id": "unknown", "channel_name": "", "availability": "unavailable"}
+  ]
+}
