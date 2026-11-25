@@ -24,7 +24,9 @@ class InterestProfile(BaseModel):
 def build_profile(account: AccountContext, snapshot: SourceSnapshot) -> InterestProfile:
     require_access(account, snapshot.account_id)
     # Even fetched items outside the text budget must never become new recommendations.
-    source_ids = frozenset(v.id for v in (*snapshot.likes, *snapshot.playlists))
+    source_ids = snapshot.fetched_video_ids | frozenset(
+        v.id for v in (*snapshot.likes, *snapshot.playlists)
+    )
     unavailable_ids = snapshot.unavailable_video_ids | frozenset(
         v.id
         for v in (*snapshot.likes, *snapshot.playlists)
@@ -36,6 +38,12 @@ def build_profile(account: AccountContext, snapshot: SourceSnapshot) -> Interest
     channels = {}
     remaining = MAX_PERSONAL_SOURCE_ITEMS
     missing = {"video_description": 0, "video_tags": 0, "channel_description": 0}
+    if snapshot.unavailable_video_ids:
+        missing["unavailable_videos"] = len(snapshot.unavailable_video_ids)
+    if snapshot.unavailable_channel_ids:
+        missing["unavailable_channels"] = len(snapshot.unavailable_channel_ids)
+    if snapshot.unavailable_playlist_ids:
+        missing["unavailable_playlists"] = len(snapshot.unavailable_playlist_ids)
     for source in (Source.LIKES, Source.SUBSCRIPTIONS, Source.PLAYLISTS):
         if source in snapshot.unavailable_sources:
             continue
