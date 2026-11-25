@@ -5,7 +5,7 @@
 - **Review status:** Implemented against the Session 1 proposal. Specific interface agreement from Srijan and Aditya has not been recorded; coordinate changes before altering it.
 - **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Candidate retrieval, full discovery workflows and MCP tools remain unimplemented.
 
-This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](personalisation-session-3-handoff-kkshiteej.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
+This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](fake-provider-session-4-handoff-srijan.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
 
 ## Interface
 
@@ -37,7 +37,7 @@ The scorer is synchronous, makes no provider calls, performs no writes and does 
 - **Playlist planning:** Aditya supplies the requested topic or seed metadata and eligible candidates. Aditya owns duration/language/availability constraints, item selection, proposals and confirmation.
 - **Provider:** Kkshiteej supplies metadata retrieval and later the shared fake provider. Search order is not a similarity score.
 
-Use `video_to_document` from `youtube_mcp.discovery.text` for consistent video preparation. It preserves the input ID and does not filter eligibility. The [runnable example](../examples/score_fixture_videos.py) and [current team handoff](personalisation-session-3-handoff-kkshiteej.md) use the real helper and scorer.
+Use `video_to_document` from `youtube_mcp.discovery.text` for consistent video preparation. It preserves the input ID and does not filter eligibility. The [runnable example](../examples/score_fixture_videos.py) and [current team handoff](fake-provider-session-4-handoff-srijan.md) use the real helper and scorer.
 
 ## Implemented behaviour
 

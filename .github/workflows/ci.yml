@@ -1,0 +1,52 @@
+# Initial CI: build, lint and offline tests in the locked environment.
+# Still required by the SRS and not covered here: secret scanning, SKILL.md
+# frontmatter/naming validation, and brain-note schema and link validation.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs uv; uv reads .python-version for Python 3.12.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.12.3"
+
+      - name: Install the locked environment
+        run: uv sync --locked
+
+      - name: Build
+        run: uv build
+
+      - name: Lint
+        run: uv run --locked ruff check .
+
+      - name: Check formatting
+        run: uv run --locked ruff format --check .
+
+      # Fixtures only. No YouTube credentials are configured or needed.
+      - name: Test
+        run: uv run --locked pytest
+
+      - name: Run the offline examples
+        run: |
+          uv run --locked python examples/score_fixture_videos.py
+          uv run --locked python examples/recommend_fixture_videos.py
+          uv run --locked python examples/score_fake_provider_videos.py

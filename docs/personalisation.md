@@ -105,4 +105,4 @@ Still owned by Srijan: bounded personal-source retrieval, candidate acquisition
 coordination, MCP adapters, saved-interest statistics, temporal comparisons,
 `brain-refine`, `brain-query`, sourced research notes and full AT-03/04 evidence.
 No OAuth, cache, live YouTube call, MCP feature registration or final acceptance
-is claimed by this increment. See the [current handoff](personalisation-session-3-handoff-kkshiteej.md).
+is claimed by this increment. See the [current handoff](fake-provider-session-4-handoff-srijan.md).
