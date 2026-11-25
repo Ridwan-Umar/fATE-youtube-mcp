@@ -4,7 +4,7 @@ A Software Engineering project by **Team fATE** to connect an MCP-compatible AI 
 
 ## Project status
 
-The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer and fixture examples. Start with the [current team handoff](docs/discovery-session-2-handoff-srijan.md) for setup, shared contracts and Srijan's next tasks. It is the repository's single current handoff; earlier versions remain in Git history. The end-user features below are still planned; the server exposes no feature tools yet.
+The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Start with the [current team handoff](docs/personalisation-session-3-handoff-kkshiteej.md) for setup, shared contracts and Kkshiteej's next fake-provider/CI increment. It is the repository's single current handoff; earlier versions remain in Git history. The end-user features below are still planned; the server exposes no feature tools yet.
 
 ## Planned features
 
@@ -35,7 +35,7 @@ Each member owns tests and documentation for their portion. The team will agree 
 - pytest for offline tests and Ruff for linting/formatting.
 - Local SQLite storage where persistence is required.
 
-Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. It scores synthetic metadata without API credentials and is not a completed recommendation or playlist workflow.
+Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. Run `uv run python examples/recommend_fixture_videos.py` for the offline two-account recommendation workflow. Both examples use synthetic metadata without API credentials. See [personalisation](docs/personalisation.md) for its rules and remaining scope.
 
 The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` but exposes no feature tools yet.
 
