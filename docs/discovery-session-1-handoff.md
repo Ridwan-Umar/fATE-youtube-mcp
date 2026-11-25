@@ -1,5 +1,7 @@
 # Ridwan's first-session discovery handoff
 
+This records the Session 1 milestone. For the working scorer and current continuation instructions, read the [Session 2 handoff for Srijan](discovery-session-2-handoff-srijan.md).
+
 - **Date:** 25 November 2026
 - **Owner:** Ridwan — Person 2
 - **For:** Srijan — Person 3, Aditya — Person 4, and Kkshiteej — Person 1

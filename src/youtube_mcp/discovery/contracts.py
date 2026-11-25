@@ -1,4 +1,4 @@
-"""Proposed scoring types for team review; no scoring algorithm is implemented here."""
+"""Shared scoring types; TfidfMetadataScorer implements the session-one interface."""
 
 from collections.abc import Sequence
 from typing import Protocol
@@ -28,9 +28,9 @@ class SimilarityScore(BaseModel):
 class MetadataScorer(Protocol):
     """Synchronous, provider-free interface; see docs/discovery-scoring-contract.md.
 
-    Implementations will return one result per unique candidate in ranking order.
-    This protocol only declares the interface. Tests may use an autospecced mock;
-    there is intentionally no default scorer or production placeholder result.
+    Implementations return one result per unique candidate in ranking order.
+    Inject TfidfMetadataScorer for real scoring or an autospecced mock for isolated
+    orchestration tests. The protocol itself only declares the interface.
     """
 
     def score(
