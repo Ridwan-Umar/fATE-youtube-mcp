@@ -4,7 +4,7 @@ A Software Engineering project by **Team fATE** to connect an MCP-compatible AI 
 
 ## Project status
 
-The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available; see [handoff.md](handoff.md). Ridwan's Session 2 adds a reusable offline metadata scorer, fixture examples and a [handoff for Srijan](docs/discovery-session-2-handoff-srijan.md). The end-user features below are still planned; the server exposes no feature tools yet.
+The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer and fixture examples. Start with the [current team handoff](docs/discovery-session-2-handoff-srijan.md) for setup, shared contracts and Srijan's next tasks. It is the repository's single current handoff; earlier versions remain in Git history. The end-user features below are still planned; the server exposes no feature tools yet.
 
 ## Planned features
 

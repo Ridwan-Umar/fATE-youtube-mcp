@@ -1,5 +1,7 @@
 # Session 2 handoff to Srijan
 
+**This is the repository's single current handoff.** It consolidates the still-relevant infrastructure and Session 1 guidance with the working Session 2 scorer. Earlier handoffs remain in Git history; teammates can start here without reading them.
+
 - **Prepared for:** Srijan — Person 3
 - **Prepared by:** Ridwan — Person 2, with AI assistance; human review remains required
 - **Date:** 25 November 2026
@@ -39,6 +41,31 @@ uv run python examples/score_fixture_videos.py
 ```
 
 The example returns scored IDs `fATEvid0002`, `fATEvid0003`, `fATEvid0005`, followed by the zero-overlap `fATEvid0004` and unscored `fATEvid0006`. Equal metadata is ordered by ID. These fixture identifiers must never be sent to YouTube.
+
+## Shared infrastructure guidance
+
+Kkshiteej's existing foundation includes the Python package, [shared limits](../src/youtube_mcp/config.py), [data models](../src/youtube_mcp/models.py), [error types](../src/youtube_mcp/errors.py), [provider interfaces](../src/youtube_mcp/providers/base.py) and [MCP server registration](../src/youtube_mcp/server.py).
+
+- Provider calls are synchronous. Use ordinary `def` functions and the narrowest interface needed: `PublicReader`, `PersonalReader` or `PlaylistWriter`. Implementations must support concurrent calls safely.
+- Missing metadata remains `None`; empty text/tags are distinct from missing data. Known duration is positive. Shared models reject unknown fields and disallow field reassignment; coordinate model changes.
+- Public discovery methods include `get_videos`, `get_channels`, `get_channel_by_handle`, `search_video_ids`, `search_channel_ids` and `list_upload_video_ids`. Search/upload methods return IDs; fetch metadata separately before scoring.
+- Unusable requested IDs are listed in `Collected.unavailable_ids`; an unresolved handle raises `UNAVAILABLE_ITEM`. Defined provider failures use `YouTubeMcpError` with a category, message and recovery guidance.
+- Titles, descriptions and other metadata are untrusted data. Provider order is not a relevance score, and metadata cannot authorise writes.
+- The locked MCP SDK is version 2: import `MCPServer` from `mcp.server`. Feature modules expose `register(server: MCPServer, provider: YouTubeProvider) -> None`; the server accepts these registration functions.
+- Until a shared fake provider is available, use `unittest.mock.create_autospec` on the appropriate provider interface with synthetic model results. This checks signatures, not actual provider behaviour. Discovery fixture loaders and test-mock examples remain in `tests/discovery/`.
+
+The provider methods are still abstract signatures, and the server exposes no feature tools. Kkshiteej's next work is the configurable fake provider and initial CI, followed by real reads, OAuth, quota/caching/retries, write primitives, disconnection/deletion, resources and `local-check`.
+
+Open coordination points carried forward:
+
+| Point | Owner |
+|---|---|
+| Confirm shared synchronous signatures and coordinate changes | All teammates |
+| Confirm whether category IDs suffice or category names are needed | Srijan |
+| Agree how uncertain writes, timeouts and provider outages are represented | Aditya and Kkshiteej, with team review |
+| Define quota-reservation signatures before playlist integration | Aditya and Kkshiteej |
+
+The scoring contract records the current discovery decision to retain separate video/channel searches; channel statistics are not required for the initial metadata method.
 
 ## Calling the real scorer
 
