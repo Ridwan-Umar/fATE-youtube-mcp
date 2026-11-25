@@ -1,0 +1,51 @@
+"""Fake provider reads, shared models and real metadata scoring; no network or credentials."""
+
+import json
+from pathlib import Path
+
+from youtube_mcp.discovery.similarity import TfidfMetadataScorer
+from youtube_mcp.discovery.text import video_to_document
+from youtube_mcp.models import Video
+from youtube_mcp.providers.base import PublicReader
+from youtube_mcp.providers.fake import FakeListing, FakePublicData, FakeReadProvider
+
+# Any timezone-aware value; fixed so that repeated runs print the same output.
+COLLECTED_AT = "2026-11-25T12:00:00Z"
+
+
+def build_provider() -> FakeReadProvider:
+    root = Path(__file__).resolve().parents[1]
+    catalog = json.loads(
+        (root / "tests/fixtures/discovery/catalog.json").read_text(encoding="utf-8")
+    )
+    candidates = ("fATEvid0004", "fATEvid0003", "fATEvid0002", "fATEvid0006", "fATEvid0010")
+    return FakeReadProvider(
+        collected_at=COLLECTED_AT,
+        public=FakePublicData(
+            videos=tuple(Video.model_validate(record) for record in catalog["videos"]),
+            video_searches={"python loops": FakeListing(items=candidates)},
+        ),
+    )
+
+
+def score_search(provider: PublicReader, seed_id: str, query: str) -> dict:
+    """Connect existing modules only; this is not the FR-1 candidate strategy."""
+    (seed,) = provider.get_videos([seed_id]).items
+    found = provider.search_video_ids(query, 5)
+    candidates = provider.get_videos(found.items)
+    documents = tuple(video_to_document(video) for video in candidates.items)
+    scores = TfidfMetadataScorer().score(video_to_document(seed).text, documents)
+    return {
+        "scores": [score.model_dump(mode="json") for score in scores],
+        "unavailable_ids": candidates.unavailable_ids,
+        "coverage": candidates.coverage.model_dump(mode="json"),
+    }
+
+
+def main() -> None:
+    provider = build_provider()
+    print(json.dumps(score_search(provider, "fATEvid0001", "python loops"), indent=2))
+
+
+if __name__ == "__main__":
+    main()
