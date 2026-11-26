@@ -4,7 +4,7 @@ A Software Engineering project by **Team fATE** to connect an MCP-compatible AI 
 
 ## Project status
 
-The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Kkshiteej's Session 4 adds a configurable [fake provider](docs/fake-provider.md) for offline reads and initial CI. Srijan's Session 5 adds bounded personal-source collection through those read interfaces. Ridwan's Session 6 adds [bounded public video-candidate retrieval](docs/discovery-candidates.md). Start with the [current team handoff](docs/candidates-session-6-handoff-srijan.md) for Srijan's next candidate-acquisition integration task. It is the repository's single current handoff; earlier versions remain in Git history. The end-user features below are still planned; the server exposes no feature tools yet.
+The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Kkshiteej's Session 4 adds a configurable [fake provider](docs/fake-provider.md) for offline reads and initial CI. Srijan's Session 5 adds bounded personal-source collection through those read interfaces. Ridwan's Session 6 adds [bounded public video-candidate retrieval](docs/discovery-candidates.md). Srijan's Session 7 connects collection, explicit-topic retrieval and recommendations in one offline workflow. Start with the [current team handoff](docs/workflow-session-7-handoff-aditya.md) for Aditya's next playlist-constraint increment. It is the repository's single current handoff; earlier versions remain in Git history. The end-user features below are still planned; the server exposes no feature tools yet.
 
 ## Planned features
 
@@ -46,3 +46,5 @@ The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lo
 3. Add small, tested increments for each feature.
 
 Credentials, OAuth tokens and real private account data must stay outside the repository. Automated tests will use synthetic fixtures rather than live YouTube requests.
+
+Run `uv run python examples/recommend_topic_fixture.py` for the complete offline explicit-topic recommendation example.

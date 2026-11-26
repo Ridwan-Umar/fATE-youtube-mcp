@@ -82,8 +82,8 @@ without usable tokens maps `INSUFFICIENT_DATA` to an empty response with recover
 guidance and the original error information. No eligible candidates or no
 positive matches produce distinct guidance. Other defined scorer failures
 propagate unchanged, including category and recovery, for a future MCP adapter.
-Provider failures are outside this offline service; collection and error mapping
-must be implemented and tested with the future provider adapter.
+Provider failures are outside the supplied-candidate ranking function. Session 5
+implements collection error handling; Session 7 below connects candidate retrieval.
 
 ## Run and remaining scope
 
@@ -101,11 +101,10 @@ all non-authorised states before scoring. This service has no provider dependenc
 and makes zero personal-data requests in every state. Session 5 below adds denied-provider-call tests with the shared fake. Real OAuth
 and cache-isolation verification remain pending.
 
-Still owned by Srijan after Session 5: candidate acquisition
-coordination, MCP adapters, saved-interest statistics, temporal comparisons,
+Still owned by Srijan after Session 7: automatic topic-selection policy, MCP adapters, saved-interest statistics, temporal comparisons,
 `brain-refine`, `brain-query`, sourced research notes and full AT-03/04 evidence.
 No OAuth, cache, live YouTube call, MCP feature registration or final acceptance
-is claimed by this increment. See the [current handoff](candidates-session-6-handoff-srijan.md).
+is claimed by this increment. See the [current handoff](workflow-session-7-handoff-aditya.md).
 
 ## Session 5 provider-backed collection
 
@@ -139,7 +138,8 @@ Provider pagination flags are retained. One unreadable playlist among readable
 ones gives partial/truncated playlist coverage; if all attempted playlists are
 unreadable and budget remains, the source is unavailable. When budget prevents
 attempting the rest, it stays truncated. Empty successfully read playlists count
-as readable. No global source budget or fair allocation across sources is implied.
+as readable. The combined budget does not guarantee a fair allocation between sources; earlier
+sources can consume it before later sources are attempted.
 
 Only `UNAVAILABLE_ITEM` is recoverable. An unavailable likes/subscription/playlist
 listing makes that source unavailable. An unavailable channel lookup marks its
@@ -166,7 +166,7 @@ collector; the later temporal-analysis service needs its own event records.
 
 ## Progress against the main work distribution
 
-Assessment on 26 November 2026 against Person 3 in the parent workspace's
+Assessment after Session 7 on 26 November 2026 against Person 3 in the parent workspace's
 `fATE_PROJECT_WORK_DISTRIBUTION.md`. Days are work packages, not claims of elapsed
 days or equal effort. This is not final SRS acceptance.
 
@@ -174,11 +174,11 @@ days or equal effort. This is not final SRS acceptance.
 |---|---|
 | 1: profile/report contracts and two-account fixtures | Profile contract and fixtures complete; analytical report contract/manual statistics expectations pending |
 | 2: collection, deduplication, limits, coverage | Complete against the shared fake provider in Session 5 |
-| 3: profiles and explainable recommendations | Offline core complete with supplied candidates; candidate acquisition and tool integration remain |
+| 3: profiles and explainable recommendations | Offline explicit-topic collection/search/ranking workflow complete in Session 7; automatic topic selection and MCP integration remain |
 | 4: counts, medians and duration bins | Pending |
 | 5: comparisons, cold starts and partial data | Cold starts/partial sources covered; temporal comparisons and history evidence pending |
 | 6: MCP adapters and both brain skills | Pending |
-| 7: isolation and analytical docs/evidence | Fixture account isolation covered; analytical documentation, tool/live/cache evidence and final AT-03/04 acceptance pending |
+| 7: isolation and analytical docs/evidence | Concurrent two-account workflow and denied-access fixtures covered; analytical documentation, tool/live/cache evidence and final AT-03/04 acceptance pending |
 
 The strongest completed portion is the Day 2–3 offline core, with parts of Days 1,
 5 and 7. A percentage would imply unmeasured effort equivalence. Remaining supporting
@@ -186,3 +186,61 @@ work includes three sourced notes, a distilled-note-linked design decision,
 brain-refine/query evaluations, requirement/issue/PR/test/skill/note links and human
 review. Existing CI is initial coverage only. Incremental commits are evidence of
 actual work, not substitutes for these deliverables.
+
+## Session 7 explicit-topic workflow
+
+Srijan, 26 November 2026, with AI assistance. The new entry point is
+`recommend_for_topic(account, topic, personal, public, *, limit=20,
+max_candidates=100, scorer=None)` in `personalisation/workflow.py`.
+
+It validates access, a nonblank topic and integer limits before any reads;
+booleans are rejected as limits. It collects sources once, builds the profile,
+retrieves candidates, then calls the existing recommendation function with the
+same snapshot. The default scorer is the real `TfidfMetadataScorer`; an injected
+scorer must follow the existing `MetadataScorer` contract.
+
+Blank profiles skip search. Nonblank profiles use `scorer.score(text, ())` to
+validate token availability without fitting a candidate corpus. `INSUFFICIENT_DATA`
+returns seed/topic guidance without search; other errors propagate. Actual
+candidates are scored once after retrieval. The preflight's empty results are
+never merged with ranking scores. The recommendation helper rebuilds the profile
+without repeating collection. No retries or refill searches are added.
+
+Only the trimmed explicit topic goes to public search, never private profile
+text. Retrieval excludes `profile.source_video_ids | profile.unavailable_video_ids`.
+The 100-candidate cap applies before exclusions and remains separate from the
+500 personal-source budget and 1–20 result limit. Automatic topic selection from
+interests is still a future policy.
+
+`TopicRecommendations` contains topic, status, warnings, the original
+`RecommendationResult` and the complete `VideoCandidates` retrieval result.
+Source, retrieval and ranking counts are separate; do not add them together.
+Search/lookup coverage, timestamps, truncation, raw/requested IDs, duplicates,
+exclusions, unavailable IDs and unresolved IDs are preserved.
+
+| Status | Meaning |
+|---|---|
+| `empty_profile` | No profile text; search skipped, retrieval is `None` |
+| `insufficient_profile` | No usable scorer tokens; search skipped, error retained |
+| `search_unavailable` | Unavailable search, not a successful empty search |
+| `lookup_unavailable` | Candidate metadata source unavailable |
+| `no_candidates` | No usable candidates after retrieval/filtering; inspect diagnostics |
+| `no_matches` | No positive matches; zero-overlap and unscored counts stay distinct |
+| `ranked` | Positive lexical matches, possibly from incomplete sources |
+
+Warnings disclose incomplete personal sources, truncated retrieval and missing
+candidate metadata. An all-unscored set has insufficient-text guidance; evaluated
+zero overlap remains separate. Fatal provider errors propagate without retry.
+
+Run `uv run python examples/recommend_topic_fixture.py`: account A returns
+`candidate-code`, B returns `candidate-bread`. Everything is synthetic; do not
+request these generated links. Tests cross collection → explicit search → metadata
+retrieval → real scoring → response construction for two accounts concurrently.
+Existing CI runs the full suite (including workflow tests) and its previous three
+examples; the fourth example is currently a local check.
+
+This completes the explicit-topic offline recommendation path. It does not add
+an MCP tool or a live-safe wrapper. OAuth/scopes, whole-workflow quota reservation,
+deadlines/retries, caches and real-client verification remain dependencies. The
+internal account context is not proof of identity. Shared interfaces, dependencies
+and scorer implementation remain unchanged.
