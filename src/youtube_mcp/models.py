@@ -4,6 +4,8 @@ from enum import StrEnum
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, NonNegativeInt, model_validator
 
+from youtube_mcp.errors import ErrorInfo
+
 
 class _Contract(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -112,3 +114,32 @@ class Collected[T](_Contract):
     # Requested IDs for which no usable item was returned.
     unavailable_ids: tuple[str, ...] = ()
     coverage: Coverage
+
+
+class WriteStatus(StrEnum):
+    """What the provider knows about one write attempt after its request was made."""
+
+    # YouTube confirmed the change and returned its ID.
+    SUCCEEDED = "succeeded"
+    # YouTube answered with an error, so no change was made.
+    FAILED = "failed"
+    # No answer arrived (timeout or lost connection). The change may or may not exist.
+    UNCERTAIN = "uncertain"
+
+
+class WriteResult(_Contract):
+    """Outcome of one write attempt. Never retried automatically, whatever the status."""
+
+    status: WriteStatus
+    # Present exactly when the status is SUCCEEDED.
+    remote_id: str | None = Field(default=None, min_length=1)
+    # Present exactly when the status is FAILED.
+    error: ErrorInfo | None = None
+
+    @model_validator(mode="after")
+    def _fields_match_status(self) -> "WriteResult":
+        if (self.remote_id is not None) != (self.status == WriteStatus.SUCCEEDED):
+            raise ValueError("remote_id is required for, and only for, a succeeded write")
+        if (self.error is not None) != (self.status == WriteStatus.FAILED):
+            raise ValueError("error is required for, and only for, a failed write")
+        return self

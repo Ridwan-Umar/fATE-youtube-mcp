@@ -15,6 +15,7 @@ Rules for every implementation:
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
+from youtube_mcp.infrastructure.quota import QuotaReservation
 from youtube_mcp.models import (
     AccountContext,
     Channel,
@@ -22,6 +23,7 @@ from youtube_mcp.models import (
     PlaylistItem,
     PlaylistRef,
     Video,
+    WriteResult,
 )
 
 
@@ -91,21 +93,49 @@ class PersonalReader(ABC):
 class PlaylistWriter(ABC):
     """Low-level writes. Confirmation and recovery policy belong to the playlist module.
 
-    These methods never retry automatically. Reporting of uncertain outcomes is still to be
-    agreed with the playlist owner.
+    Contract (docs/provider-writes-and-quota.md):
+
+    - Steps run in order: access, input, reservation charge, request. A failure in the
+      first three raises ``YouTubeMcpError`` and makes no request; nothing is charged for
+      an access or input failure.
+    - Once the request is made, the method returns a ``WriteResult`` instead of raising:
+      ``SUCCEEDED`` with the remote ID, ``FAILED`` with the error YouTube reported, or
+      ``UNCERTAIN`` when no answer arrived. Only read evidence or manual inspection can
+      settle an uncertain write.
+    - Every attempt is charged to ``reservation``, which must belong to ``account``.
+    - These methods never retry. A caller that retries must have planned that attempt in
+      its reservation.
     """
 
     @abstractmethod
     def create_playlist(
-        self, account: AccountContext, title: str, description: str, privacy: str
-    ) -> str:
-        """Create one empty playlist and return its ID."""
+        self,
+        account: AccountContext,
+        title: str,
+        description: str,
+        privacy: str,
+        *,
+        reservation: QuotaReservation,
+    ) -> WriteResult:
+        """Create one empty playlist; a succeeded result carries the playlist ID.
+
+        ``privacy`` is ``private``, ``unlisted`` or ``public``. Charges ``create_playlist``.
+        """
 
     @abstractmethod
     def insert_playlist_item(
-        self, account: AccountContext, playlist_id: str, video_id: str, position: int
-    ) -> str:
-        """Insert one video at a zero-based position and return the playlist-item ID."""
+        self,
+        account: AccountContext,
+        playlist_id: str,
+        video_id: str,
+        position: int,
+        *,
+        reservation: QuotaReservation,
+    ) -> WriteResult:
+        """Insert one video at a zero-based position; success carries the playlist-item ID.
+
+        Charges ``insert_playlist_item``.
+        """
 
 
 class YouTubeProvider(PublicReader, PersonalReader, PlaylistWriter):

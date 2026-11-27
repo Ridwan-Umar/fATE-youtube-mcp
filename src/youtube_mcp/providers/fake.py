@@ -1,7 +1,9 @@
-"""Configurable offline reads for development and tests; see docs/fake-provider.md.
+"""Configurable offline provider for development and tests; see docs/fake-provider.md.
 
-Implements the read interfaces only. Writes wait for the agreed confirmation and
-uncertain-outcome contract. No network access, credentials, quota costs or cache.
+``FakeReadProvider`` implements the read interfaces only, so a reading feature cannot write
+by accident. ``FakeProvider`` adds the playlist writes, charged to a quota reservation and
+following the outcome contract in docs/provider-writes-and-quota.md. No network access,
+credentials or cache.
 """
 
 import threading
@@ -12,6 +14,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 
 from youtube_mcp.config import MAX_CANDIDATE_VIDEOS, MAX_PERSONAL_SOURCE_ITEMS
 from youtube_mcp.errors import ErrorCategory, ErrorInfo, YouTubeMcpError
+from youtube_mcp.infrastructure.quota import QuotaReservation
 from youtube_mcp.models import (
     AccessState,
     AccountContext,
@@ -23,11 +26,15 @@ from youtube_mcp.models import (
     PlaylistRef,
     Source,
     Video,
+    WriteResult,
+    WriteStatus,
 )
-from youtube_mcp.providers.base import PersonalReader, PublicReader
+from youtube_mcp.providers.base import PersonalReader, PlaylistWriter, PublicReader, YouTubeProvider
 
 READ_METHODS = PublicReader.__abstractmethods__ | PersonalReader.__abstractmethods__
 PERSONAL_METHODS = PersonalReader.__abstractmethods__
+WRITE_METHODS = PlaylistWriter.__abstractmethods__
+PLAYLIST_PRIVACY = frozenset({"private", "unlisted", "public"})
 
 _OPTIONAL_FIELDS: dict[type, tuple[str, tuple[str, ...]]] = {
     Video: (
@@ -89,6 +96,10 @@ class CallOutcome(StrEnum):
     INJECTED_FAILURE = "injected_failure"
     UNAVAILABLE = "unavailable"
     RETURNED = "returned"
+    # Writes only.
+    QUOTA_REFUSED = "quota_refused"
+    WRITE_FAILED = "write_failed"
+    UNCERTAIN = "uncertain"
 
 
 class CallRecord(_Config):
@@ -104,6 +115,8 @@ class CallRecord(_Config):
     request_made: bool
     # The account's own stored records were read.
     personal_data_accessed: bool
+    # A write changed the fake's remote state, whether or not the caller was told.
+    remote_effect: bool = False
 
 
 class _Call:
@@ -112,6 +125,7 @@ class _Call:
     outcome = CallOutcome.RETURNED
     request_made = False
     personal_data_accessed = False
+    remote_effect = False
 
 
 class _Failure:
@@ -334,6 +348,7 @@ class FakeReadProvider(PublicReader, PersonalReader):
                 error_category=category,
                 request_made=call.request_made,
                 personal_data_accessed=call.personal_data_accessed,
+                remote_effect=call.remote_effect,
             )
             with self._lock:
                 self._log.append(record)
@@ -454,6 +469,287 @@ class FakeReadProvider(PublicReader, PersonalReader):
                 collected_at=self._collected_at,
             ),
         )
+
+
+class WriteFault(StrEnum):
+    """How an injected write attempt ends after its request is made."""
+
+    # YouTube answers with an error. Nothing changes; the result is FAILED.
+    FAIL = "fail"
+    # No answer, and the change was never made. The result is UNCERTAIN.
+    TIMEOUT_BEFORE_EFFECT = "timeout_before_effect"
+    # No answer, but the change was made. The result is UNCERTAIN.
+    TIMEOUT_AFTER_EFFECT = "timeout_after_effect"
+
+
+class _WriteFault:
+    def __init__(
+        self,
+        method: str,
+        fault: WriteFault,
+        info: ErrorInfo | None,
+        account_id: str | None,
+        times: int | None,
+    ):
+        self.method = method
+        self.fault = fault
+        self.info = info
+        self.account_id = account_id
+        self.remaining = times
+
+    def matches(self, method: str, account_id: str | None) -> bool:
+        return self.method == method and self.account_id in (None, account_id)
+
+
+class _WrittenPlaylist:
+    def __init__(self, ref: PlaylistRef, description: str, privacy: str):
+        self.ref = ref
+        self.description = description
+        self.privacy = privacy
+        self.items: list[PlaylistItem] = []
+
+
+class FakeProvider(FakeReadProvider, YouTubeProvider):
+    """Complete fake: the configured reads plus playlist writes held in memory.
+
+    Created playlists and inserted items appear in later ``list_playlists`` and
+    ``list_playlist_items`` reads for the same account only, so tests can settle an
+    uncertain write through read evidence. Only playlists created through this provider
+    accept insertions.
+    """
+
+    def __init__(
+        self,
+        *,
+        collected_at: AwareDatetime,
+        public: FakePublicData | None = None,
+        accounts: Iterable[FakeAccount] = (),
+    ) -> None:
+        super().__init__(collected_at=collected_at, public=public, accounts=accounts)
+        self._written: dict[str, dict[str, _WrittenPlaylist]] = {}
+        self._write_faults: list[_WriteFault] = []
+        self._next_id = 1
+
+    # Test controls
+
+    def inject_write_fault(
+        self,
+        method: str,
+        fault: WriteFault,
+        *,
+        category: ErrorCategory = ErrorCategory.RATE_LIMITED,
+        message: str = "Injected write failure.",
+        recovery: str = "Inspect the account before deciding whether to try again.",
+        account_id: str | None = None,
+        times: int | None = 1,
+    ) -> None:
+        """Make the next ``times`` matching write requests end with ``fault``.
+
+        ``category``, ``message`` and ``recovery`` describe the error of a ``FAIL`` fault.
+        Calls rejected before their request consume no fault.
+        """
+        if method not in WRITE_METHODS:
+            raise ValueError(f"{method!r} is not a provider write method")
+        if times is not None and times < 1:
+            raise ValueError("times must be at least 1, or None for every request")
+        fault = WriteFault(fault)
+        info = None
+        if fault == WriteFault.FAIL:
+            info = ErrorInfo(category=category, message=message, recovery=recovery)
+        with self._lock:
+            self._write_faults.append(_WriteFault(method, fault, info, account_id, times))
+
+    def clear_failures(self) -> None:
+        super().clear_failures()
+        with self._lock:
+            self._write_faults.clear()
+
+    # Writes
+
+    def create_playlist(
+        self,
+        account: AccountContext,
+        title: str,
+        description: str,
+        privacy: str,
+        *,
+        reservation: QuotaReservation,
+    ) -> WriteResult:
+        def check() -> None:
+            _check_text(title, "playlist title")
+            if not isinstance(description, str):
+                raise _invalid("The playlist description must be text; it may be empty.")
+            if privacy not in PLAYLIST_PRIVACY:
+                raise _invalid("Privacy must be private, unlisted or public.")
+
+        def apply() -> str:
+            playlist_id = self._new_id("playlist")
+            playlists = self._written.setdefault(account.account_id, {})
+            ref = PlaylistRef(id=playlist_id, title=title)
+            playlists[playlist_id] = _WrittenPlaylist(ref, description, privacy)
+            return playlist_id
+
+        arguments = (_loggable(title), _loggable(description), _loggable(privacy))
+        return self._write("create_playlist", account, reservation, arguments, check, apply)
+
+    def insert_playlist_item(
+        self,
+        account: AccountContext,
+        playlist_id: str,
+        video_id: str,
+        position: int,
+        *,
+        reservation: QuotaReservation,
+    ) -> WriteResult:
+        def check() -> None:
+            _check_text(playlist_id, "playlist ID")
+            _check_text(video_id, "video ID")
+            if isinstance(position, bool) or not isinstance(position, int) or position < 0:
+                raise _invalid("position must be a non-negative integer.")
+
+        def apply() -> str:
+            playlist = self._written.get(account.account_id, {}).get(playlist_id)
+            if playlist is None:
+                raise _unavailable("The playlist is not available to this account.")
+            if video_id not in self._videos:
+                raise _unavailable("The video is not available.")
+            if position > len(playlist.items):
+                raise _invalid("position is beyond the end of the playlist.")
+            item = PlaylistItem(video_id=video_id, added_at=self._collected_at)
+            playlist.items.insert(position, item)
+            return self._new_id("item")
+
+        arguments = (_loggable(playlist_id), _loggable(video_id), _loggable(position))
+        return self._write("insert_playlist_item", account, reservation, arguments, check, apply)
+
+    # Reads that also show written state
+
+    def list_playlists(self, account: AccountContext, max_results: int) -> Collected[PlaylistRef]:
+        def select(data: FakeAccount) -> FakeListing[PlaylistRef] | None:
+            with self._lock:
+                written = tuple(p.ref for p in self._written.get(data.account_id, {}).values())
+            if data.playlists is None and not written:
+                return None
+            configured = data.playlists or FakeListing[PlaylistRef]()
+            return FakeListing[PlaylistRef](
+                items=configured.items + written, truncated=configured.truncated
+            )
+
+        return self._list_personal("list_playlists", account, max_results, Source.PLAYLISTS, select)
+
+    def list_playlist_items(
+        self, account: AccountContext, playlist_id: str, max_results: int
+    ) -> Collected[PlaylistItem]:
+        account_id = account.account_id if isinstance(account, AccountContext) else None
+        with self._lock:
+            written = self._written.get(account_id, {}).get(playlist_id)
+            items = tuple(written.items) if written is not None else None
+        if items is None:
+            return super().list_playlist_items(account, playlist_id, max_results)
+
+        def check() -> None:
+            _check_text(playlist_id, "playlist ID")
+            _check_limit(max_results, MAX_PERSONAL_SOURCE_ITEMS)
+
+        def read(call: _Call) -> Collected[PlaylistItem]:
+            call.personal_data_accessed = True
+            listing = FakeListing[PlaylistItem](items=items)
+            return self._page(listing, max_results, Source.PLAYLISTS)
+
+        arguments = (_loggable(playlist_id), _loggable(max_results))
+        return self._run("list_playlist_items", account, arguments, check, read)
+
+    # Shared write behaviour
+
+    def _write(
+        self,
+        method: str,
+        account: AccountContext,
+        reservation: QuotaReservation,
+        arguments: tuple[object, ...],
+        check: Callable[[], None],
+        apply: Callable[[], str],
+    ) -> WriteResult:
+        """Access, input, charge, then exactly one request. Nothing here retries."""
+        call = _Call()
+        account_id = account.account_id if isinstance(account, AccountContext) else None
+        category = None
+        try:
+            call.outcome = CallOutcome.ACCESS_DENIED
+            self._check_access(account)
+            call.outcome = CallOutcome.INVALID_INPUT
+            check()
+            if not isinstance(reservation, QuotaReservation):
+                raise _invalid("A quota reservation is required for every write.")
+            if reservation.account_id != account_id:
+                raise _invalid("The quota reservation belongs to another account.")
+            call.outcome = CallOutcome.QUOTA_REFUSED
+            reservation.charge(method)
+            call.request_made = True
+            result = self._attempt(method, account_id, apply, call)
+            call.outcome = _WRITE_OUTCOMES[result.status]
+            if result.error is not None:
+                category = result.error.category
+            return result
+        except YouTubeMcpError as error:
+            category = error.info.category
+            raise
+        finally:
+            record = CallRecord(
+                method=method,
+                account_id=account_id,
+                arguments=arguments,
+                outcome=call.outcome,
+                error_category=category,
+                request_made=call.request_made,
+                personal_data_accessed=False,
+                remote_effect=call.remote_effect,
+            )
+            with self._lock:
+                self._log.append(record)
+
+    def _attempt(
+        self, method: str, account_id: str | None, apply: Callable[[], str], call: _Call
+    ) -> WriteResult:
+        """The single simulated request."""
+        fault = self._take_write_fault(method, account_id)
+        if fault is not None and fault.fault == WriteFault.FAIL:
+            return WriteResult(status=WriteStatus.FAILED, error=fault.info)
+        if fault is not None and fault.fault == WriteFault.TIMEOUT_BEFORE_EFFECT:
+            return WriteResult(status=WriteStatus.UNCERTAIN)
+        try:
+            with self._lock:
+                remote_id = apply()
+        except YouTubeMcpError as error:
+            return WriteResult(status=WriteStatus.FAILED, error=error.info)
+        call.remote_effect = True
+        if fault is not None:
+            return WriteResult(status=WriteStatus.UNCERTAIN)
+        return WriteResult(status=WriteStatus.SUCCEEDED, remote_id=remote_id)
+
+    def _take_write_fault(self, method: str, account_id: str | None) -> _WriteFault | None:
+        with self._lock:
+            for fault in self._write_faults:
+                if fault.matches(method, account_id):
+                    if fault.remaining is not None:
+                        fault.remaining -= 1
+                        if fault.remaining == 0:
+                            self._write_faults.remove(fault)
+                    return fault
+        return None
+
+    def _new_id(self, kind: str) -> str:
+        """Deterministic remote ID. Call while holding the lock."""
+        remote_id = f"fake-{kind}-{self._next_id}"
+        self._next_id += 1
+        return remote_id
+
+
+_WRITE_OUTCOMES = {
+    WriteStatus.SUCCEEDED: CallOutcome.RETURNED,
+    WriteStatus.FAILED: CallOutcome.WRITE_FAILED,
+    WriteStatus.UNCERTAIN: CallOutcome.UNCERTAIN,
+}
 
 
 def _count_missing(items: Sequence[object]) -> dict[str, int]:
