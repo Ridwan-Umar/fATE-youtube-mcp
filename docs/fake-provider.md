@@ -116,12 +116,15 @@ the injected failures share one lock.
 
 ## Writes and MCP registration
 
-There are no write methods, so a feature cannot write through this fake by accident.
-Fake writes wait for Aditya and Kkshiteej to agree on uncertain outcomes. The registration
-shape is still `register(server, provider: YouTubeProvider)`. `FakeReadProvider` is not a
-complete `YouTubeProvider`, but `create_server` accepts it at run time, and an MCP test
-calls a temporary read tool through it. An adapter that only reads should use only the
-read methods.
+`FakeReadProvider` has no write methods, so a reading feature cannot write through it by
+accident. `FakeProvider` (27 November) extends it with in-memory playlist writes, quota
+charging and injectable timeouts; see
+[provider writes and quota](provider-writes-and-quota.md). It is a complete
+`YouTubeProvider`, and its written playlists appear in its own `list_playlists` and
+`list_playlist_items` reads. The registration shape is still
+`register(server, provider: YouTubeProvider)`. `create_server` also accepts
+`FakeReadProvider` at run time, and an MCP test calls a temporary read tool through it. An
+adapter that only reads should use only the read methods.
 
 ## Choices to confirm
 

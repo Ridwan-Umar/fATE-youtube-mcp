@@ -8,7 +8,9 @@ The Software Requirements Specification (SRS) and initial work distribution have
 
 Aditya's Session 8 adds read-only playlist previews from supplied videos, with topic, duration and spoken-language constraints. Run `uv run --locked python examples/preview_playlist_fixture.py` for the 40-minute fixture. [Playlist selection](docs/playlists.md)
 
-Kkshiteej is next for the shared quota and writer contracts. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-8-handoff-kkshiteej.md)
+Kkshiteej's Session 9 adds whole-workflow quota reservations, a proposed outcome contract for playlist writes (succeeded, failed or uncertain) and an offline `FakeProvider` that writes. Run `uv run --locked python examples/fake_write_outcomes.py` to see each outcome and a refused reservation. [Provider writes and quota](docs/provider-writes-and-quota.md)
+
+Aditya is next, to review the write contract and build proposal storage on it. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-9-handoff-aditya.md)
 
 ## Planned features
 

@@ -1,0 +1,57 @@
+# Architecture overview
+
+- **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
+- **Date:** 27 November 2026. Describes the code on this date; planned parts are marked.
+
+## Layers
+
+```text
+MCP client (stdio)
+   │  protocol messages on stdout; diagnostics on stderr
+   ▼
+server.py ── create_server(provider, registrars)
+   │  each feature's register(server, provider) adds its tools        [tools: planned]
+   ▼
+Feature modules — business logic, no Google calls
+   discovery/        Ridwan   ranking, bounded candidate retrieval
+   personalisation/  Srijan   source collection, profiles, recommendations
+   playlists/        Aditya   constraints, eligibility, selection preview
+   │  use only the provider interfaces they need
+   ▼
+providers/base.py ── PublicReader · PersonalReader · PlaylistWriter = YouTubeProvider
+   ├─ fake.py        FakeReadProvider (reads), FakeProvider (reads + writes)
+   └─ youtube.py     real client                                       [planned]
+   ▲
+infrastructure/ ── shared safeguards used by providers and workflows
+   quota.py          QuotaLedger, QuotaReservation
+   reliability.py    retry_safe_read
+   auth.py, cache.py OAuth, token storage, account-scoped cache        [planned]
+```
+
+`config.py` (shared limits), `models.py` (shared contracts) and `errors.py` (stable error
+categories) are imported by every layer and import nothing from the others, except that
+`models.py` uses `ErrorInfo` from `errors.py`.
+
+## Rules that hold across layers
+
+| Rule | Where it is enforced |
+|---|---|
+| Only the provider layer talks to YouTube | Feature modules receive a provider object; none imports a Google client |
+| Missing values stay explicit (`None`, never 0 or a guess) | `models.py` validators, e.g. `duration_seconds > 0` |
+| Personal reads require an authorised account and make no request otherwise | Provider access step, before input checks |
+| Defined failures use one of the SRS 3.4 categories, with recovery text | `YouTubeMcpError` / `ErrorInfo` |
+| A workflow reserves its whole quota before its first call | `QuotaLedger.reserve`; refused plans make zero calls |
+| Writes are never retried automatically; uncertain outcomes are reported | `PlaylistWriter` contract, `WriteResult` |
+| Shared limits come from one place | `config.py` |
+| Tests and CI need no credentials | Fakes and synthetic fixtures; `.github/workflows/ci.yml` |
+
+## Ownership
+
+Person 1 owns `server.py`, `config.py`, `models.py`, `errors.py`, `providers/` and
+`infrastructure/`. Feature owners own their package, its tests and its documentation, and
+decide which provider operations their workflows need.
+
+Details: [fake provider](fake-provider.md),
+[provider writes and quota](provider-writes-and-quota.md),
+[discovery scoring](discovery-scoring-contract.md), [personalisation](personalisation.md),
+[playlists](playlists.md).

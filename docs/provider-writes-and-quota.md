@@ -1,0 +1,179 @@
+# Provider writes and quota reservations
+
+- **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
+- **Date:** 27 November 2026
+- **Status:** Proposed to Aditya (Person 4). The signatures are in the code so that Aditya
+  can build against them. They are not final until Aditya agrees; the open points are
+  listed at the end.
+- **Scope:** Whole-workflow quota reservations, the outcome of each playlist write and an
+  offline fake for both. The real YouTube client, method costs, persistence and the daily
+  reset are not part of this increment.
+
+Person 1 owns how a write is performed and charged. Person 4 owns confirmation,
+orchestration, retries and recovery policy. Nothing here decides whether to write, whether
+to retry or what to tell the user.
+
+## Reserve the whole workflow first
+
+[infrastructure/quota.py](../src/youtube_mcp/infrastructure/quota.py)
+
+```python
+ledger = QuotaLedger(costs={"create_playlist": c1, "insert_playlist_item": c2})
+
+with ledger.reserve(account, {"create_playlist": 1, "insert_playlist_item": len(ids)}) as r:
+    created = provider.create_playlist(account, title, description, "private", reservation=r)
+    ...
+```
+
+| Question | Decision |
+|---|---|
+| Whose budget | One process-wide ledger. YouTube quota belongs to the Google Cloud project, not to the signed-in account, so every account draws from the same budget. Default budget: `DAILY_QUOTA_UNITS` (10,000, the course budget). |
+| Account context | The reservation records `account.account_id`. A write must use a reservation for its own account, or it is rejected as `INVALID_INPUT` before any request. Public work may reserve with `account=None`. |
+| What is reserved | Every planned attempt, by operation name. Units = cost × attempts. A planned retry must be in the plan; none is added automatically. |
+| Refusal | If the plan needs more units than are available, `reserve` raises `QUOTA_EXCEEDED` and holds nothing. Because reserving comes before the first call, a refused workflow makes **zero** provider calls. Unknown operations, negative counts and empty plans raise `INVALID_INPUT`. |
+| Charging | The provider charges one attempt **after** access and input checks and **before** the request. An attempt that is not planned, or a closed reservation, raises `QUOTA_EXCEEDED` with no request made. |
+| After failure | A charged attempt stays spent, whatever the result: succeeded, failed or uncertain. This is conservative; whether YouTube charges for a failed request still needs verification. Access and input failures are not charged. |
+| Lifetime | From `reserve` until `release()`. Use the context manager so leftovers return even if the workflow stops with an exception. `release()` returns only uncharged units and is idempotent. |
+| Concurrency | Ledger and reservation changes are guarded by locks. Tests run 40 concurrent reservations and 20 concurrent charges against one plan; neither can overspend. |
+| Status | `ledger.status()` reports budget, spent, reserved, available and open reservations, for the planned quota-status resource. |
+
+**Method costs are not recorded.** The ledger takes the cost table from its caller. Tests
+and the example use synthetic numbers. The actual cost of each YouTube method, and any
+separate search limit, must be verified from Google's documentation and recorded with the
+source before live use (SRS 5.5).
+
+Not yet included: persistence across restarts (SQLite), the daily reset and its time zone,
+and charging of reads. Reads do not take a reservation yet.
+
+## Outcome of each write
+
+[providers/base.py](../src/youtube_mcp/providers/base.py) and `WriteResult` in
+[models.py](../src/youtube_mcp/models.py)
+
+```python
+create_playlist(account, title, description, privacy, *, reservation) -> WriteResult
+insert_playlist_item(account, playlist_id, video_id, position, *, reservation) -> WriteResult
+```
+
+Steps run in this order. The first three **raise** `YouTubeMcpError` and make no request.
+After the request is made, the method **returns** a `WriteResult` and does not raise.
+
+1. **Access.** Expired access raises `EXPIRED_ACCESS`; any other unauthorised state raises
+   `AUTHORISATION_REQUIRED`. Not charged.
+2. **Input.** Blank title or IDs, a non-text description, privacy other than `private`,
+   `unlisted` or `public`, a negative or non-integer position, and a missing or other
+   account's reservation raise `INVALID_INPUT`. Not charged.
+3. **Charge.** `QUOTA_EXCEEDED` if the reservation has no attempt of this operation left.
+4. **One request.** Never repeated inside the provider.
+
+| `status` | Meaning | Fields | Example |
+|---|---|---|---|
+| `succeeded` | YouTube confirmed the change | `remote_id` | `{"status":"succeeded","remote_id":"fake-playlist-1"}` |
+| `failed` | YouTube answered with an error; nothing changed | `error` (category, message, recovery) | `{"status":"failed","error":{"category":"rate_limited",...}}` |
+| `uncertain` | No answer arrived (timeout, lost connection); the change may exist | neither | `{"status":"uncertain"}` |
+
+The model rejects any other combination of fields. Errors YouTube reports after receiving
+the request, such as an unknown playlist or video, are `failed` results, not exceptions.
+
+### Settling an uncertain write
+
+The provider never resolves uncertainty itself and never retries. The caller can gather
+read evidence, which the fake supports:
+
+| Write | Evidence | Settled as applied | Settled as not applied | Manual inspection |
+|---|---|---|---|---|
+| `create_playlist` | `list_playlists` before the attempt and after it | Exactly one new playlist ID with the exact title | No new playlist with that title | Several candidates, a title the account already used, or a truncated listing |
+| `insert_playlist_item` | `list_playlist_items` of the known playlist, before and after | The video's count rose by one | The count is unchanged | Truncated listing or concurrent edits by the user |
+
+On the real API a newly written item might not appear in reads immediately. Until that is
+verified, "not applied" from read evidence should be treated as provisional, and a retry
+after an uncertain write needs explicit policy and an explicitly planned attempt.
+
+`PlaylistRef` has only an ID and title, so a unique title is the best evidence for an
+uncertain creation. A proposal marker in the description would be stronger, but reads do
+not return descriptions yet; see the open decisions.
+
+## Offline fake
+
+`FakeProvider` in [providers/fake.py](../src/youtube_mcp/providers/fake.py) is a complete
+`YouTubeProvider`: the existing configurable reads plus in-memory writes.
+`FakeReadProvider` still has no write methods.
+
+```python
+provider = FakeProvider(collected_at="2026-11-27T12:00:00Z", public=..., accounts=[...])
+provider.inject_write_fault("create_playlist", WriteFault.TIMEOUT_AFTER_EFFECT)
+provider.inject_write_fault(
+    "insert_playlist_item", WriteFault.FAIL, category=ErrorCategory.RATE_LIMITED, times=2
+)
+```
+
+| Fault | Result | Remote change |
+|---|---|---|
+| none | `succeeded` with a deterministic ID (`fake-playlist-N`, `fake-item-N`) | yes |
+| `FAIL` | `failed` with the injected category | no |
+| `TIMEOUT_BEFORE_EFFECT` | `uncertain` | no |
+| `TIMEOUT_AFTER_EFFECT` | `uncertain` | yes |
+
+- Created playlists and inserted items appear in later `list_playlists` and
+  `list_playlist_items` reads for the same account only.
+- Only playlists created through the fake accept insertions. Others give a `failed`
+  `UNAVAILABLE_ITEM` result. An unknown video does the same; a position past the end gives
+  `failed` `INVALID_INPUT`.
+- Each write adds one `CallRecord`. New outcomes are `quota_refused`, `write_failed` and
+  `uncertain`. `remote_effect` shows whether the fake's state changed, even when the caller
+  was told `uncertain`.
+- Faults can target one account, `times=None` repeats, and `clear_failures()` clears read
+  failures and write faults.
+
+### Required call counts
+
+| Scenario | Provider calls | Test |
+|---|---|---|
+| Reservation refused for a playlist and two insertions | 0 | `test_refused_reservation_makes_zero_provider_calls` |
+| Timeout after the playlist was created | 1 attempt, `uncertain`, `remote_effect` true, no insertion attempted | `test_timeout_after_effect_is_uncertain_after_exactly_one_attempt` |
+| Repeated failure with no retry planned | 1 | `test_no_write_is_retried_automatically` |
+| Explicit retry beyond the plan | 1 request, then `quota_refused` with no request | `test_an_explicit_retry_needs_a_planned_attempt` |
+
+## Safe-read retries
+
+`retry_safe_read` in [infrastructure/reliability.py](../src/youtube_mcp/infrastructure/reliability.py)
+wraps a single read call:
+
+```python
+retry_safe_read(lambda: provider.search_video_ids(query, 50), reservation=r, operation="search")
+```
+
+- One attempt, then at most `MAX_SAFE_READ_RETRIES` (2) retries, only after
+  `RATE_LIMITED`. Access, scope, quota, input and missing-item errors are raised at once.
+- Waits 1 s, then 2 s. The sleep function is injectable, so tests do not wait.
+- With a reservation, every attempt is charged first. A retry that was not planned is
+  refused with `QUOTA_EXCEEDED` and makes no request.
+- It is for reads only. No helper retries writes.
+
+A real-client timeout has no error category yet. When the real provider exists, a read
+timeout should be mapped to a retryable condition and a write timeout to `uncertain`.
+
+## Run it
+
+```text
+uv run --locked pytest tests/infrastructure tests/providers/test_fake_writes.py
+uv run --locked python examples/fake_write_outcomes.py
+```
+
+## Decisions that need Aditya's input
+
+1. **Result shape.** Pre-request problems raise; post-request outcomes are returned as
+   `WriteResult`. Is this split acceptable for orchestration and progress reporting?
+2. **Plan contents.** Should the creation plan reserve retries up front (for example one
+   extra insertion per item), or should a retry always need a new reservation?
+3. **Reservation span.** Should one reservation be held from confirmation until the last
+   insertion, or should confirmation only check that the budget is available?
+4. **Creation evidence.** Is a unique title enough to settle an uncertain creation, or
+   should Person 1 add the description (with a proposal marker) to `PlaylistRef` reads?
+5. **Insertion target.** Is inserting into existing user playlists in scope, or only into
+   playlists created by the workflow, as the fake allows?
+6. **Privacy values.** `private`, `unlisted` and `public` are accepted; proposals default to
+   `private`. Should the provider refuse anything except `private` until confirmation
+   supports the others?
+
+Real-client confirmation feasibility remains a joint integration question.

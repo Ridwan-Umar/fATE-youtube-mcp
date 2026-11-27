@@ -50,3 +50,6 @@ jobs:
           uv run --locked python examples/score_fixture_videos.py
           uv run --locked python examples/recommend_fixture_videos.py
           uv run --locked python examples/score_fake_provider_videos.py
+          uv run --locked python examples/recommend_topic_fixture.py
+          uv run --locked python examples/preview_playlist_fixture.py
+          uv run --locked python examples/fake_write_outcomes.py
