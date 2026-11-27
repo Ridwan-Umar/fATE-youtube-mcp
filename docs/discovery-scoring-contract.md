@@ -3,9 +3,9 @@
 - **Owner:** Ridwan — Person 2
 - **Date:** 25 November 2026
 - **Review status:** Implemented against the Session 1 proposal. Specific interface agreement from Srijan and Aditya has not been recorded; coordinate changes before altering it.
-- **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Candidate retrieval, full discovery workflows and MCP tools remain unimplemented.
+- **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Session 6 adds [public candidate retrieval](discovery-candidates.md). Full discovery workflows and MCP tools remain pending.
 
-This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-7-handoff-aditya.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
+This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-8-handoff-kkshiteej.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
 
 ## Interface
 
@@ -37,7 +37,7 @@ The scorer is synchronous, makes no provider calls, performs no writes and does 
 - **Playlist planning:** Aditya supplies the requested topic or seed metadata and eligible candidates. Aditya owns duration/language/availability constraints, item selection, proposals and confirmation.
 - **Provider:** Kkshiteej supplies metadata retrieval and later the shared fake provider. Search order is not a similarity score.
 
-Use `video_to_document` from `youtube_mcp.discovery.text` for consistent video preparation. It preserves the input ID and does not filter eligibility. The [runnable example](../examples/score_fixture_videos.py) and [current team handoff](workflow-session-7-handoff-aditya.md) use the real helper and scorer.
+Use `video_to_document` from `youtube_mcp.discovery.text` for consistent video preparation. It preserves the input ID and does not filter eligibility. The [runnable example](../examples/score_fixture_videos.py) and [playlist selection](playlists.md) use the real helper and scorer.
 
 ## Implemented behaviour
 
@@ -94,7 +94,7 @@ No recommendation or playlist relevance threshold has been calibrated. In partic
 
 - **All:** Accept the proposed method signature, scored/unscored distinction, duplicate policy and ordering.
 - **Srijan:** Confirm whether a caller-built text profile is sufficient for the first recommendation implementation; identify any weighting needs before adding a different interface.
-- **Aditya:** Confirm topic/seed text input and ownership of filtering. A relevance threshold is not yet calibrated; do not treat an arbitrary mock score as a validated threshold.
+- **Aditya:** Session 8 exercises topic and resolved-seed input after playlist eligibility filtering. The offline selector uses lexical overlap and rank. Relevance calibration remains open. [Playlist integration tests](../tests/playlists/test_discovery_integration.py)
 - **Kkshiteej:** Confirm compatibility with the shared synchronous provider and the next fake-provider delivery.
 
 No specific teammate interface agreement or live YouTube verification is claimed by this document. Algorithm tests are in `tests/discovery/test_similarity.py`; reproduce the informational timing check with `uv run python scripts/benchmark_discovery.py`. The current handoff records the latest increment's verification; earlier Session 2 measurements remain in Git history.

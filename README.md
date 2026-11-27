@@ -4,7 +4,11 @@ A Software Engineering project by **Team fATE** to connect an MCP-compatible AI 
 
 ## Project status
 
-The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Kkshiteej's Session 4 adds a configurable [fake provider](docs/fake-provider.md) for offline reads and initial CI. Srijan's Session 5 adds bounded personal-source collection through those read interfaces. Ridwan's Session 6 adds [bounded public video-candidate retrieval](docs/discovery-candidates.md). Srijan's Session 7 connects collection, explicit-topic retrieval and recommendations in one offline workflow. Start with the [current team handoff](docs/workflow-session-7-handoff-aditya.md) for Aditya's next playlist-constraint increment. It is the repository's single current handoff; earlier versions remain in Git history. The end-user features below are still planned; the server exposes no feature tools yet.
+The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Kkshiteej's Session 4 adds a configurable [fake provider](docs/fake-provider.md) for offline reads and initial CI. Srijan's Session 5 adds bounded personal-source collection through those read interfaces. Ridwan's Session 6 adds [bounded public video-candidate retrieval](docs/discovery-candidates.md). Srijan's Session 7 connects collection, explicit-topic retrieval and recommendations in one offline workflow.
+
+Aditya's Session 8 adds read-only playlist previews from supplied videos, with topic, duration and spoken-language constraints. Run `uv run --locked python examples/preview_playlist_fixture.py` for the 40-minute fixture. [Playlist selection](docs/playlists.md)
+
+Kkshiteej is next for the shared quota and writer contracts. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-8-handoff-kkshiteej.md)
 
 ## Planned features
 
