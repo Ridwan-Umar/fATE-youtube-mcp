@@ -104,7 +104,7 @@ and cache-isolation verification remain pending.
 Still owned by Srijan after Session 7: automatic topic-selection policy, MCP adapters, saved-interest statistics, temporal comparisons,
 `brain-refine`, `brain-query`, sourced research notes and full AT-03/04 evidence.
 No OAuth, cache, live YouTube call, MCP feature registration or final acceptance
-is claimed by this increment. See the [current handoff](workflow-session-7-handoff-aditya.md).
+is claimed by this increment. See the [current handoff](workflow-session-8-handoff-kkshiteej.md).
 
 ## Session 5 provider-backed collection
 
