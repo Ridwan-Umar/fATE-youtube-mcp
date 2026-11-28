@@ -15,7 +15,8 @@ server.py ── create_server(provider, registrars)
 Feature modules — business logic, no Google calls
    discovery/        Ridwan   ranking, bounded candidate retrieval
    personalisation/  Srijan   source collection, profiles, recommendations
-   playlists/        Aditya   constraints, eligibility, selection preview
+   playlists/        Aditya   constraints, selection preview, versioned proposals
+                     proposals.py stores account-scoped snapshots in SQLite
    │  use only the provider interfaces they need
    ▼
 providers/base.py ── PublicReader · PersonalReader · PlaylistWriter = YouTubeProvider
@@ -40,8 +41,9 @@ categories) are imported by every layer and import nothing from the others, exce
 | Missing values stay explicit (`None`, never 0 or a guess) | `models.py` validators, e.g. `duration_seconds > 0` |
 | Personal reads require an authorised account and make no request otherwise | Provider access step, before input checks |
 | Defined failures use one of the SRS 3.4 categories, with recovery text | `YouTubeMcpError` / `ErrorInfo` |
-| A workflow reserves its whole quota before its first call | `QuotaLedger.reserve`; refused plans make zero calls |
+| A write workflow reserves its whole quota after confirmation and before its first write | `QuotaLedger.reserve`; refused plans make zero calls |
 | Writes are never retried automatically; uncertain outcomes are reported | `PlaylistWriter` contract, `WriteResult` |
+| Each playlist proposal is scoped to an account and exact version | `ProposalStore` transaction and expected-version checks |
 | Shared limits come from one place | `config.py` |
 | Tests and CI need no credentials | Fakes and synthetic fixtures; `.github/workflows/ci.yml` |
 

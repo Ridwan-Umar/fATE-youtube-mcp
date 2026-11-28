@@ -5,7 +5,7 @@
 - **Review status:** Implemented against the Session 1 proposal. Specific interface agreement from Srijan and Aditya has not been recorded; coordinate changes before altering it.
 - **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Session 6 adds [public candidate retrieval](discovery-candidates.md). Full discovery workflows and MCP tools remain pending.
 
-This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-9-handoff-aditya.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
+This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-11-handoff-kkshiteej.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
 
 ## Interface
 
@@ -97,4 +97,4 @@ No recommendation or playlist relevance threshold has been calibrated. In partic
 - **Aditya:** Session 8 exercises topic and resolved-seed input after playlist eligibility filtering. The offline selector uses lexical overlap and rank. Relevance calibration remains open. [Playlist integration tests](../tests/playlists/test_discovery_integration.py)
 - **Kkshiteej:** Confirm compatibility with the shared synchronous provider and the next fake-provider delivery.
 
-No specific teammate interface agreement or live YouTube verification is claimed by this document. Algorithm tests are in `tests/discovery/test_similarity.py`; reproduce the informational timing check with `uv run python scripts/benchmark_discovery.py`. The current handoff records the latest increment's verification; earlier Session 2 measurements remain in Git history.
+No live YouTube verification is claimed by this document. Algorithm tests are in `tests/discovery/test_similarity.py`; reproduce the informational timing check with `uv run python scripts/benchmark_discovery.py`. The current handoff records the latest increment's verification; earlier Session 2 measurements remain in Git history.
