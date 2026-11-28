@@ -8,9 +8,11 @@ The Software Requirements Specification (SRS) and initial work distribution have
 
 Aditya's Session 8 adds read-only playlist previews from supplied videos, with topic, duration and spoken-language constraints. Run `uv run --locked python examples/preview_playlist_fixture.py` for the 40-minute fixture. [Playlist selection](docs/playlists.md)
 
-Kkshiteej's Session 9 adds whole-workflow quota reservations, a proposed outcome contract for playlist writes (succeeded, failed or uncertain) and an offline `FakeProvider` that writes. Run `uv run --locked python examples/fake_write_outcomes.py` to see each outcome and a refused reservation. [Provider writes and quota](docs/provider-writes-and-quota.md)
+Kkshiteej's Session 9 adds whole-workflow quota reservations, an offline write-outcome contract and a `FakeProvider` that writes. Run `uv run --locked python examples/fake_write_outcomes.py` to see each outcome and a refused reservation. [Provider writes and quota](docs/provider-writes-and-quota.md)
 
-Aditya is next, to review the write contract and build proposal storage on it. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-9-handoff-aditya.md)
+Aditya's Session 10 adds persistent, account-scoped, versioned proposals and records the write and confirmation decisions. Run `uv run --locked pytest tests/playlists/test_proposals.py` for proposal lifecycle checks. [Proposal guide](docs/playlists.md) and [ADR-004](docs/adr/004-playlist-confirmation.md)
+
+The next increment is confirmed creation and recovery through the fake provider. Desktop-client human confirmation and real YouTube behavior remain unverified. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-10-handoff-aditya.md)
 
 ## Planned features
 
