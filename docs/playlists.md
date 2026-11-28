@@ -82,3 +82,25 @@ proposal workflow must verify human confirmation against the account and version
 Run `uv run --locked pytest tests/playlists` for the constraint, ranking, range and
 cross-module checks. The AT-05 integration case uses the shared read-only fake,
 bounded public retrieval and the real scorer. [Integration tests](../tests/playlists/test_discovery_integration.py)
+
+## Persisted proposals
+
+Use [ProposalStore](../src/youtube_mcp/playlists/proposals.py) to save a nonempty
+`preview` for an account. The store creates a UUID and version 1, persists the exact
+selection, description, privacy and constraints in SQLite, and defaults privacy to `private`.
+A version-specific server marker is appended by `provider_description` for a future creation
+call. Call `get` and
+`list_for_account` with the same shared AccountContext to read the proposal. A foreign
+account sees the same `unavailable_item` outcome as an unknown proposal.
+
+`revise` requires the current `expected_version`. It appends a full immutable snapshot
+with the next version. A stale edit fails without changing the stored version. This
+makes every earlier preview stale, so a future approval bound to it cannot authorize
+the changed selection, title, description or privacy. `cancel` appends a final cancelled version.
+Repeating a cancellation is safe, and later edits fail. SQLite transactions serialize
+competing changes, including calls from separate store instances.
+
+The store has no confirmed field or operation. It does not perform provider reads or
+writes. A supported MCP client's human-confirmation interaction and the write
+orchestration remain future work. See [ADR-004](adr/004-playlist-confirmation.md) for
+the confirmation boundary and approved write-contract decisions.

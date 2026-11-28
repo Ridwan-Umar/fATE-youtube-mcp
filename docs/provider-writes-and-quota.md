@@ -2,9 +2,9 @@
 
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
 - **Date:** 27 November 2026
-- **Status:** Proposed to Aditya (Person 4). The signatures are in the code so that Aditya
-  can build against them. They are not final until Aditya agrees; the open points are
-  listed at the end.
+- **Status:** Reviewed by Aditya (Person 4) on 28 November 2026. The six decisions below
+  are accepted for offline integration. Live provider behavior and method costs remain
+  unverified.
 - **Scope:** Whole-workflow quota reservations, the outcome of each playlist write and an
   offline fake for both. The real YouTube client, method costs, persistence and the daily
   reset are not part of this increment.
@@ -82,16 +82,18 @@ read evidence, which the fake supports:
 
 | Write | Evidence | Settled as applied | Settled as not applied | Manual inspection |
 |---|---|---|---|---|
-| `create_playlist` | `list_playlists` before the attempt and after it | Exactly one new playlist ID with the exact title | No new playlist with that title | Several candidates, a title the account already used, or a truncated listing |
-| `insert_playlist_item` | `list_playlist_items` of the known playlist, before and after | The video's count rose by one | The count is unchanged | Truncated listing or concurrent edits by the user |
+| `create_playlist` | `list_playlists` before the attempt and after it | Exactly one new playlist ID with the proposal ID/version marker | Only after a complete read and measured propagation interval establish absence; not verified yet | Several marker matches, a truncated listing, or inconclusive timing |
+| `insert_playlist_item` | `list_playlist_items` of the known playlist, before and after | The exact video appears at the expected position | Only after measured propagation behavior establishes absence; not verified yet | Truncated listing, timing uncertainty or concurrent edits by the user |
 
 On the real API a newly written item might not appear in reads immediately. Until that is
-verified, "not applied" from read evidence should be treated as provisional, and a retry
-after an uncertain write needs explicit policy and an explicitly planned attempt.
+verified, absence in a read is not proof of "not applied"; keep the write uncertain and request
+manual inspection. A retry after an uncertain write needs explicit policy and an explicitly
+planned attempt.
 
-`PlaylistRef` has only an ID and title, so a unique title is the best evidence for an
-uncertain creation. A proposal marker in the description would be stronger, but reads do
-not return descriptions yet; see the open decisions.
+The current shared `PlaylistRef` and fake reads have only an ID and title. The YouTube API
+resource exposes a playlist description, and `playlists.list` returns snippet fields when
+requested, but the provider contract still needs to expose the marker in account-scoped reads.
+See [playlist marker evidence](../brain/resources/playlist-write-reconciliation.md).
 
 ## Offline fake
 
@@ -160,20 +162,30 @@ uv run --locked pytest tests/infrastructure tests/providers/test_fake_writes.py
 uv run --locked python examples/fake_write_outcomes.py
 ```
 
-## Decisions that need Aditya's input
+## Aditya's decisions, 28 November 2026
 
-1. **Result shape.** Pre-request problems raise; post-request outcomes are returned as
-   `WriteResult`. Is this split acceptable for orchestration and progress reporting?
-2. **Plan contents.** Should the creation plan reserve retries up front (for example one
-   extra insertion per item), or should a retry always need a new reservation?
-3. **Reservation span.** Should one reservation be held from confirmation until the last
-   insertion, or should confirmation only check that the budget is available?
-4. **Creation evidence.** Is a unique title enough to settle an uncertain creation, or
-   should Person 1 add the description (with a proposal marker) to `PlaylistRef` reads?
-5. **Insertion target.** Is inserting into existing user playlists in scope, or only into
-   playlists created by the workflow, as the fake allows?
-6. **Privacy values.** `private`, `unlisted` and `public` are accepted; proposals default to
-   `private`. Should the provider refuse anything except `private` until confirmation
-   supports the others?
+1. **Result shape.** Accepted. Pre-request access, input and quota errors raise. Once a
+   provider request is made, the method returns `WriteResult` with success, definite
+   failure or uncertain outcome. Creation orchestration records each result and stops on
+   failure or uncertainty.
+2. **Plan contents.** Reserve every planned attempt before the first write. The initial
+   creation plan includes one playlist creation and one insertion per approved video.
+   Writes do not retry automatically. A recovery attempt requires a fresh plan and approval
+   if it changes the approved operation.
+3. **Reservation span.** Acquire the reservation after the verified user approval,
+   immediately before creation. Hold it through the last attempted insertion, then release
+   unused units, including after failure or uncertainty. Do not reserve quota while a
+   proposal awaits review.
+4. **Creation evidence.** A unique title and before/after title search are insufficient
+   when names can collide or reads can be incomplete. The exact provider description includes
+   a server-generated proposal ID/version marker. Expose it through account-scoped playlist
+   reads. Until the real provider can return this marker and its read behavior is verified,
+   ambiguous evidence requires manual inspection. See [ADR-004](adr/004-playlist-confirmation.md).
+5. **Insertion target.** Only playlists created by this workflow are in scope. Existing
+   user playlists are not write targets.
+6. **Privacy values.** Permit `private`, `unlisted` and `public` in proposals. Default to
+   `private`, display the chosen value and require approval bound to that exact version.
 
-Real-client confirmation feasibility remains a joint integration question.
+These choices govern offline integration. Actual YouTube costs, propagation delay and the
+real client's human-confirmation interaction remain unverified. See
+[ADR-004](adr/004-playlist-confirmation.md) for confirmation requirements.
