@@ -143,5 +143,5 @@ discovery MCP tools and brain-ingest remain separate Person 2 increments. Shared
 provider/models/scoring signatures, dependencies, personalisation services and CI
 are unchanged. The existing CI already runs the updated fake-provider example.
 
-See the [current handoff](workflow-session-10-handoff-aditya.md) for actual check
+See the [current handoff](workflow-session-11-handoff-kkshiteej.md) for actual check
 results and the next integration task.

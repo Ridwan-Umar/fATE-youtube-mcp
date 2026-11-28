@@ -12,7 +12,7 @@ Kkshiteej's Session 9 adds whole-workflow quota reservations, an offline write-o
 
 Aditya's Session 10 adds persistent, account-scoped, versioned proposals and records the write and confirmation decisions. Run `uv run --locked pytest tests/playlists/test_proposals.py` for proposal lifecycle checks. [Proposal guide](docs/playlists.md) and [ADR-004](docs/adr/004-playlist-confirmation.md)
 
-The next increment is confirmed creation and recovery through the fake provider. Desktop-client human confirmation and real YouTube behavior remain unverified. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-10-handoff-aditya.md)
+Kkshiteej's next bounded task is to expose proposal markers in account-scoped playlist reads and coordinate proposal MCP resources with Aditya. Aditya's Day 3 creation and recovery increment follows. Desktop-client human confirmation and real YouTube behavior remain unverified. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-11-handoff-kkshiteej.md)
 
 ## Planned features
 
