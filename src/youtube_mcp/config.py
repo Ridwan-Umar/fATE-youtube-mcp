@@ -16,3 +16,7 @@ DAILY_QUOTA_UNITS: Final = 10_000
 API_ATTEMPT_TIMEOUT_SECONDS: Final = 10
 MAX_SAFE_READ_RETRIES: Final = 2
 TOOL_DEADLINE_SECONDS: Final = 60
+
+# Cached metadata is never returned after this age and is purged when found. Placeholder
+# pending the team's check against the SRS retention requirement.
+CACHE_RETENTION_SECONDS: Final = 24 * 60 * 60
