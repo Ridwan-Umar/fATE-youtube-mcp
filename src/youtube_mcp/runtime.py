@@ -12,7 +12,7 @@ Without an API key or OAuth client the server still starts, with resources but n
 """
 
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -74,14 +74,35 @@ class Runtime:
         return self.auth.account_context(self.settings.account_id)
 
     def disconnect(self, account_id: str, *, revoke_remote: bool = True):
-        """Revoke and delete the account's token and cached data, verifying each."""
+        """Revoke, then delete the account's token, cached metadata, playlist proposals
+        (with their versions) and creation progress, verifying each.
+
+        The report names each kind of data: ``token``, ``state``, ``cache`` and
+        ``proposals``. If any is unverified the account is blocked until a later
+        disconnection succeeds; see ``AuthManager.disconnect``.
+        """
         return self.auth.disconnect(
-            account_id, revoke_remote=revoke_remote, purgers=[self.cache.delete_account]
+            account_id,
+            revoke_remote=revoke_remote,
+            purgers=[
+                _named("cache", self.cache.delete_account),
+                _named("proposals", self.proposals.delete_account),
+            ],
         )
 
     def close(self) -> None:
         for close in self._closers:
             close()
+
+
+def _named(name: str, purger: Callable[[str], bool]) -> Callable[[str], bool]:
+    """Give a purger a distinct report name; both stores call theirs ``delete_account``."""
+
+    def purge(account_id: str) -> bool:
+        return purger(account_id)
+
+    purge.__name__ = name
+    return purge
 
 
 def build_runtime(settings: Settings) -> Runtime:
