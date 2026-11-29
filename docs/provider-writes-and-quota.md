@@ -208,10 +208,11 @@ uv run --locked python examples/fake_write_outcomes.py
    creation plan includes one playlist creation and one insertion per approved video.
    Writes do not retry automatically. A recovery attempt requires a fresh plan and approval
    if it changes the approved operation.
-3. **Reservation span.** Acquire the reservation after the verified user approval,
-   immediately before creation. Hold it through the last attempted insertion, then release
-   unused units, including after failure or uncertainty. Do not reserve quota while a
-   proposal awaits review.
+3. **Reservation span.** Acquire the complete reservation after verified user approval and
+   before the creation workflow's first provider call. It includes one `get_videos` recheck,
+   one create attempt and one insert per approved item. Hold it through the last attempted
+   insert, then release unused units after failure or uncertainty. Do not reserve quota while
+   a proposal awaits review. Recovery reads reserve and charge their own one-page plans.
 4. **Creation evidence.** A unique title and before/after title search are insufficient
    when names can collide or reads can be incomplete. The exact provider description includes
    a server-generated proposal ID/version marker. Expose it through account-scoped playlist
@@ -225,3 +226,27 @@ uv run --locked python examples/fake_write_outcomes.py
 These choices govern offline integration. Actual YouTube costs, propagation delay and the
 real client's human-confirmation interaction remain unverified. See
 [ADR-004](adr/004-playlist-confirmation.md) for confirmation requirements.
+
+## Playlist creation orchestration
+
+`PlaylistCreationService` in [playlists/creation.py](../src/youtube_mcp/playlists/creation.py)
+uses the same account-scoped `ProposalStore`, provider and quota ledger as the rest of the
+runtime. It asks an injected confirmation gate to approve a digest of the exact proposal,
+account, action and remaining item order. The default gate raises `authorisation_required`, and
+there is no MCP write tool registered until a real client's human confirmation has been
+verified.
+
+After approval, creation reserves the metadata recheck and every planned write before its first
+provider call. It checks that each selected video still matches its saved title, duration,
+declared language, availability and live status, and that duration and strict language
+constraints still hold. It then creates one playlist with the exact saved description plus the
+proposal marker and inserts items in saved order. It stops on the first failure or uncertain
+write. Completed calls replay durable results without provider calls.
+
+`resume` reconciles uncertainty first, then checks that the current remote item order still equals
+the recorded inserted prefix. A mismatch requires manual inspection. It then requires a fresh
+confirmation and reservation before remaining insertions. A unique exact marker line in a complete playlist listing settles a create
+as applied; a zero-match listing remains uncertain. Truncation, unavailable listing data, missing
+descriptions or multiple markers require manual inspection. An insertion settles as applied only
+when the readback matches the expected order. These are offline policies; real YouTube
+read-after-write timing remains unmeasured. See [ADR-004](adr/004-playlist-confirmation.md).
