@@ -1,7 +1,8 @@
 # Architecture overview
 
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
-- **Date:** 27 November 2026. Describes the code on this date; planned parts are marked.
+- **Date:** 27 November 2026; updated 29 November 2026. Describes the code on this date;
+  planned parts are marked.
 
 ## Layers
 
@@ -9,7 +10,9 @@
 MCP client (stdio)
    │  protocol messages on stdout; diagnostics on stderr
    ▼
-server.py ── create_server(provider, registrars)
+server.py ── create_server(provider, registrars, resources)
+   │  main() builds runtime.py (settings → auth, quota, cache, proposals, provider)
+   │  resources.py: guide, quota status, skills, account-scoped proposals
    │  each feature's register(server, provider) adds its tools        [tools: planned]
    ▼
 Feature modules — business logic, no Google calls
@@ -20,13 +23,17 @@ Feature modules — business logic, no Google calls
    │  use only the provider interfaces they need
    ▼
 providers/base.py ── PublicReader · PersonalReader · PlaylistWriter = YouTubeProvider
+   ├─ common.py      input checks and coverage helpers shared by both providers
    ├─ fake.py        FakeReadProvider (reads), FakeProvider (reads + writes)
-   └─ youtube.py     real client                                       [planned]
+   ├─ youtube.py     YouTubeApiProvider over the official client (offline-tested only)
+   └─ cached.py      CachedProvider: account-scoped cache around a provider
    ▲
 infrastructure/ ── shared safeguards used by providers and workflows
-   quota.py          QuotaLedger, QuotaReservation
+   quota.py          QuotaLedger, QuotaReservation, QuotaStore, documented costs
    reliability.py    retry_safe_read
-   auth.py, cache.py OAuth, token storage, account-scoped cache        [planned]
+   auth.py           AuthManager, TokenStore: scopes, consent, refresh, revoke, delete
+   cache.py          MetadataCache: account-scoped, retention, verified deletion
+cli.py ── youtube-mcp-auth login | status | logout
 ```
 
 `config.py` (shared limits), `models.py` (shared contracts) and `errors.py` (stable error
@@ -45,15 +52,19 @@ categories) are imported by every layer and import nothing from the others, exce
 | Writes are never retried automatically; uncertain outcomes are reported | `PlaylistWriter` contract, `WriteResult` |
 | Each playlist proposal is scoped to an account and exact version | `ProposalStore` transaction and expected-version checks |
 | Shared limits come from one place | `config.py` |
-| Tests and CI need no credentials | Fakes and synthetic fixtures; `.github/workflows/ci.yml` |
+| Tests and CI need no credentials | Fakes, scripted Google services and synthetic fixtures; `.github/workflows/ci.yml` |
+| Tokens never reach the model or the repository | `AuthManager` is the only reader; `TokenStore` refuses Git working trees |
+| Personal cache and proposal reads are account-scoped | Scope derived from `AccountContext`; active account from server settings |
 
 ## Ownership
 
-Person 1 owns `server.py`, `config.py`, `models.py`, `errors.py`, `providers/` and
-`infrastructure/`. Feature owners own their package, its tests and its documentation, and
+Person 1 owns `server.py`, `runtime.py`, `resources.py`, `cli.py`, `config.py`, `models.py`,
+`errors.py`, `providers/` and `infrastructure/`. Feature owners own their package, its tests and its documentation, and
 decide which provider operations their workflows need.
 
-Details: [fake provider](fake-provider.md),
+Details: [setup](setup.md), [real provider](youtube-provider.md),
+[auth and privacy](auth-and-privacy.md), [resources](resources.md),
+[fake provider](fake-provider.md),
 [provider writes and quota](provider-writes-and-quota.md),
 [discovery scoring](discovery-scoring-contract.md), [personalisation](personalisation.md),
 [playlists](playlists.md).

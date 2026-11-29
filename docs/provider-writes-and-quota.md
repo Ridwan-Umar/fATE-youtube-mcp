@@ -6,8 +6,11 @@
   are accepted for offline integration. Live provider behavior and method costs remain
   unverified.
 - **Scope:** Whole-workflow quota reservations, the outcome of each playlist write and an
-  offline fake for both. The real YouTube client, method costs, persistence and the daily
-  reset are not part of this increment.
+  offline fake for both.
+- **Update, 29 November 2026 (Kkshiteej):** documented method costs, persistent spending,
+  the Pacific Time daily reset, a separate search ledger, and the real provider's write
+  outcomes ([real provider](youtube-provider.md)). Playlist reads now return the exact
+  description, so proposal markers are readable.
 
 Person 1 owns how a write is performed and charged. Person 4 owns confirmation,
 orchestration, retries and recovery policy. Nothing here decides whether to write, whether
@@ -37,13 +40,43 @@ with ledger.reserve(account, {"create_playlist": 1, "insert_playlist_item": len(
 | Concurrency | Ledger and reservation changes are guarded by locks. Tests run 40 concurrent reservations and 20 concurrent charges against one plan; neither can overspend. |
 | Status | `ledger.status()` reports budget, spent, reserved, available and open reservations, for the planned quota-status resource. |
 
-**Method costs are not recorded.** The ledger takes the cost table from its caller. Tests
-and the example use synthetic numbers. The actual cost of each YouTube method, and any
-separate search limit, must be verified from Google's documentation and recorded with the
-source before live use (SRS 5.5).
+## Documented costs
 
-Not yet included: persistence across restarts (SQLite), the daily reset and its time zone,
-and charging of reads. Reads do not take a reservation yet.
+`YOUTUBE_UNIT_COSTS` and `SEARCH_CALL_COSTS` in
+[quota.py](../src/youtube_mcp/infrastructure/quota.py), from Google's
+[quota cost table](https://developers.google.com/youtube/v3/determine_quota_cost) and method
+pages, read 29 November 2026:
+
+| Operation | API method | Units |
+|---|---|---|
+| `get_videos`, `list_liked_videos` | `videos.list` | 1 per page |
+| `get_channels`, `get_channel_by_handle` | `channels.list` | 1 per page |
+| `list_upload_video_ids`, `list_playlist_items` | `playlistItems.list` | 1 per page |
+| `list_playlists` | `playlists.list` | 1 per page |
+| `list_subscribed_channel_ids` | `subscriptions.list` | 1 per page |
+| `create_playlist` | `playlists.insert` | 50 |
+| `insert_playlist_item` | `playlistItems.insert` | 50 |
+| `search_video_ids`, `search_channel_ids` | `search.list` | 1 call from a separate 100-call daily allowance |
+
+Default allocation: 10,000 units per day for all other endpoints, plus 100 `search.list`
+calls. Quotas reset at midnight Pacific Time. Every request, including an invalid one, costs
+at least one unit. Google notes the default quota may change, so re-check before live use.
+Use one `QuotaLedger(YOUTUBE_UNIT_COSTS)` and one
+`QuotaLedger(SEARCH_CALL_COSTS, budget_units=SEARCH_DAILY_CALLS)`; the runtime creates both.
+
+## Persistence and daily reset
+
+- `QuotaLedger(..., store=QuotaStore(path))` saves spent units per Pacific Time day in SQLite,
+  so a restart does not forget spending. The search ledger shares the file under its own name.
+- When the Pacific Time date changes, spending starts again from zero. Units held by open
+  reservations stay held across the reset.
+- Several processes sharing one file see each other's spending on their next `reserve` or
+  `status`. Reservations themselves are per process: two processes reserving at the same
+  moment could together exceed the budget. One server process per data directory avoids this.
+- `QuotaStatus` adds `quota_day` and `persistent`.
+
+Reads still do not take a reservation inside the provider. A workflow that wants its reads
+budgeted reserves them (one attempt per page) and wraps each call in `retry_safe_read`.
 
 ## Outcome of each write
 
@@ -90,9 +123,12 @@ verified, absence in a read is not proof of "not applied"; keep the write uncert
 manual inspection. A retry after an uncertain write needs explicit policy and an explicitly
 planned attempt.
 
-The current shared `PlaylistRef` and fake reads have only an ID and title. The YouTube API
-resource exposes a playlist description, and `playlists.list` returns snippet fields when
-requested, but the provider contract still needs to expose the marker in account-scoped reads.
+`PlaylistRef` now carries `description: str | None`: the exact text YouTube returned (`None`
+only if not supplied). The fake returns the written description for playlists it created,
+to the owning account only, including after `TIMEOUT_AFTER_EFFECT`. The real provider maps
+`snippet.description` from `playlists.list part=snippet`. Coverage counts
+`playlist_description` when it is missing, and truncation is still reported, so a marker's
+absence in a partial read settles nothing. Tests: `tests/providers/test_fake_markers.py`.
 See [playlist marker evidence](../brain/resources/playlist-write-reconciliation.md).
 
 ## Offline fake
@@ -152,8 +188,8 @@ retry_safe_read(lambda: provider.search_video_ids(query, 50), reservation=r, ope
   refused with `QUOTA_EXCEEDED` and makes no request.
 - It is for reads only. No helper retries writes.
 
-A real-client timeout has no error category yet. When the real provider exists, a read
-timeout should be mapped to a retryable condition and a write timeout to `uncertain`.
+The real provider maps a read timeout or connection error to `RATE_LIMITED` (retryable here)
+and a write timeout, connection loss or 5xx answer to `uncertain`.
 
 ## Run it
 
