@@ -134,6 +134,35 @@ affects personal listings/uploads using the same loop. Video ID lookups omit `ma
 4. Review Aditya's creation/recovery preflight reads against provider pagination and costs.
    Preserve the Session 13 reconciliation decisions below, and re-run checks after changes.
 
+## Kkshiteej status — Session 15 (29 November 2026, AI-assisted; human review pending)
+
+Work is in the local working tree, not yet committed or reviewed.
+
+1. **Done:** `Runtime.disconnect` purges `cache` and `proposals` (proposals, versions,
+   creation progress), each named in the report. An unverified deletion records
+   `deletion_incomplete`. This blocks credentials and login until a retried logout verifies
+   deletion. Success, isolation, failure, exception and retry are tested
+   (`tests/infrastructure/test_disconnect.py`).
+2. **Reviewed, unchanged:** discovery registration uses both runtime ledgers; page bounds
+   charge conservatively. The remaining follow-up is cross-process reservation safety:
+   open reservations live in one process. Run one server per data directory.
+3. **Still blocked:** trusted confirmation. No real MCP client has been connected, so
+   `create_playlist` stays unregistered. Aditya and Kkshiteej still need to pick a client
+   and test its elicitation UI.
+4. **Not done:** reviewing Aditya's creation/recovery preflight reads against provider
+   pagination and costs. It needs Aditya's walkthrough.
+5. **Done:** CI secret scan, skill, brain-note and ADR validators
+   (`scripts/check_repository.py`), plus stdio server checks. `local-check` script and
+   skill, ADR-001, three research notes and the
+   [Person 1 evidence record](evidence/kkshiteej-acceptance.md).
+
+For teammates: `brain-ingest`, `brain-refine`, `brain-query` and `video-to-playlist` still
+need a `SKILL.md`. Each one needs `name` equal to its directory, a `description` and at least
+one `[[brain-note]]` citation. CI reports them as warnings now. Run
+`python scripts/check_repository.py --strict` before submission to make them errors. Every
+note under `brain/<folder>/` needs `title`, `author`, `date`, `type`, `source` and
+`related_requirements`.
+
 ## Preserved playlist decisions and limits
 
 - Account-scoped `youtube://proposals` and `youtube://proposals/{proposal_id}` are accepted.
