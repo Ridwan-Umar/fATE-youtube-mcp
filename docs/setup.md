@@ -80,19 +80,21 @@ Register the stdio command with the client, for example:
       "env": {
         "YOUTUBE_API_KEY": "...",
         "YOUTUBE_MCP_CLIENT_SECRETS": "C:/Users/you/secrets/client.json",
-        "YOUTUBE_MCP_ACCOUNT": "main"
+        "YOUTUBE_MCP_ACCOUNT": "main",
+        "YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES": "false"
       }
     }
   }
 }
 ```
 
-The server currently exposes resources only (`youtube://guide`, `youtube://quota/status`,
-`youtube://skills`, `youtube://proposals`). With a configured provider, it also registers
-`get_video_summary`, `find_similar_videos` and `find_similar_channels`.
-Other feature tools remain pending. [Channel workflow](channel-discovery.md).
-See [resources](resources.md) and [video discovery](video-discovery.md). For an offline MCP
-example with synthetic data, run `uv run --locked python examples/discover_fixture_videos.py`.
+The server exposes core resources plus `get_video_summary`, `find_similar_videos` and
+`find_similar_channels` when a provider is configured. It also registers account-bound playlist
+proposal and recovery tools. The creation and resume tools require
+`YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true`; keep it false until the selected client's human
+approval UI is verified. No client UI or live playlist write has been verified.
+[Channel workflow](channel-discovery.md), [playlist workflow](playlists.md#mcp-tools),
+[resources](resources.md) and [video discovery](video-discovery.md) describe the interfaces.
 
 ## Where local data lives
 

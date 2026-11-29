@@ -35,6 +35,8 @@ def main() -> None:
     from youtube_mcp.discovery.channels import ChannelDiscoveryService
     from youtube_mcp.discovery.tools import register_channel_tools, register_video_tools
     from youtube_mcp.discovery.videos import VideoDiscoveryService
+    from youtube_mcp.infrastructure.auth import Access
+    from youtube_mcp.playlists.tools import register_playlist_tools
     from youtube_mcp.resources import register_core_resources, register_proposal_resources
     from youtube_mcp.runtime import Settings, build_runtime
 
@@ -54,6 +56,18 @@ def main() -> None:
                 ),
                 lambda server, provider: register_channel_tools(
                     server, ChannelDiscoveryService(provider, runtime.ledger, runtime.search_ledger)
+                ),
+                lambda server, provider: register_playlist_tools(
+                    server,
+                    provider,
+                    runtime.proposals,
+                    runtime.active_account,
+                    runtime.ledger,
+                    runtime.search_ledger,
+                    writes_enabled=runtime.settings.playlist_writes_enabled,
+                    preflight_write_access=lambda account: runtime.auth.credentials_for(
+                        account, Access.WRITE
+                    ),
                 ),
             ]
             if runtime.provider is not None

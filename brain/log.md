@@ -21,7 +21,8 @@
   provider pagination, with offline tests and an MCP example. Human review and live checks
   remain pending. See [[video-discovery-session]] and [[video-metadata-retrieval]].
 
-- Aditya and Codex added the offline playlist create, replay and recovery service on current main interfaces. Confirmed the Session 12 proposal-resource decision, chose deletion on disconnect, and documented exact-marker reconciliation. The default confirmation gate remains disabled because the real client UI is unverified. Targeted proposal and creation tests passed; full verification is in the Session 13 handoff. Kkshiteej will wire proposal deletion into runtime disconnect. Related note: [[playlist-creation-orchestration-session]].
+- Aditya and Codex added the offline playlist create, replay and recovery service on then-current main interfaces. Confirmed the proposal-resource decision, documented exact-marker reconciliation and kept the gate disabled because the real client UI was unverified. At that handoff checkpoint, Kkshiteej was assigned proposal deletion; Session 15 completed and merged that work. Related note: [[playlist-creation-orchestration-session]].
+- Aditya and Codex synced the Session 16 main baseline, added playlist proposal/status/reconciliation MCP tools, resolver-based approval for both supported protocol flows, the `video-to-playlist` skill/evaluation and write-scope preflight. Kkshiteej's disconnect purge was already merged and not duplicated. No real client or YouTube write was used; channel eligibility preflight and human confirmation remain open. See [[playlist-creation-orchestration-session]] and the [current handoff](../docs/workflow-session-14-handoff-kkshiteej.md).
 
 - Kkshiteej and an AI assistant wired proposal and creation-progress deletion into runtime
   disconnect. Failed deletion now blocks reuse. They also added CI secret, skill, brain-note

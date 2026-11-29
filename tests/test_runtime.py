@@ -51,7 +51,24 @@ def test_settings_from_environment(tmp_path):
     )
     assert settings.data_dir == tmp_path and settings.api_key == "k"
     assert settings.account_id == "main"
+    assert settings.playlist_writes_enabled is False
     assert Settings.from_env({"YOUTUBE_MCP_DATA_DIR": str(tmp_path)}).api_key is None
+    assert (
+        Settings.from_env(
+            {
+                "YOUTUBE_MCP_DATA_DIR": str(tmp_path),
+                "YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES": "true",
+            }
+        ).playlist_writes_enabled
+        is True
+    )
+    with pytest.raises(ValueError, match="must be true or false"):
+        Settings.from_env(
+            {
+                "YOUTUBE_MCP_DATA_DIR": str(tmp_path),
+                "YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES": "sometimes",
+            }
+        )
 
 
 def test_no_credentials_means_no_provider(runtime_for):

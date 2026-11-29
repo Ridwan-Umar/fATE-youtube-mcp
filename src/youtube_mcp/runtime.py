@@ -5,6 +5,7 @@ Environment variables (all optional; see .env.example):
 - ``YOUTUBE_API_KEY``: API key for public reads.
 - ``YOUTUBE_MCP_CLIENT_SECRETS``: OAuth client JSON for personal access.
 - ``YOUTUBE_MCP_ACCOUNT``: local name of the active account, chosen at login.
+- ``YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES``: expose playlist creation tools after client review.
 - ``YOUTUBE_MCP_DATA_DIR``: where tokens, cache, quota and proposals are stored. It must be
   outside any Git repository. Default: the per-user application data directory.
 
@@ -42,17 +43,22 @@ class Settings:
     api_key: str | None = None
     client_secrets: Path | None = None
     account_id: str | None = None
+    playlist_writes_enabled: bool = False
     cache_retention_seconds: float = CACHE_RETENTION_SECONDS
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
         data_dir = env.get("YOUTUBE_MCP_DATA_DIR")
         secrets = env.get("YOUTUBE_MCP_CLIENT_SECRETS")
+        write_flag = env.get("YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES", "false").strip().lower()
+        if write_flag not in {"", "0", "false", "no", "1", "true", "yes"}:
+            raise ValueError("YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES must be true or false")
         return cls(
             data_dir=Path(data_dir).expanduser() if data_dir else default_data_dir(),
             api_key=env.get("YOUTUBE_API_KEY") or None,
             client_secrets=Path(secrets).expanduser() if secrets else None,
             account_id=env.get("YOUTUBE_MCP_ACCOUNT") or None,
+            playlist_writes_enabled=write_flag in {"1", "true", "yes"},
         )
 
 
