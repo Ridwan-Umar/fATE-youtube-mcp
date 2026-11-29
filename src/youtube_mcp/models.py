@@ -77,8 +77,15 @@ class AccountContext(_Contract):
 
 
 class PlaylistRef(_Contract):
+    """A playlist owned by the account. Title and description are untrusted data.
+
+    ``description`` is the exact text YouTube returned, so a proposal marker written into it
+    can be found again; ``None`` means the description was not supplied.
+    """
+
     id: str = Field(min_length=1)
     title: str
+    description: str | None = None
 
 
 class PlaylistItem(_Contract):

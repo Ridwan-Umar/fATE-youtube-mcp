@@ -30,20 +30,20 @@ from youtube_mcp.models import (
     WriteStatus,
 )
 from youtube_mcp.providers.base import PersonalReader, PlaylistWriter, PublicReader, YouTubeProvider
+from youtube_mcp.providers.common import PLAYLIST_PRIVACY  # noqa: F401  (re-exported)
+from youtube_mcp.providers.common import check_create_playlist as _check_create_playlist
+from youtube_mcp.providers.common import check_handle as _check_handle
+from youtube_mcp.providers.common import check_ids as _check_ids
+from youtube_mcp.providers.common import check_insert_item as _check_insert_item
+from youtube_mcp.providers.common import check_limit as _check_limit
+from youtube_mcp.providers.common import check_text as _check_text
+from youtube_mcp.providers.common import count_missing as _count_missing
+from youtube_mcp.providers.common import invalid as _invalid
+from youtube_mcp.providers.common import unavailable as _unavailable
 
 READ_METHODS = PublicReader.__abstractmethods__ | PersonalReader.__abstractmethods__
 PERSONAL_METHODS = PersonalReader.__abstractmethods__
 WRITE_METHODS = PlaylistWriter.__abstractmethods__
-PLAYLIST_PRIVACY = frozenset({"private", "unlisted", "public"})
-
-_OPTIONAL_FIELDS: dict[type, tuple[str, tuple[str, ...]]] = {
-    Video: (
-        "video",
-        ("description", "tags", "category_id", "duration_seconds", "declared_audio_language"),
-    ),
-    Channel: ("channel", ("description", "uploads_playlist_id")),
-    PlaylistItem: ("playlist_item", ("added_at",)),
-}
 
 
 class _Config(BaseModel):
@@ -233,9 +233,7 @@ class FakeReadProvider(PublicReader, PersonalReader):
 
     def get_channel_by_handle(self, handle: str) -> Channel:
         def check() -> None:
-            _check_text(handle, "handle")
-            if not handle.startswith("@") or not handle[1:].strip():
-                raise _invalid("The handle must start with @ followed by a name.")
+            _check_handle(handle)
 
         def read(call: _Call) -> Channel:
             channel = self._channels.get(self._public.handles.get(handle))
@@ -502,9 +500,8 @@ class _WriteFault:
 
 
 class _WrittenPlaylist:
-    def __init__(self, ref: PlaylistRef, description: str, privacy: str):
+    def __init__(self, ref: PlaylistRef, privacy: str):
         self.ref = ref
-        self.description = description
         self.privacy = privacy
         self.items: list[PlaylistItem] = []
 
@@ -514,8 +511,9 @@ class FakeProvider(FakeReadProvider, YouTubeProvider):
 
     Created playlists and inserted items appear in later ``list_playlists`` and
     ``list_playlist_items`` reads for the same account only, so tests can settle an
-    uncertain write through read evidence. Only playlists created through this provider
-    accept insertions.
+    uncertain write through read evidence. A created playlist's ``PlaylistRef`` carries the
+    exact description that was written, including any proposal marker. Only playlists
+    created through this provider accept insertions.
     """
 
     def __init__(
@@ -576,17 +574,14 @@ class FakeProvider(FakeReadProvider, YouTubeProvider):
         reservation: QuotaReservation,
     ) -> WriteResult:
         def check() -> None:
-            _check_text(title, "playlist title")
-            if not isinstance(description, str):
-                raise _invalid("The playlist description must be text; it may be empty.")
-            if privacy not in PLAYLIST_PRIVACY:
-                raise _invalid("Privacy must be private, unlisted or public.")
+            _check_create_playlist(title, description, privacy)
 
         def apply() -> str:
             playlist_id = self._new_id("playlist")
             playlists = self._written.setdefault(account.account_id, {})
-            ref = PlaylistRef(id=playlist_id, title=title)
-            playlists[playlist_id] = _WrittenPlaylist(ref, description, privacy)
+            # The exact description is readable, so a proposal marker can settle a write.
+            ref = PlaylistRef(id=playlist_id, title=title, description=description)
+            playlists[playlist_id] = _WrittenPlaylist(ref, privacy)
             return playlist_id
 
         arguments = (_loggable(title), _loggable(description), _loggable(privacy))
@@ -602,10 +597,7 @@ class FakeProvider(FakeReadProvider, YouTubeProvider):
         reservation: QuotaReservation,
     ) -> WriteResult:
         def check() -> None:
-            _check_text(playlist_id, "playlist ID")
-            _check_text(video_id, "video ID")
-            if isinstance(position, bool) or not isinstance(position, int) or position < 0:
-                raise _invalid("position must be a non-negative integer.")
+            _check_insert_item(playlist_id, video_id, position)
 
         def apply() -> str:
             playlist = self._written.get(account.account_id, {}).get(playlist_id)
@@ -752,50 +744,6 @@ _WRITE_OUTCOMES = {
 }
 
 
-def _count_missing(items: Sequence[object]) -> dict[str, int]:
-    if not items or type(items[0]) not in _OPTIONAL_FIELDS:
-        return {}
-    prefix, fields = _OPTIONAL_FIELDS[type(items[0])]
-    return {
-        f"{prefix}_{field}": sum(getattr(item, field) is None for item in items) for field in fields
-    }
-
-
 def _loggable(value: object) -> object:
     """Copy a caller's list so later changes to it cannot rewrite the log."""
     return tuple(value) if isinstance(value, list) else value
-
-
-def _invalid(message: str) -> YouTubeMcpError:
-    return YouTubeMcpError(
-        ErrorCategory.INVALID_INPUT, message, "Correct the request and try again."
-    )
-
-
-def _unavailable(message: str) -> YouTubeMcpError:
-    return YouTubeMcpError(
-        ErrorCategory.UNAVAILABLE_ITEM, message, "Check the reference or choose another item."
-    )
-
-
-def _check_text(value: object, name: str) -> None:
-    if not isinstance(value, str) or not value.strip():
-        raise _invalid(f"The {name} must be nonblank text.")
-
-
-def _check_limit(max_results: object, limit: int) -> None:
-    if (
-        isinstance(max_results, bool)
-        or not isinstance(max_results, int)
-        or not 1 <= max_results <= limit
-    ):
-        raise _invalid(f"max_results must be between 1 and {limit}.")
-
-
-def _check_ids(ids: object) -> None:
-    if isinstance(ids, str | bytes) or not isinstance(ids, Sequence):
-        raise _invalid("IDs must be supplied as a sequence of text values.")
-    if not 1 <= len(ids) <= MAX_PERSONAL_SOURCE_ITEMS:
-        raise _invalid(f"Between 1 and {MAX_PERSONAL_SOURCE_ITEMS} IDs are required.")
-    for item_id in ids:
-        _check_text(item_id, "ID")
