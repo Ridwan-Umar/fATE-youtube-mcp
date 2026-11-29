@@ -5,7 +5,7 @@
 - **Review status:** Implemented against the Session 1 proposal. Specific interface agreement from Srijan and Aditya has not been recorded; coordinate changes before altering it.
 - **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Session 6 adds [public candidate retrieval](discovery-candidates.md). Full discovery workflows and MCP tools remain pending.
 
-This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-11-handoff-kkshiteej.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
+This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-13-handoff-kkshiteej.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures.
 
 ## Interface
 

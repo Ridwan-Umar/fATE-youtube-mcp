@@ -1,9 +1,9 @@
 # Playlist selection previews
 
 `select_playlist(request, candidates)` returns the ordered videos that fit a topic,
-duration budget and optional spoken language. It evaluates supplied metadata in
-memory. A successful result has status `preview`. Account binding, saved proposals
-and YouTube creation belong to later sessions.
+duration budget and optional spoken language. The playlist package also saves
+account-bound proposals and includes an offline creation and recovery service. Real
+client confirmation is still unverified, so MCP writes remain disabled.
 
 Run the shared fixture from the repository root.
 
@@ -100,7 +100,37 @@ the changed selection, title, description or privacy. `cancel` appends a final c
 Repeating a cancellation is safe, and later edits fail. SQLite transactions serialize
 competing changes, including calls from separate store instances.
 
-The store has no confirmed field or operation. It does not perform provider reads or
-writes. A supported MCP client's human-confirmation interaction and the write
-orchestration remain future work. See [ADR-004](adr/004-playlist-confirmation.md) for
-the confirmation boundary and approved write-contract decisions.
+The store has no confirmed field or operation. `delete_account(account_id)` removes
+that account's proposals, historical versions and creation progress in one verified
+transaction. Person 1 still needs to connect the purge to runtime disconnection so the
+deletion report covers this local data.
+
+## Creation and recovery service
+
+`PlaylistCreationService` in
+[`creation.py`](../src/youtube_mcp/playlists/creation.py) takes the provider, the same
+proposal store, the quota ledger and a trusted confirmation adapter. Its default adapter
+is deliberately disabled. The service is not registered as an MCP write tool until an
+actual client has been tested to display the exact proposal and return an explicit user
+action. A synthetic test adapter checks the server-side policy only.
+
+`create` binds approval to the authorised account, current proposal version, exact
+proposal snapshot and create action. It reserves a complete plan for the metadata
+recheck, one create call and every approved insertion before contacting the provider.
+The recheck confirms the selected titles, durations, declared languages, availability,
+live status and hard duration/language constraints. The service creates one playlist
+with the saved title, description, privacy and server marker, then inserts the saved
+items in order. It records progress after every call; a completed replay returns the
+stored result without another provider call.
+
+`reconcile` does not repeat writes. For an uncertain create, exactly one matching marker
+line in a complete playlist listing confirms the playlist exists. No marker remains
+uncertain because live propagation timing has not been measured. Multiple matches,
+truncated or unavailable listings, or missing descriptions require manual inspection.
+For an uncertain insertion, only the exact expected item order confirms it was applied;
+absence alone remains uncertain. `resume` reconciles first and requires a new approval
+and complete quota reservation before inserting remaining items. Before resuming a
+partial operation, it verifies the live playlist still matches the recorded inserted
+prefix; a mismatch becomes manual inspection and cannot be resumed automatically. See
+[ADR-004](adr/004-playlist-confirmation.md) and
+[provider write and quota notes](provider-writes-and-quota.md).

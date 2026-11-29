@@ -14,7 +14,7 @@ Aditya's Session 10 adds persistent, account-scoped, versioned proposals and rec
 
 Kkshiteej's Session 12 adds the real YouTube provider, OAuth and protected token storage, an account-scoped cache with verified deletion, persistent daily quota with documented costs, and read-only MCP resources, including Aditya's account-scoped proposals. Playlist reads now return the exact description, so proposal markers can settle uncertain creation. All of it is tested offline; no live Google request has been made yet. [Setup](docs/setup.md) · [Real provider](docs/youtube-provider.md) · [Auth and privacy](docs/auth-and-privacy.md) · [Resources](docs/resources.md)
 
-Aditya's creation and recovery increment follows. Desktop-client human confirmation and real YouTube behavior remain unverified. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-12-handoff-aditya.md)
+Aditya's Session 13 adds offline playlist creation orchestration, durable replay and conservative recovery. The MCP write tool remains disabled until a real client confirmation flow is verified. [Playlist guide](docs/playlists.md) · [Current team handoff](docs/workflow-session-13-handoff-kkshiteej.md)
 
 ## Planned features
 

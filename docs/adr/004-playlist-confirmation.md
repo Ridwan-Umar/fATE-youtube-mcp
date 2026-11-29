@@ -1,9 +1,9 @@
 # ADR-004: Account-bound playlist proposal and confirmation
 
-- **Status:** Accepted for the proposal lifecycle. Real-client confirmation remains unverified.
-- **Date:** 28 November 2026
+- **Status:** Accepted for the offline proposal and creation workflow. Real-client confirmation remains unverified.
+- **Date:** 29 November 2026
 - **Owner:** Aditya Mittal, Person 4
-- **Requirements:** FR-5.5, FR-5.6, FR-5.7, AT-06, NFR-SA1, NFR-S2
+- **Requirements:** FR-5.5–FR-5.9, AT-06, NFR-SA1, NFR-S2, NFR-S3
 - **Research:** [MCP elicitation and playlist approval](../../brain/resources/mcp-human-confirmation.md), [playlist marker evidence](../../brain/resources/playlist-write-reconciliation.md)
 
 ## Context
@@ -40,32 +40,52 @@ client interaction for playlist confirmation.
    actual client's UI and verify that the answer comes from a user action. If the server cannot
    establish this client contract, writes remain disabled. The supported client and test remain
    to be selected.
-5. Start the whole-workflow quota reservation after that verified confirmation, immediately
-   before the first write. Hold it through the last attempted insert and release unused units
-   when the operation ends. Reserve each planned attempt once. Current creation starts with
-   one playlist attempt and one insertion attempt per approved item. No write retries are
-   automatic. A changed recovery action requires renewed approval and a reservation covering
-   that new plan.
-6. Accept only the writer outcomes in WriteResult: pre-request access, input and quota errors
+5. Use the accepted read-only proposal resources `youtube://proposals` and
+   `youtube://proposals/{proposal_id}`. On account disconnection, delete proposals and saved
+   creation progress locally, in line with NFR-S3. The playlist store exposes an account purge;
+   runtime wiring and its deletion report are assigned to Person 1.
+6. Start a complete quota reservation after verified confirmation and before the creation
+   workflow's first provider call. It includes one `get_videos` metadata recheck, one playlist
+   create attempt and one insertion attempt per approved item. Charge each attempt before its
+   request and release unused units at the end. Recovery reads use separate reservations.
+   No write retries are automatic. A changed recovery action requires renewed approval and a
+   reservation covering its new plan.
+7. Accept only the writer outcomes in WriteResult: pre-request access, input and quota errors
    raise without a request; post-request success, definite failure and uncertain results return
    as data. Stop at the first failure or uncertainty.
-7. Create playlists through this workflow only. Inserting into an existing playlist is outside
+8. Create playlists through this workflow only. Inserting into an existing playlist is outside
    this increment.
-8. Allow private, unlisted or public privacy as an explicit proposal value. Default every new
+9. Allow private, unlisted or public privacy as an explicit proposal value. Default every new
    proposal to private and show the selected value in the exact version that receives approval.
-9. A title-only lookup is insufficient evidence for an uncertain remote creation. Add the
-   proposal ID and version marker to the provider description and expose it through account-scoped
-   playlist reads. Until that read contract is implemented and its real read behavior is verified
-   against YouTube, ambiguous or missing read evidence requires manual inspection. Do not retry
-   an uncertain write automatically.
+10. A title-only lookup is insufficient evidence for an uncertain remote creation. Add the
+    proposal ID and version marker to the provider description and expose it through account-scoped
+    playlist reads. Exactly one marker line in a complete read establishes that a create was
+    applied. Zero matches remain uncertain because propagation delay is unmeasured. Multiple
+    matches, truncation, an unavailable listing or any missing playlist description require
+    manual inspection. For an uncertain insertion, only the exact expected item order establishes
+    that it was applied; absence alone does not establish that it failed.
+11. Persist each operation's account, proposal version, approval digest, write progress and
+    uncertain item baseline. Replays return saved progress. Resume or changed recovery work needs
+    fresh approval. Stop on a definite failure or uncertainty and never report partial work as
+    complete.
+12. The current creation service is not registered as an MCP write tool. Its default confirmation
+    gate is disabled because no selected desktop client has been shown to render the exact proposal
+    and return an explicit human action. Fake-gate tests validate server policy only; they do not
+    satisfy FR-5.6 or establish the real client interaction.
 
 ## Consequences
 
-The proposal store is safe to build before the confirmation client exists. Proposals remain
-previews until the server verifies a confirmation. Revision and cancellation are protected by
-account checks and expected-version comparisons. Creation depends on a client-specific
-confirmation test and a playlist-read contract that can identify the proposal marker.
+The proposal store and offline creation state machine are implemented against the fake provider.
+Proposals remain previews until a verified client gate is supplied. Revision and cancellation
+are protected by account checks and expected-version comparisons. The service reserves the full
+metadata and write plan, rechecks exact selected metadata and hard eligibility, writes items in
+approved order, and records replay and recovery state. Account purge is available on the proposal
+store; Person 1 still needs to wire it into runtime disconnection and verify the deletion report.
+The state machine is intentionally not exposed as an MCP write tool while client confirmation
+and real YouTube read-after-write behavior remain unverified.
 
-The fake provider can test quota planning and definite, partial and uncertain write outcomes.
-It cannot establish that a deployed MCP client displayed the full proposal to a human or
-obtained a human action. Record that as unverified until a real-client test passes.
+Offline tests cover quota planning, exact preview binding, metadata rechecks, complete replay,
+definite and partial failure, uncertain create and insertion recovery, and account isolation. The
+fake provider cannot establish that a deployed MCP client displayed the full proposal to a human,
+that YouTube read-after-write propagation is immediate, or that a live API write works. Keep those
+items unverified until the required client and bounded live checks have passed.

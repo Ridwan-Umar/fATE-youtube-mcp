@@ -7,3 +7,7 @@
 ## 2026-11-28
 
 - Aditya and Codex reviewed Kkshiteej's merged provider write and quota contract, added the SQLite proposal lifecycle with version-specific write markers, and tested persistence, account isolation, stale versions, cancellation and concurrent edits. Researched MCP human confirmation and YouTube playlist readback. Related notes: [[playlist-proposal-lifecycle-session]], [[mcp-human-confirmation]], [[playlist-write-reconciliation]]. Human code review remains pending.
+
+## 2026-11-29
+
+- Aditya and Codex added the offline playlist create, replay and recovery service on current main interfaces. Confirmed the Session 12 proposal-resource decision, chose deletion on disconnect, and documented exact-marker reconciliation. The default confirmation gate remains disabled because the real client UI is unverified. Targeted proposal and creation tests passed; full verification is in the Session 13 handoff. Kkshiteej will wire proposal deletion into runtime disconnect. Related note: [[playlist-creation-orchestration-session]].
