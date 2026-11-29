@@ -7,29 +7,29 @@ source:
   - ../../docs/adr/004-playlist-confirmation.md
   - ../../docs/provider-writes-and-quota.md
   - ../../docs/workflow-session-14-handoff-kkshiteej.md
-related_requirements: [FR-5.5, FR-5.6, FR-5.7, FR-5.8, FR-5.9, AT-06, NFR-S2, NFR-S3]
+related_requirements: [FR-5.1, FR-5.2, FR-5.3, FR-5.4, FR-5.5, FR-5.6, FR-5.7, FR-5.8, FR-5.9, FR-5.10, AT-05, AT-06, SK-5, NFR-S2, NFR-S3]
 ---
 
 # Playlist creation orchestration session
 
-Aditya's third playlist increment adds an offline create, replay and recovery state machine on
-the current main interfaces. The service binds confirmation to the account, proposal version,
-exact proposal digest and action. It reserves quota for the fresh metadata read and every planned
-write before calling the provider. Tests use the existing fake provider and synthetic confirmation
-gate; no real client interaction or live YouTube request was tested.
+Aditya's Session 17 increment adds the account-bound playlist MCP adapters and product skill to
+the existing constraints, proposals and creation state machine. Resolver-based SDK elicitation
+supports legacy and 2026-07-28 protocol flows. Tool callers cannot supply an approval argument.
+Offline tests use a scripted callback and fake provider; no real client interaction or live
+YouTube request was tested.
 
 Timeouts remain conservative. A unique marker line in a complete playlist listing confirms an
 uncertain create as applied. A zero-match read stays uncertain because propagation timing is not
-measured. An insertion is confirmed only by exact ordered readback. Resume requires a new user
-approval and quota plan. The default gate remains disabled, so the server exposes no write tool.
+measured. An insertion is confirmed only by exact ordered readback. Resume requires fresh approval
+and quota. Write tools are disabled by default because a real human approval UI has not been
+verified. Write scope is preflighted before the creation workflow's YouTube calls; channel
+eligibility still needs a provider preflight.
 
-The proposal database can now delete all local data for an account, including creation progress.
-Runtime disconnection does not yet invoke the purge; Kkshiteej owns that integration and its
-deletion-report tests. See [creation service](../../src/youtube_mcp/playlists/creation.py),
-[offline tests](../../tests/playlists/test_creation.py) and the
-[current handoff](../../docs/workflow-session-14-handoff-kkshiteej.md), which carries forward
-the Session 13 tasks (the original handoff remains in Git history).
+Runtime disconnection purges proposals and creation progress with the account cache. Kkshiteej's
+Session 15 already completed and tested that shared work. See [creation service](../../src/youtube_mcp/playlists/creation.py),
+[MCP tests](../../tests/playlists/test_tools.py), [skill evaluation](../../docs/video-to-playlist-evaluation.md)
+and the [current team handoff](../../docs/workflow-session-14-handoff-kkshiteej.md).
 
-The targeted proposal and creation suites passed: 31 tests. Full-suite and repository checks are
-recorded in the handoff after completion. Initial Ruff findings were fixed before the final run.
-Human review remains pending.
+The focused playlist MCP and recovery checks passed before the full integration run. The handoff
+records the latest combined suite and repository checks. Human review, real-client confirmation,
+live OAuth and YouTube behavior remain pending.

@@ -9,6 +9,7 @@
 
 - [[playlist-selection-session]] records Aditya's Day 1 preview work.
 - [[playlist-proposal-lifecycle-session]] records Aditya's Day 2 proposal storage and design review.
+- [[playlist-creation-orchestration-session]] records Aditya's playlist tools, creation/recovery integration and remaining client verification.
 
 ## Resources
 
