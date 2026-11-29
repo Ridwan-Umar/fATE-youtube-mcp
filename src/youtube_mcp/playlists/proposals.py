@@ -1,5 +1,6 @@
 """Account-scoped, versioned local storage for exact playlist previews."""
 
+import json
 import sqlite3
 import threading
 from datetime import UTC, datetime
@@ -9,7 +10,7 @@ from uuid import uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
-from youtube_mcp.errors import ErrorCategory, YouTubeMcpError
+from youtube_mcp.errors import ErrorCategory, ErrorInfo, YouTubeMcpError
 from youtube_mcp.models import AccountContext
 from youtube_mcp.playlists.selection import SelectionResult
 
@@ -55,6 +56,30 @@ class PlaylistProposal(BaseModel):
         if self.description:
             return f"{self.description}\n\n{self.write_marker}"
         return self.write_marker
+
+
+class PlaylistCreationProgress(BaseModel):
+    """Durable progress for one approved proposal version; never an approval by itself."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    operation_id: str = Field(min_length=1)
+    proposal_id: str = Field(min_length=1)
+    proposal_version: int = Field(ge=1)
+    account_id: str = Field(min_length=1)
+    attempt_count: int = Field(ge=1)
+    status: Literal[
+        "in_progress", "completed", "failed", "partial", "uncertain", "manual_inspection"
+    ]
+    playlist_id: str | None = None
+    inserted_video_ids: tuple[str, ...] = ()
+    pending_kind: Literal["create", "insert"] | None = None
+    pending_video_index: int | None = Field(default=None, ge=0)
+    baseline_video_ids: tuple[str, ...] | None = None
+    approval_digest: str = Field(min_length=1)
+    error: ErrorInfo | None = None
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
 
 
 def _validate_description(description: str) -> str:
@@ -124,6 +149,16 @@ class ProposalStore:
                 selection_json TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 PRIMARY KEY (proposal_id, version)
+            );
+            CREATE TABLE IF NOT EXISTS playlist_creation_operations (
+                proposal_id TEXT NOT NULL,
+                proposal_version INTEGER NOT NULL,
+                account_id TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (proposal_id, proposal_version),
+                FOREIGN KEY (proposal_id, proposal_version)
+                    REFERENCES playlist_proposal_versions(proposal_id, version)
             );
             """
         )
@@ -321,6 +356,16 @@ class ProposalStore:
                     raise _invalid(
                         "The proposal version is stale.", "Reload and review the current version."
                     )
+                if self._creation_status(proposal_id, expected_version) in {
+                    "in_progress",
+                    "partial",
+                    "uncertain",
+                    "manual_inspection",
+                }:
+                    raise _invalid(
+                        "A playlist creation for this version is in progress or unresolved.",
+                        "Resolve its saved progress before revising the proposal.",
+                    )
                 current = self._connection.execute(
                     """
                     SELECT * FROM playlist_proposal_versions
@@ -409,6 +454,17 @@ class ProposalStore:
                             "The proposal version is stale.",
                             "Reload and review the current version.",
                         )
+                    if self._creation_status(proposal_id, expected_version) in {
+                        "in_progress",
+                        "completed",
+                        "partial",
+                        "uncertain",
+                        "manual_inspection",
+                    }:
+                        raise _invalid(
+                            "A playlist creation exists for this version and cannot be cancelled.",
+                            "Review its saved creation progress instead.",
+                        )
                     current = self._connection.execute(
                         """
                         SELECT * FROM playlist_proposal_versions
@@ -453,3 +509,223 @@ class ProposalStore:
                 self._connection.execute("ROLLBACK")
                 raise
         return result
+
+    def _creation_status(self, proposal_id: str, version: int) -> str | None:
+        row = self._connection.execute(
+            """
+            SELECT payload_json FROM playlist_creation_operations
+            WHERE proposal_id = ? AND proposal_version = ?
+            """,
+            (proposal_id, version),
+        ).fetchone()
+        return json.loads(row["payload_json"]).get("status") if row is not None else None
+
+    @staticmethod
+    def _creation_payload(payload: dict[str, object]) -> tuple[str, str, int, str]:
+        proposal_id = payload.get("proposal_id")
+        account_id = payload.get("account_id")
+        version = payload.get("proposal_version")
+        updated_at = payload.get("updated_at")
+        if (
+            not isinstance(proposal_id, str)
+            or not isinstance(account_id, str)
+            or isinstance(version, bool)
+            or not isinstance(version, int)
+            or not isinstance(updated_at, str)
+        ):
+            raise _invalid("Creation progress is malformed.")
+        return proposal_id, account_id, version, updated_at
+
+    def get_creation(
+        self, account: AccountContext, proposal_id: str, version: int
+    ) -> dict[str, object] | None:
+        """Read saved operation progress for one proposal version and its owner."""
+        if not isinstance(account, AccountContext) or not isinstance(proposal_id, str):
+            raise _invalid("A valid account and proposal ID are required.")
+        if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+            raise _invalid("Proposal version must be a positive integer.")
+        with self._lock:
+            row = self._connection.execute(
+                """
+                SELECT payload_json FROM playlist_creation_operations
+                WHERE proposal_id = ? AND proposal_version = ? AND account_id = ?
+                """,
+                (proposal_id, version, account.account_id),
+            ).fetchone()
+            return json.loads(row["payload_json"]) if row is not None else None
+
+    def list_creations_for_proposal(
+        self, account: AccountContext, proposal_id: str
+    ) -> tuple[dict[str, object], ...]:
+        """List saved operation attempts for one account-bound proposal."""
+        if not isinstance(account, AccountContext) or not isinstance(proposal_id, str):
+            raise _invalid("A valid account and proposal ID are required.")
+        with self._lock:
+            rows = self._connection.execute(
+                """
+                SELECT payload_json FROM playlist_creation_operations
+                WHERE proposal_id = ? AND account_id = ?
+                ORDER BY proposal_version
+                """,
+                (proposal_id, account.account_id),
+            ).fetchall()
+            return tuple(json.loads(row["payload_json"]) for row in rows)
+
+    def begin_creation(
+        self, account: AccountContext, proposal_id: str, version: int, payload: dict[str, object]
+    ) -> tuple[dict[str, object], bool]:
+        """Create a progress row after approval and quota reservation, or return its replay."""
+        if not isinstance(account, AccountContext):
+            raise _invalid("A valid account context is required.")
+        payload_id, payload_account, payload_version, updated_at = self._creation_payload(payload)
+        if (proposal_id, account.account_id, version) != (
+            payload_id,
+            payload_account,
+            payload_version,
+        ):
+            raise _invalid("Creation progress does not match the proposal account and version.")
+        with self._lock:
+            self._connection.execute("BEGIN IMMEDIATE")
+            try:
+                proposal = self._connection.execute(
+                    """
+                    SELECT current_version, state FROM playlist_proposals
+                    WHERE proposal_id = ? AND account_id = ?
+                    """,
+                    (proposal_id, account.account_id),
+                ).fetchone()
+                if proposal is None:
+                    raise _unavailable()
+                if proposal["state"] != "ready" or proposal["current_version"] != version:
+                    raise _invalid(
+                        "The proposal is cancelled or stale.",
+                        "Reload and review the current proposal before creating it.",
+                    )
+                existing = self._connection.execute(
+                    """
+                    SELECT payload_json FROM playlist_creation_operations
+                    WHERE proposal_id = ? AND proposal_version = ? AND account_id = ?
+                    """,
+                    (proposal_id, version, account.account_id),
+                ).fetchone()
+                if existing is not None:
+                    old_payload = json.loads(existing["payload_json"])
+                    if old_payload.get("status") != "failed":
+                        self._connection.execute("COMMIT")
+                        return old_payload, False
+                    payload["attempt_count"] = int(old_payload.get("attempt_count", 1)) + 1
+                    self._connection.execute(
+                        """
+                        UPDATE playlist_creation_operations
+                        SET payload_json = ?, updated_at = ?
+                        WHERE proposal_id = ? AND proposal_version = ? AND account_id = ?
+                        """,
+                        (
+                            json.dumps(payload, sort_keys=True),
+                            updated_at,
+                            proposal_id,
+                            version,
+                            account.account_id,
+                        ),
+                    )
+                    self._connection.execute("COMMIT")
+                    return payload, True
+                self._connection.execute(
+                    """
+                    INSERT INTO playlist_creation_operations
+                        (proposal_id, proposal_version, account_id, payload_json, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (
+                        proposal_id,
+                        version,
+                        account.account_id,
+                        json.dumps(payload, sort_keys=True),
+                        updated_at,
+                    ),
+                )
+                self._connection.execute("COMMIT")
+            except BaseException:
+                self._connection.execute("ROLLBACK")
+                raise
+        return payload, True
+
+    def save_creation(
+        self,
+        account: AccountContext,
+        payload: dict[str, object],
+        *,
+        expected_updated_at: str,
+    ) -> dict[str, object]:
+        """Atomically update progress if no other caller has advanced it."""
+        if not isinstance(account, AccountContext):
+            raise _invalid("A valid account context is required.")
+        proposal_id, payload_account, version, updated_at = self._creation_payload(payload)
+        if payload_account != account.account_id:
+            raise _unavailable()
+        with self._lock:
+            self._connection.execute("BEGIN IMMEDIATE")
+            try:
+                cursor = self._connection.execute(
+                    """
+                    UPDATE playlist_creation_operations
+                    SET payload_json = ?, updated_at = ?
+                    WHERE proposal_id = ? AND proposal_version = ? AND account_id = ?
+                      AND updated_at = ?
+                    """,
+                    (
+                        json.dumps(payload, sort_keys=True),
+                        updated_at,
+                        proposal_id,
+                        version,
+                        account.account_id,
+                        expected_updated_at,
+                    ),
+                )
+                if cursor.rowcount != 1:
+                    raise _invalid(
+                        "Creation progress changed in another request.",
+                        "Reload the latest operation status before continuing.",
+                    )
+                self._connection.execute("COMMIT")
+            except BaseException:
+                self._connection.execute("ROLLBACK")
+                raise
+        return payload
+
+    def delete_account(self, account_id: str) -> bool:
+        """Delete all proposals and creation progress for an account, verifying the purge."""
+        if not isinstance(account_id, str) or not account_id.strip():
+            return False
+        with self._lock:
+            try:
+                self._connection.execute("BEGIN IMMEDIATE")
+                self._connection.execute(
+                    "DELETE FROM playlist_creation_operations WHERE account_id = ?", (account_id,)
+                )
+                self._connection.execute(
+                    """
+                    DELETE FROM playlist_proposal_versions
+                    WHERE proposal_id IN (
+                        SELECT proposal_id FROM playlist_proposals WHERE account_id = ?
+                    )
+                    """,
+                    (account_id,),
+                )
+                self._connection.execute(
+                    "DELETE FROM playlist_proposals WHERE account_id = ?", (account_id,)
+                )
+                remaining = self._connection.execute(
+                    """
+                    SELECT
+                        (SELECT COUNT(*) FROM playlist_proposals WHERE account_id = ?)
+                      + (SELECT COUNT(*) FROM playlist_creation_operations WHERE account_id = ?)
+                    """,
+                    (account_id, account_id),
+                ).fetchone()[0]
+                self._connection.execute("COMMIT")
+                return remaining == 0
+            except sqlite3.Error:
+                if self._connection.in_transaction:
+                    self._connection.execute("ROLLBACK")
+                return False
