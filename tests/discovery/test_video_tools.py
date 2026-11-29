@@ -99,6 +99,11 @@ def test_entrypoint_registers_tools_with_runtime_ledgers(monkeypatch, discovery_
 
             async def check():
                 async with Client(instance) as client:
+                    assert {t.name for t in (await client.list_tools()).tools} == {
+                        "get_video_summary",
+                        "find_similar_videos",
+                        "find_similar_channels",
+                    }
                     result = await client.call_tool("get_video_summary", {"reference": SEED})
                     assert not result.is_error
 

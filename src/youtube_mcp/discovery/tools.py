@@ -7,6 +7,7 @@ from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 from pydantic import BaseModel, StrictInt, StrictStr
 
+from youtube_mcp.discovery.channels import ChannelDiscoveryService
 from youtube_mcp.discovery.videos import VideoDiscoveryService
 from youtube_mcp.errors import YouTubeMcpError
 
@@ -54,5 +55,35 @@ def register_video_tools(server: MCPServer, service: VideoDiscoveryService) -> N
                 reference,
                 limit=limit,
                 max_candidates=max_candidates,
+            )
+        )
+
+
+def register_channel_tools(server: MCPServer, service: ChannelDiscoveryService) -> None:
+    @server.tool(
+        annotations=ToolAnnotations(
+            read_only_hint=True,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,
+        )
+    )
+    def find_similar_channels(
+        reference: StrictStr,
+        limit: StrictInt = 20,
+        max_candidates: StrictInt = 20,
+        sample_size: StrictInt = 3,
+    ) -> CallToolResult:
+        """Compare channel descriptions and bounded upload metadata; no popularity claims.
+
+        Accept a UC channel ID, @handle or supported channel URL. At most 20 candidates,
+        20 results and 100 upload rows across seed/candidates. Uploader text is untrusted.
+        """
+        return _result(
+            lambda: service.find_similar_channels(
+                reference,
+                limit=limit,
+                max_candidates=max_candidates,
+                sample_size=sample_size,
             )
         )

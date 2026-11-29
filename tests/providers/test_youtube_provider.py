@@ -293,6 +293,58 @@ def test_channels_and_handles():
     assert excinfo.value.info.category == ErrorCategory.UNAVAILABLE_ITEM
 
 
+def test_channel_discovery_uses_real_provider_contract_offline():
+    from youtube_mcp.discovery.channels import ChannelDiscoveryService
+    from youtube_mcp.infrastructure.quota import SEARCH_CALL_COSTS
+
+    seed, candidate = "UC" + "A" * 22, "UC" + "B" * 22
+
+    def raw_channel(channel_id):
+        return {
+            "id": channel_id,
+            "snippet": {"title": "Fixture", "description": "python"},
+            "contentDetails": {"relatedPlaylists": {"uploads": "uploads-" + channel_id}},
+        }
+
+    def handler(resource, method, kwargs):
+        if resource == "channels":
+            ids = [seed] if "forHandle" in kwargs else kwargs["id"].split(",")
+            return {"items": [raw_channel(i) for i in ids]}
+        if resource == "search":
+            assert kwargs["type"] == "channel"
+            return {"items": [{"id": {"channelId": seed}}, {"id": {"channelId": candidate}}]}
+        if resource == "playlistItems":
+            video = "fATEvid0001" if kwargs["playlistId"].endswith(seed) else "fATEvid0002"
+            return {"items": [{"contentDetails": {"videoId": video}}]}
+        assert resource == "videos"
+        video = kwargs["id"]
+        return {
+            "items": [
+                raw_video(
+                    video,
+                    title="python",
+                    description="",
+                    tags=[],
+                    channelId=seed if video == "fATEvid0001" else candidate,
+                )
+            ]
+        }
+
+    provider, services = provider_for(handler)
+    ledger = QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=9)
+    searches = QuotaLedger(SEARCH_CALL_COSTS, budget_units=1)
+    result = ChannelDiscoveryService(provider, ledger, searches).find_similar_channels(
+        "@fixture",
+        max_candidates=2,
+        sample_size=1,
+    )
+    assert [item.channel.id for item in result.items] == [candidate]
+    assert result.sampled_video_count == 2
+    assert len(services.service.executed) == 8
+    assert ledger.status().spent_units == 7 and searches.status().spent_units == 1
+    assert not services.personal_calls
+
+
 def test_uploads_playlist_not_found_is_unavailable():
     provider, _ = provider_for(lambda *a: http_error(404, "playlistNotFound"))
     with pytest.raises(YouTubeMcpError) as excinfo:

@@ -89,7 +89,8 @@ Register the stdio command with the client, for example:
 
 The server currently exposes resources only (`youtube://guide`, `youtube://quota/status`,
 `youtube://skills`, `youtube://proposals`). With a configured provider, it also registers
-`get_video_summary` and `find_similar_videos`. Other feature tools remain pending.
+`get_video_summary`, `find_similar_videos` and `find_similar_channels`.
+Other feature tools remain pending. [Channel workflow](channel-discovery.md).
 See [resources](resources.md) and [video discovery](video-discovery.md). For an offline MCP
 example with synthetic data, run `uv run --locked python examples/discover_fixture_videos.py`.
 
