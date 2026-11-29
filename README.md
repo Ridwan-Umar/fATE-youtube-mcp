@@ -14,7 +14,9 @@ Aditya's Session 10 adds persistent, account-scoped, versioned proposals and rec
 
 Kkshiteej's Session 12 adds the real YouTube provider, OAuth and protected token storage, an account-scoped cache with verified deletion, persistent daily quota with documented costs, and read-only MCP resources, including Aditya's account-scoped proposals. Playlist reads now return the exact description, so proposal markers can settle uncertain creation. All of it is tested offline; no live Google request has been made yet. [Setup](docs/setup.md) · [Real provider](docs/youtube-provider.md) · [Auth and privacy](docs/auth-and-privacy.md) · [Resources](docs/resources.md)
 
-Aditya's Session 13 adds offline playlist creation orchestration, durable replay and conservative recovery. The MCP write tool remains disabled until a real client confirmation flow is verified. [Playlist guide](docs/playlists.md) · [Current team handoff](docs/workflow-session-13-handoff-kkshiteej.md)
+Aditya's Session 13 adds offline playlist creation orchestration, durable replay and conservative recovery. The MCP write tool remains disabled until a real client confirmation flow is verified. [Playlist guide](docs/playlists.md) · [Current team handoff](docs/workflow-session-14-handoff-kkshiteej.md)
+
+Ridwan's Session 14 adds video-reference parsing, metadata summaries and the complete similar-video workflow. With a configured provider, the server exposes the read-only `get_video_summary` and `find_similar_videos` tools. Both reserve their read budgets before calls. Run `uv run --locked python examples/discover_fixture_videos.py` for offline MCP calls. [Video discovery](docs/video-discovery.md)
 
 ## Planned features
 
@@ -47,7 +49,7 @@ Each member owns tests and documentation for their portion. The team will agree 
 
 Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. Run `uv run python examples/recommend_fixture_videos.py` for the offline two-account recommendation workflow. Run `uv run python examples/score_fake_provider_videos.py` for bounded retrieval with exclusions, coverage and real scoring. All examples use synthetic metadata without API credentials. See [personalisation](docs/personalisation.md) for its rules and remaining scope.
 
-The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` and exposes resources but no feature tools yet. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
+The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` and exposes resources plus two public discovery tools when a provider is configured; without credentials it exposes resources only. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
 
 ## Initial development steps
 

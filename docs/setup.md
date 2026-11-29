@@ -74,8 +74,10 @@ Register the stdio command with the client, for example:
 ```
 
 The server currently exposes resources only (`youtube://guide`, `youtube://quota/status`,
-`youtube://skills`, `youtube://proposals`). Feature tools are registered once their owners
-add `tools.py` adapters. See [resources](resources.md).
+`youtube://skills`, `youtube://proposals`). With a configured provider, it also registers
+`get_video_summary` and `find_similar_videos`. Other feature tools remain pending.
+See [resources](resources.md) and [video discovery](video-discovery.md). For an offline MCP
+example with synthetic data, run `uv run --locked python examples/discover_fixture_videos.py`.
 
 ## Where local data lives
 

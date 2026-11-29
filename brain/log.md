@@ -10,4 +10,9 @@
 
 ## 2026-11-29
 
+- Ridwan and Codex added video-reference parsing, extractive metadata summaries, seed-based
+  similar-video discovery and two read-only MCP adapters. Added quota preflight and bounded
+  provider pagination, with offline tests and an MCP example. Human review and live checks
+  remain pending. See [[video-discovery-session]] and [[video-metadata-retrieval]].
+
 - Aditya and Codex added the offline playlist create, replay and recovery service on current main interfaces. Confirmed the Session 12 proposal-resource decision, chose deletion on disconnect, and documented exact-marker reconciliation. The default confirmation gate remains disabled because the real client UI is unverified. Targeted proposal and creation tests passed; full verification is in the Session 13 handoff. Kkshiteej will wire proposal deletion into runtime disconnect. Related note: [[playlist-creation-orchestration-session]].

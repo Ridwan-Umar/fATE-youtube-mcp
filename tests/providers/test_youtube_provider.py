@@ -215,6 +215,67 @@ def test_last_page_is_not_truncated():
     assert result.items == ("c1",) and result.coverage.truncated_sources == frozenset()
 
 
+@pytest.mark.parametrize("limit,expected_pages", [(1, 1), (50, 1), (51, 2), (100, 2)])
+def test_sparse_search_pages_cannot_exceed_reserved_bound(limit, expected_pages):
+    provider, services = provider_for(
+        lambda *args: {
+            "items": [{"id": {}}],
+            "nextPageToken": "repeated-token",
+        }
+    )
+    result = provider.search_video_ids("python", limit)
+    assert len(services.service.executed) == expected_pages
+    assert result.items == ()
+    assert Source.SEARCH in result.coverage.truncated_sources
+
+
+def test_repeated_personal_page_token_stops_and_reports_partial_coverage():
+    provider, services = provider_for(
+        lambda *args: {
+            "items": [],
+            "nextPageToken": "same",
+        }
+    )
+    result = provider.list_playlists(ALICE, 500)
+    assert len(services.service.executed) == 2
+    assert Source.PLAYLISTS in result.coverage.truncated_sources
+
+
+def test_video_id_lookup_does_not_use_unsupported_max_results_parameter():
+    def handler(resource, method, kwargs):
+        assert "maxResults" not in kwargs
+        return {"items": []}
+
+    provider, _ = provider_for(handler)
+    provider.get_videos(["fATEvid0001"])
+
+
+def test_discovery_real_provider_100_candidates_fits_five_request_plan():
+    from youtube_mcp.discovery.videos import VideoDiscoveryService
+    from youtube_mcp.infrastructure.quota import SEARCH_CALL_COSTS
+
+    seed = "fATEvid0001"
+    ids = [f"fATE{i:07d}" for i in range(100)]
+
+    def handler(resource, method, kwargs):
+        if resource == "videos":
+            return {"items": [raw_video(i, title="Python loops") for i in kwargs["id"].split(",")]}
+        assert resource == "search"
+        assert kwargs["q"] == "Python loops"
+        if kwargs["pageToken"] is None:
+            return {"items": [{"id": {"videoId": i}} for i in ids[:50]], "nextPageToken": "p2"}
+        return {"items": [{"id": {"videoId": i}} for i in ids[50:]]}
+
+    provider, services = provider_for(handler)
+    ledger = QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=3)
+    searches = QuotaLedger(SEARCH_CALL_COSTS, budget_units=2)
+    result = VideoDiscoveryService(provider, ledger, searches).find_similar_videos(seed)
+    assert result.candidate_count == 100 and result.result_count == 20
+    assert len(services.service.executed) == 5
+    assert ledger.status().spent_units == 3 and searches.status().spent_units == 2
+    assert not services.personal_calls
+
+
 def test_channels_and_handles():
     raw = {
         "id": "ch-1",

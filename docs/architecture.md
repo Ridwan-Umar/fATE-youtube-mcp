@@ -13,10 +13,11 @@ MCP client (stdio)
 server.py ── create_server(provider, registrars, resources)
    │  main() builds runtime.py (settings → auth, quota, cache, proposals, provider)
    │  resources.py: guide, quota status, skills, account-scoped proposals
-   │  each feature's register(server, provider) adds its tools        [tools: planned]
+   │  discovery/tools.py: get_video_summary, find_similar_videos
+   │  other feature adapters                                       [planned]
    ▼
 Feature modules — business logic, no Google calls
-   discovery/        Ridwan   ranking, bounded candidate retrieval
+   discovery/        Ridwan   references, summaries, bounded retrieval/ranking, MCP tools
    personalisation/  Srijan   source collection, profiles, recommendations
    playlists/        Aditya   constraints, selection preview, versioned proposals
                      proposals.py stores account-scoped snapshots in SQLite
@@ -68,3 +69,8 @@ Details: [setup](setup.md), [real provider](youtube-provider.md),
 [provider writes and quota](provider-writes-and-quota.md),
 [discovery scoring](discovery-scoring-contract.md), [personalisation](personalisation.md),
 [playlists](playlists.md).
+
+Session 14 connects the public discovery service to the runtime's shared unit/search
+ledgers in `server.main`. It reserves the full plan before seed lookup and conservatively
+charges method-level page bounds; the provider now caps sparse paged reads accordingly.
+Shared signatures remain unchanged. [Workflow and limitations](video-discovery.md).

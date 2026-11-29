@@ -372,9 +372,7 @@ class YouTubeApiProvider(YouTubeProvider):
         check_ids(video_ids)
         return self._lookup(
             video_ids,
-            lambda service, ids: service.videos().list(
-                part=VIDEO_PARTS, id=",".join(ids), maxResults=PAGE_SIZE
-            ),
+            lambda service, ids: service.videos().list(part=VIDEO_PARTS, id=",".join(ids)),
             video_from_api,
             Source.VIDEO_LOOKUP,
             usable=lambda video: video.availability != Availability.UNAVAILABLE,
@@ -613,10 +611,15 @@ class YouTubeApiProvider(YouTubeProvider):
         max_results: int,
         convert: Callable[[dict[str, Any]], T | None],
     ) -> tuple[list[T], bool]:
-        """Follow pages until ``max_results`` items or the last page. Returns truncation."""
+        """Read at most ceil(max_results / PAGE_SIZE) pages; report partial coverage.
+
+        Sparse/malformed pages and repeated tokens must not exceed a workflow's
+        preflight request budget. Never refill beyond this fixed page bound.
+        """
         items: list[T] = []
         token: str | None = None
-        while True:
+        seen_tokens: set[str] = set()
+        for _ in range((max_results + PAGE_SIZE - 1) // PAGE_SIZE):
             size = min(PAGE_SIZE, max_results - len(items))
             response = self._execute(make_request(token, size))
             items.extend(_converted(response.get("items") or [], convert))
@@ -625,6 +628,10 @@ class YouTubeApiProvider(YouTubeProvider):
                 return items[:max_results], len(items) > max_results or token is not None
             if token is None:
                 return items, False
+            if token in seen_tokens:
+                return items, True
+            seen_tokens.add(token)
+        return items, True
 
     def _collected[T](
         self,
