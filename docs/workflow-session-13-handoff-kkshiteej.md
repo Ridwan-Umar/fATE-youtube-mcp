@@ -73,7 +73,8 @@ Checks run offline on 29 November 2026:
 
 All checks are offline. The fake provider does not prove live YouTube propagation timing, real
 OAuth or playlist writes. No live API call or real client confirmation was performed. Human code
-review remains pending. Commit IDs and the branch push status will be filled in after pushing.
+review remains pending. The branch contains separate implementation, documentation and session
+record commits and is pushed to origin as `aditya/playlist-creation`.
 
 Related work distribution: Person 4 owns constraints, proposal lifecycle, trusted confirmation,
 creation orchestration, recovery and `video-to-playlist`. The offline workflow and recovery tests
