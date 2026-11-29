@@ -35,6 +35,7 @@ request:
 | Consent declined, or the scope unticked | `denied` (recorded) | `authorisation_required` |
 | Token without refresh token and expired | `expired` | `expired_access` |
 | Refresh rejected with `invalid_grant` | `revoked` (recorded, token deleted) | `expired_access` |
+| Last disconnection could not verify deletion | `revoked` (recorded as `deletion_incomplete`) | `authorisation_required`, telling the person to rerun `logout`; login is refused too |
 | Usable or refreshable token | `authorised` | — |
 | Authorised but scope too narrow | `authorised` | `insufficient_scope` |
 
@@ -67,8 +68,20 @@ startup.
 1. Revoke the refresh token at `https://oauth2.googleapis.com/revoke` (skippable with
    `--keep-remote`). The report says `revoked`, `failed`, `no_token` or `not_requested`.
 2. Delete the token and state files, then check that they no longer exist.
-3. Run each purger (today: `MetadataCache.delete_account`, which re-counts the scope).
+3. Run each purger, named in the report:
+   - `cache`: `MetadataCache.delete_account`, which re-counts the account scope.
+   - `proposals`: `ProposalStore.delete_account`, which deletes the account's proposals,
+     every proposal version and all creation progress in one transaction, then re-counts.
+4. If anything failed, record `deletion_incomplete` for the account.
 
-`DeletionReport.verified` is true only when nothing failed. A failed or unverifiable step is
-listed in `failed`, and the CLI exits non-zero. Proposal deletion is **not** included yet:
-`ProposalStore` has no delete method (Aditya's decision; see the handoff).
+`DeletionReport.verified` is true only when nothing failed. A failed, unverifiable or
+raising step is listed in `failed`, and the CLI exits non-zero. While `deletion_incomplete`
+is recorded, the account reads as `revoked`, `credentials_for` refuses to return credentials,
+and `login` is refused, so the account cannot be reused on top of residual data. Rerunning
+`youtube-mcp-auth logout <account>` retries every purge. A verified retry removes the
+marker, and the account can then be authorised again. Other accounts' data is untouched.
+
+The YouTube developer policies require deletion within 7 days of a revocation made through
+the client. This happens immediately. See [[oauth-scopes-and-revocation]] in the brain vault
+([note](../brain/resources/oauth-scopes-and-revocation.md)). Tests:
+`tests/infrastructure/test_disconnect.py`.

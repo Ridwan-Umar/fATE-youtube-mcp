@@ -18,6 +18,8 @@ Aditya's Session 13 adds offline playlist creation orchestration, durable replay
 
 Ridwan's Session 14 adds video-reference parsing, metadata summaries and the complete similar-video workflow. With a configured provider, the server exposes the read-only `get_video_summary` and `find_similar_videos` tools. Both reserve their read budgets before calls. Run `uv run --locked python examples/discover_fixture_videos.py` for offline MCP calls. [Video discovery](docs/video-discovery.md)
 
+Kkshiteej's Session 15 completes the Person 1 infrastructure items from the Session 14 handoff. Disconnection now deletes playlist proposals and creation progress, and a failed deletion blocks the account until a retry verifies deletion. CI adds secret scanning plus skill, brain-note and ADR validation, and starts the server over stdio. The `local-check` skill runs everything in one command: `uv run --locked python scripts/local_check.py`. Live OAuth, live YouTube calls and real-client playlist confirmation remain unverified. [ADR-001](docs/adr/001-provider-boundary.md) · [local-check](skills/local-check/SKILL.md) · [Person 1 evidence](docs/evidence/kkshiteej-acceptance.md)
+
 ## Planned features
 
 - Summarise a video's available metadata and find similar videos.

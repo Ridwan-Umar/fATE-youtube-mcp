@@ -16,6 +16,18 @@ uv run youtube-mcp          # starts over stdio; resources only, no provider
 
 Every test and example uses fakes or scripted Google responses.
 
+### One-command check
+
+```text
+uv run --locked python scripts/local_check.py --report local-check-report.md
+```
+
+This builds, lints, tests and validates the repository, and runs the examples. It also
+starts the server over stdio, calls the read-only `get_video_summary` on fixture data and
+stops the process. Every step is reported as PASS, FAIL or SKIPPED. See the
+[local-check skill](../skills/local-check/SKILL.md). `scripts/check_repository.py` alone runs
+the secret scan and the skill, brain-note and ADR checks; it needs only Python.
+
 ## 2. Public access (API key)
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable
@@ -51,7 +63,9 @@ To disconnect, revoke the token and delete all local data for the account:
 uv run youtube-mcp-auth logout main
 ```
 
-It prints a deletion report and exits non-zero unless deletion was verified.
+It prints a deletion report (`token`, `state`, `cache`, `proposals`) and exits non-zero
+unless deletion was verified. After an unverified deletion the account is blocked: run
+`logout` again until it reports `"verified": true`. See [auth and privacy](auth-and-privacy.md).
 
 ## 4. Connect an MCP client
 
@@ -87,9 +101,9 @@ example with synthetic data, run `uv run --locked python examples/discover_fixtu
 | File | Contents |
 |---|---|
 | `tokens/<account>.token.json` | OAuth token (owner-only permissions where supported) |
-| `tokens/<account>.state.json` | Recorded denial or revocation |
+| `tokens/<account>.state.json` | Recorded denial, revocation or incomplete deletion |
 | `cache.sqlite3` | Account-scoped metadata cache, 24-hour retention |
 | `quota.sqlite3` | Units and search calls spent per Pacific Time day |
-| `proposals.sqlite3` | Aditya's playlist proposals |
+| `proposals.sqlite3` | Aditya's playlist proposals, versions and creation progress |
 
 Starting the server or the CLI refuses a data directory inside a Git working tree.

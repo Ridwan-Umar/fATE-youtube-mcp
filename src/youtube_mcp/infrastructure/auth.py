@@ -110,6 +110,9 @@ class StoredState(StrEnum):
 
     DENIED = "denied"
     REVOKED = "revoked"
+    # A disconnection could not verify that every local record was deleted. The account
+    # stays blocked (reported as revoked) until a later disconnection verifies deletion.
+    DELETION_INCOMPLETE = "deletion_incomplete"
 
 
 class DeletionReport(BaseModel):
@@ -302,7 +305,7 @@ class AuthManager:
         marked = self.tokens.state(account_id)
         if marked == StoredState.DENIED:
             return AccountContext(account_id=account_id, access_state=AccessState.DENIED)
-        if marked == StoredState.REVOKED:
+        if marked in (StoredState.REVOKED, StoredState.DELETION_INCOMPLETE):
             return AccountContext(account_id=account_id, access_state=AccessState.REVOKED)
         token_json = self.tokens.load(account_id)
         if token_json is None:
@@ -333,6 +336,8 @@ class AuthManager:
     def authorise(self, account_id: str, access: Access = Access.READ) -> AccountContext:
         """Run the consent flow and store the token. Interactive; not used by tests live."""
         check_account_id(account_id)
+        if self.tokens.state(account_id) == StoredState.DELETION_INCOMPLETE:
+            raise _deletion_incomplete(account_id)
         if self.client_secrets is None or not Path(self.client_secrets).is_file():
             raise YouTubeMcpError(
                 ErrorCategory.AUTHORISATION_REQUIRED,
@@ -363,6 +368,8 @@ class AuthManager:
             raise _required()
         account_id = check_account_id(account.account_id)
         with self._lock:
+            if self.tokens.state(account_id) == StoredState.DELETION_INCOMPLETE:
+                raise _deletion_incomplete(account_id)
             current = self.account_context(account_id)
             if current.access_state in (AccessState.REVOKED, AccessState.EXPIRED):
                 raise _expired()
@@ -404,6 +411,10 @@ class AuthManager:
         Each purger deletes one kind of local data for the account and returns whether it
         verified that nothing remains. ``verified`` is false if anything could not be
         confirmed deleted; a failed deletion is never reported as success.
+
+        After an unverified deletion the account is marked ``DELETION_INCOMPLETE``: it reads
+        as revoked, cannot be authorised again and yields no credentials until a later
+        disconnection verifies that everything was removed.
         """
         check_account_id(account_id)
         revocation = "not_requested"
@@ -422,6 +433,11 @@ class AuthManager:
                 (removed if purger(account_id) else failed).append(name)
             except Exception:
                 failed.append(name)
+        if failed:
+            try:
+                self.tokens.mark(account_id, StoredState.DELETION_INCOMPLETE)
+            except OSError:
+                failed.append("block_marker")
         return DeletionReport(
             account_id=account_id,
             removed=tuple(removed),
@@ -440,6 +456,15 @@ def _required() -> YouTubeMcpError:
         ErrorCategory.AUTHORISATION_REQUIRED,
         "Access to personal data is not authorised.",
         "Authorise access with `youtube-mcp-auth login`, or use public seed/topic discovery.",
+    )
+
+
+def _deletion_incomplete(account_id: str) -> YouTubeMcpError:
+    return YouTubeMcpError(
+        ErrorCategory.AUTHORISATION_REQUIRED,
+        "Local data for this account could not be confirmed deleted, so the account is blocked.",
+        f"Run `youtube-mcp-auth logout {account_id}` again; the account can be authorised "
+        "after deletion is verified.",
     )
 
 

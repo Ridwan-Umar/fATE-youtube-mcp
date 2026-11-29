@@ -35,6 +35,7 @@ infrastructure/ ── shared safeguards used by providers and workflows
    auth.py           AuthManager, TokenStore: scopes, consent, refresh, revoke, delete
    cache.py          MetadataCache: account-scoped, retention, verified deletion
 cli.py ── youtube-mcp-auth login | status | logout
+scripts/ ── check_repository.py (secrets, skills, brain, ADRs) · local_check.py · fixture_server.py
 ```
 
 `config.py` (shared limits), `models.py` (shared contracts) and `errors.py` (stable error
@@ -54,7 +55,8 @@ categories) are imported by every layer and import nothing from the others, exce
 | Each playlist proposal is scoped to an account and exact version | `ProposalStore` transaction and expected-version checks |
 | Shared limits come from one place | `config.py` |
 | Tests and CI need no credentials | Fakes, scripted Google services and synthetic fixtures; `.github/workflows/ci.yml` |
-| Tokens never reach the model or the repository | `AuthManager` is the only reader; `TokenStore` refuses Git working trees |
+| Tokens never reach the model or the repository | `AuthManager` is the only reader; `TokenStore` refuses Git working trees; CI secret scan |
+| Disconnection deletes every local store, verified; failure blocks reuse | `Runtime.disconnect` purgers `cache` and `proposals`; `deletion_incomplete` state |
 | Personal cache and proposal reads are account-scoped | Scope derived from `AccountContext`; active account from server settings |
 
 ## Ownership
@@ -69,6 +71,8 @@ Details: [setup](setup.md), [real provider](youtube-provider.md),
 [provider writes and quota](provider-writes-and-quota.md),
 [discovery scoring](discovery-scoring-contract.md), [personalisation](personalisation.md),
 [playlists](playlists.md).
+
+Design decisions: [ADR-001](adr/001-provider-boundary.md).
 
 Session 14 connects the public discovery service to the runtime's shared unit/search
 ledgers in `server.main`. It reserves the full plan before seed lookup and conservatively

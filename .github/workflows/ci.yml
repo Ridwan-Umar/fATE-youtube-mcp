@@ -1,6 +1,7 @@
-# Initial CI: build, lint and offline tests in the locked environment.
-# Still required by the SRS and not covered here: secret scanning, SKILL.md
-# frontmatter/naming validation, and brain-note schema and link validation.
+# CI: build, lint, offline tests, examples, and repository validation (secret scanning,
+# SKILL.md frontmatter/naming, brain-note schema/links, ADR citations) in the locked
+# environment. No credentials are configured or needed. Locally, scripts/local_check.py
+# runs the same steps and also starts the server over stdio.
 name: CI
 
 on:
@@ -29,6 +30,10 @@ jobs:
         with:
           version: "0.12.3"
 
+      # Standard library only; runs before installing anything.
+      - name: Secret scan and repository validation
+        run: python3 scripts/check_repository.py
+
       - name: Install the locked environment
         run: uv sync --locked
 
@@ -54,3 +59,6 @@ jobs:
           uv run --locked python examples/preview_playlist_fixture.py
           uv run --locked python examples/fake_write_outcomes.py
           uv run --locked python examples/discover_fixture_videos.py
+
+      - name: Start the server and call a read-only tool over stdio
+        run: uv run --locked python scripts/local_check.py --no-sync --only server fixture-tool

@@ -86,7 +86,7 @@ def test_disconnect_purges_tokens_and_cache(runtime_for):
     account = AccountContext(account_id="main", access_state=AccessState.AUTHORISED)
     runtime.cache.put(account, "listing", "likes:5", [1])
     report = runtime.disconnect("main", revoke_remote=False)
-    assert report.verified and set(report.removed) >= {"token", "delete_account"}
+    assert report.verified and set(report.removed) >= {"token", "cache", "proposals"}
     assert runtime.cache.count(account) == 0
     assert runtime.auth.tokens.load("main") is None
 
