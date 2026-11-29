@@ -5,13 +5,19 @@ description = "YouTube Video Intelligence MCP Server - Team fATE"
 readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
+    "google-api-python-client>=2,<3",
+    "google-auth>=2,<3",
+    "google-auth-httplib2>=0.2,<1",
+    "google-auth-oauthlib>=1,<2",
     "mcp>=2.3,<3",
     "pydantic>=2.14,<3",
     "scikit-learn>=1.9,<2",
+    "tzdata>=2025.1",
 ]
 
 [project.scripts]
 youtube-mcp = "youtube_mcp.server:main"
+youtube-mcp-auth = "youtube_mcp.cli:main"
 
 [dependency-groups]
 dev = [
