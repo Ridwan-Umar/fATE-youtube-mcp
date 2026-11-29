@@ -36,6 +36,13 @@ and load no credentials. Requests run with `num_retries=0`.
 
 ## Conversion
 
+Session 14 bounds all paged reads to `ceil(max_results / 50)` requests and stops repeated
+page tokens. Sparse or malformed pages can therefore produce fewer items and truncated
+coverage; no implicit refill exceeds the workflow plan. Video ID lookups omit `maxResults`,
+which Google does not support with `id`. See [discovery accounting](video-discovery.md).
+
+### Metadata mapping
+
 | Field | Source | Missing value |
 |---|---|---|
 | `duration_seconds` | ISO 8601 `contentDetails.duration` | `None` for absent, unparseable or zero (`P0D` for live) |

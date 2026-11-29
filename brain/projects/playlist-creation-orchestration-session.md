@@ -6,7 +6,7 @@ type: ai-session
 source:
   - ../../docs/adr/004-playlist-confirmation.md
   - ../../docs/provider-writes-and-quota.md
-  - ../../docs/workflow-session-13-handoff-kkshiteej.md
+  - ../../docs/workflow-session-14-handoff-kkshiteej.md
 related_requirements: [FR-5.5, FR-5.6, FR-5.7, FR-5.8, FR-5.9, AT-06, NFR-S2, NFR-S3]
 ---
 
@@ -27,7 +27,8 @@ The proposal database can now delete all local data for an account, including cr
 Runtime disconnection does not yet invoke the purge; Kkshiteej owns that integration and its
 deletion-report tests. See [creation service](../../src/youtube_mcp/playlists/creation.py),
 [offline tests](../../tests/playlists/test_creation.py) and the
-[Session 13 handoff](../../docs/workflow-session-13-handoff-kkshiteej.md).
+[current handoff](../../docs/workflow-session-14-handoff-kkshiteej.md), which carries forward
+the Session 13 tasks (the original handoff remains in Git history).
 
 The targeted proposal and creation suites passed: 31 tests. Full-suite and repository checks are
 recorded in the handoff after completion. Initial Ruff findings were fixed before the final run.
