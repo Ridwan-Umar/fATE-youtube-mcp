@@ -3,6 +3,7 @@
 import hashlib
 import json
 import threading
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Literal, Protocol
 from uuid import uuid4
@@ -104,8 +105,8 @@ def _partial(message: str, recovery: str) -> ErrorInfo:
 class PlaylistCreationService:
     """Create only after an injected trusted gate approves the exact proposal and action.
 
-    The default gate is disabled. Tests may inject a synthetic gate, but the service is not
-    registered as an MCP write tool until a real client has proved the human-confirmation path.
+    The default gate is disabled. Production callers must also supply a preflight that checks
+    write scope before the workflow's first YouTube API call.
     """
 
     def __init__(
@@ -114,12 +115,25 @@ class PlaylistCreationService:
         proposals: ProposalStore,
         ledger: QuotaLedger,
         confirmation: ConfirmationGate | None = None,
+        *,
+        preflight_write_access: Callable[[AccountContext], object] | None = None,
     ) -> None:
         self._provider = provider
         self._proposals = proposals
         self._ledger = ledger
         self._confirmation = confirmation or DisabledConfirmationGate()
+        self._preflight_write_access = preflight_write_access
         self._lock = threading.RLock()
+
+    def _check_write_access(self, account: AccountContext) -> None:
+        if self._preflight_write_access is None:
+            raise YouTubeMcpError(
+                ErrorCategory.AUTHORISATION_REQUIRED,
+                "Playlist write access has not been checked before creation.",
+                "Configure a write-scope preflight and authorise the account with playlist-write "
+                "access.",
+            )
+        self._preflight_write_access(account)
 
     @staticmethod
     def _require_authorised(account: AccountContext) -> None:
@@ -339,6 +353,8 @@ class PlaylistCreationService:
         if receipt is None:
             return None
 
+        self._check_write_access(account)
+
         plan = {"get_videos": 1, "create_playlist": 1, "insert_playlist_item": len(ids)}
         with self._lock, self._ledger.reserve(account, plan) as reservation:
             self._check_fresh_metadata(proposal, ids, reservation=reservation)
@@ -503,6 +519,7 @@ class PlaylistCreationService:
         if progress.status == "failed" and progress.playlist_id is None:
             retry = self.create(account, proposal_id, expected_version=expected_version)
             return retry if retry is not None else progress
+        self._check_write_access(account)
         if progress.status in {"uncertain", "in_progress"}:
             progress = self.reconcile(account, proposal_id, version=proposal.version)
             if progress.status in {"uncertain", "manual_inspection", "completed"}:

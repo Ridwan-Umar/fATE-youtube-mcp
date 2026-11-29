@@ -77,7 +77,11 @@ def seed(runtime, account):
         accounts=[FakeAccount(account_id=account.account_id)],
     )
     service = PlaylistCreationService(
-        provider, runtime.proposals, QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=10_000), Approve()
+        provider,
+        runtime.proposals,
+        QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=10_000),
+        Approve(),
+        preflight_write_access=lambda _account: None,
     )
     result = service.create(account, proposal.proposal_id, expected_version=1)
     assert result.status == "completed"

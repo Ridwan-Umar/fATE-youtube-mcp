@@ -91,8 +91,28 @@ def make_proposal(store, constraints, records, account=ALICE, *, title="Python l
 
 def make_service(store, provider, gate=None, *, budget=10_000):
     return PlaylistCreationService(
-        provider, store, QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=budget), gate
+        provider,
+        store,
+        QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=budget),
+        gate,
+        preflight_write_access=lambda _account: None,
     )
+
+
+def test_missing_write_scope_preflight_fails_closed_before_provider_calls(
+    tmp_path, constraints, first_video
+):
+    provider = make_provider((first_video,))
+    ledger = QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=10_000)
+    with ProposalStore(tmp_path / "proposals.sqlite3") as store:
+        proposal = make_proposal(store, constraints, (first_video,))
+        service = PlaylistCreationService(provider, store, ledger, Approve())
+
+        with pytest.raises(YouTubeMcpError) as excinfo:
+            service.create(ALICE, proposal.proposal_id, expected_version=1)
+
+    assert excinfo.value.info.category == ErrorCategory.AUTHORISATION_REQUIRED
+    assert provider.calls == ()
 
 
 def test_successful_creation_rechecks_metadata_preserves_order_and_replays(

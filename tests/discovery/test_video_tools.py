@@ -86,7 +86,13 @@ def test_entrypoint_registers_tools_with_runtime_ledgers(monkeypatch, discovery_
 
     service = service_for(discovery_videos.values())
     state = Mock(
-        provider=service.provider, ledger=service.ledger, search_ledger=service.search_ledger
+        provider=service.provider,
+        ledger=service.ledger,
+        search_ledger=service.search_ledger,
+        proposals=Mock(),
+        active_account=lambda: None,
+        auth=Mock(),
+        settings=Mock(playlist_writes_enabled=False),
     )
     monkeypatch.setattr(runtime, "build_runtime", lambda settings: state)
     real_create = server.create_server
@@ -103,6 +109,11 @@ def test_entrypoint_registers_tools_with_runtime_ledgers(monkeypatch, discovery_
                         "get_video_summary",
                         "find_similar_videos",
                         "find_similar_channels",
+                        "propose_playlist",
+                        "revise_playlist_proposal",
+                        "cancel_playlist_proposal",
+                        "get_playlist_creation_status",
+                        "reconcile_playlist_creation",
                     }
                     result = await client.call_tool("get_video_summary", {"reference": SEED})
                     assert not result.is_error
