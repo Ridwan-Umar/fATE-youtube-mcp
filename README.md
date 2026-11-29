@@ -12,7 +12,9 @@ Kkshiteej's Session 9 adds whole-workflow quota reservations, an offline write-o
 
 Aditya's Session 10 adds persistent, account-scoped, versioned proposals and records the write and confirmation decisions. Run `uv run --locked pytest tests/playlists/test_proposals.py` for proposal lifecycle checks. [Proposal guide](docs/playlists.md) and [ADR-004](docs/adr/004-playlist-confirmation.md)
 
-Kkshiteej's next bounded task is to expose proposal markers in account-scoped playlist reads and coordinate proposal MCP resources with Aditya. Aditya's Day 3 creation and recovery increment follows. Desktop-client human confirmation and real YouTube behavior remain unverified. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-11-handoff-kkshiteej.md)
+Kkshiteej's Session 12 adds the real YouTube provider, OAuth and protected token storage, an account-scoped cache with verified deletion, persistent daily quota with documented costs, and read-only MCP resources, including Aditya's account-scoped proposals. Playlist reads now return the exact description, so proposal markers can settle uncertain creation. All of it is tested offline; no live Google request has been made yet. [Setup](docs/setup.md) · [Real provider](docs/youtube-provider.md) · [Auth and privacy](docs/auth-and-privacy.md) · [Resources](docs/resources.md)
+
+Aditya's creation and recovery increment follows. Desktop-client human confirmation and real YouTube behavior remain unverified. Earlier handoffs remain in Git history. [Current team handoff](docs/workflow-session-12-handoff-aditya.md)
 
 ## Planned features
 
@@ -45,7 +47,7 @@ Each member owns tests and documentation for their portion. The team will agree 
 
 Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. Run `uv run python examples/recommend_fixture_videos.py` for the offline two-account recommendation workflow. Run `uv run python examples/score_fake_provider_videos.py` for bounded retrieval with exclusions, coverage and real scoring. All examples use synthetic metadata without API credentials. See [personalisation](docs/personalisation.md) for its rules and remaining scope.
 
-The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` but exposes no feature tools yet.
+The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` and exposes resources but no feature tools yet. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
 
 ## Initial development steps
 
