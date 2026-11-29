@@ -10,6 +10,12 @@
 
 ## 2026-11-29
 
+- Ridwan and Codex added channel-reference parsing, bounded description/upload similarity,
+  request-local deadline checks and `find_similar_channels` through the existing provider,
+  scorer and ledgers. Tests include fake/scripted providers and MCP calls. Human review and
+  live verification remain pending. See [[channel-discovery-session]],
+  [[channel-references-and-sampling]] and [[metadata-ranking-interpretation]].
+
 - Ridwan and Codex added video-reference parsing, extractive metadata summaries, seed-based
   similar-video discovery and two read-only MCP adapters. Added quota preflight and bounded
   provider pagination, with offline tests and an MCP example. Human review and live checks

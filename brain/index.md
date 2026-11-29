@@ -2,6 +2,8 @@
 
 ## Projects
 
+- [[channel-discovery-session]] records Ridwan's bounded channel discovery and MCP adapter.
+
 - [[video-discovery-session]] records Ridwan's video-summary and discovery MCP work.
 - [[infrastructure-final-session]] records Kkshiteej's disconnect deletion, CI validators and local-check work.
 
@@ -9,6 +11,9 @@
 - [[playlist-proposal-lifecycle-session]] records Aditya's Day 2 proposal storage and design review.
 
 ## Resources
+
+- [[channel-references-and-sampling]] records channel resolution and upload sampling decisions.
+- [[metadata-ranking-interpretation]] explains corpus-relative lexical scores and limitations.
 
 - [[video-metadata-retrieval]] records bounded API retrieval and local quota accounting.
 

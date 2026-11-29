@@ -13,7 +13,7 @@ MCP client (stdio)
 server.py ── create_server(provider, registrars, resources)
    │  main() builds runtime.py (settings → auth, quota, cache, proposals, provider)
    │  resources.py: guide, quota status, skills, account-scoped proposals
-   │  discovery/tools.py: get_video_summary, find_similar_videos
+   │  discovery/tools.py: get_video_summary, find_similar_videos, find_similar_channels
    │  other feature adapters                                       [planned]
    ▼
 Feature modules — business logic, no Google calls
@@ -78,3 +78,8 @@ Session 14 connects the public discovery service to the runtime's shared unit/se
 ledgers in `server.main`. It reserves the full plan before seed lookup and conservatively
 charges method-level page bounds; the provider now caps sparse paged reads accordingly.
 Shared signatures remain unchanged. [Workflow and limitations](video-discovery.md).
+
+Session 16 adds a channel discovery service and adapter using the same provider and ledgers.
+It reserves bounded channel/upload reads, compares descriptions and sampled video metadata,
+and checks a request-local deadline. No shared model/provider signature changes.
+[Channel workflow](channel-discovery.md) · [ADR-006](adr/006-channel-discovery.md).

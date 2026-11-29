@@ -59,6 +59,7 @@ jobs:
           uv run --locked python examples/preview_playlist_fixture.py
           uv run --locked python examples/fake_write_outcomes.py
           uv run --locked python examples/discover_fixture_videos.py
+          uv run --locked python examples/discover_fixture_channels.py
 
       - name: Start the server and call a read-only tool over stdio
         run: uv run --locked python scripts/local_check.py --no-sync --only server fixture-tool

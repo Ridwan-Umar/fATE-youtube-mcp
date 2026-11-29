@@ -1,205 +1,136 @@
-# Session 14 handoff — final two-day team plan
+# Current team handoff — Session 16 and final two-day plan
 
-Ridwan, Person 2 → Kkshiteej, Person 1 · 29 November 2026 · AI-assisted; human review pending.
-Branch: `ridwan/video-discovery-tools`, based on main `4000770` (Aditya's Session 13 merged).
-This is the single current handoff. It carries forward unfinished Session 13 tasks; the
-previous handoff remains available in Git history.
+Ridwan, Person 2 → team; Kkshiteej reviews shared integration · 29 November 2026.
+AI-assisted work; human review and live verification pending. This remains the single
+current handoff; its filename is retained so existing links keep working.
 
-**Deadline update: only two working days remain. All four members should work in
-parallel now; do not wait for a personal handoff.** Kkshiteej remains the recipient of
-the shared-infrastructure tasks below, not the only person who should continue. This
-plan does not assign a project leader or change the original module ownership.
+## Delivery and current baseline
 
-Day 1 and Day 2 mean the team's remaining work windows, not an assumed calendar deadline.
-The schedule is a target, not a guarantee that every remaining requirement fits. Keep
-unfinished requirements visible and report blockers early instead of claiming completion.
+- Latest pulled main: `8f1406d`, including merged Session 14 video discovery and Session 15
+  infrastructure. The earlier video-discovery PR is already merged.
+- Feature branch: `ridwan/channel-discovery`, based on that main. Session 16 adds channel
+  ID/handle/URL parsing, bounded description/upload similarity and `find_similar_channels`.
+- No shared model, error, provider or configuration signatures changed. Review the small
+  `server.py` registration change and the new CI example alongside the discovery module.
+- Delivery uses `ridwan/channel-discovery`. Open a PR with base `main`, obtain teammate
+  review and wait for CI before merging. Pushing the feature branch alone does not update main.
+  Teammates should update dependent branches after that merge.
 
-## Start here — first hour
+## What Ridwan completed in Session 16
 
-1. Ridwan prepares the current discovery branch for the team's manual PR process.
-   Kkshiteej reviews the provider pagination, shared-ledger use and server registration;
-   another available teammate can review discovery behaviour. Merge only after review
-   and passing checks. Session 14 is delivered on `ridwan/video-discovery-tools`; it becomes
-   part of main only after the team merges its PR.
-2. Each person starts their assigned remaining module on a separate branch from current
-   main. Independent work can begin immediately; work using the new discovery tools
-   should incorporate the reviewed Session 14 changes once merged.
-3. Agree on the remaining tool signatures, result/error shapes, runtime registration and
-   chosen MCP client. Kkshiteej coordinates shared-file edits; feature owners supply their
-   adapters and tests. Avoid simultaneous independent edits to `server.py` or shared models.
-4. Aditya and Kkshiteej check whether the chosen client can provide trusted confirmation.
-   Resolve this feasibility question on Day 1; do not discover it during the final demo.
+- Equivalent channel references resolve to a canonical ID; unsupported legacy URLs ask
+  for a handle/ID. Local parsing never fetches an arbitrary URL.
+- Descriptions plus bounded upload metadata feed the existing TF-IDF scorer. Seed and
+  duplicate channels are excluded; positive matches have canonical-ID ties and reasons.
+- Default: 20 candidates, 3 upload rows per channel including the seed (at most 63 rows).
+  All configurations must satisfy the shared 100-video cap. Missing/unavailable samples
+  are disclosed and never refilled; names/popularity are not scoring evidence.
+- Whole-plan unit/search reservations precede any read, including handle resolution.
+  A request-local deadline checks remaining time before/after reads and scoring.
+- Read-only MCP tool, fake-provider and scripted real-provider tests, synthetic CI example,
+  [contract](channel-discovery.md), [ADR-006](adr/006-channel-discovery.md), two sourced notes
+  and [Person 2 evidence](evidence/ridwan-discovery.md).
 
-## Person-by-person delivery plan
+These are offline results, not proof of live API/client behaviour. Research notes are not
+proof that `brain-ingest` has been implemented or evaluated.
 
-Each row is work within the person's original portion. Existing completed modules should
-be reused. Tests, skills and evidence are deliverables, not optional polish.
+## Work now — all four people in parallel
 
-| Person | Day 1: implement and integrate | Day 2: finish and verify |
+Only two working days remain under the team's stated deadline. Nobody needs a personal
+handoff to continue assigned work. Kkshiteej coordinates shared runtime/CI changes as part
+of Person 1 ownership; this does not appoint a project leader. Days below refer to the
+remaining work windows, not an assumed calendar deadline.
+
+| Person | Next work / Day 1 priority | Day 2 completion and evidence |
 |---|---|---|
-| **1 — Kkshiteej** | Review/integrate Session 14; wire proposal/progress deletion into disconnect with success/failure tests; review quota/page bounds; coordinate registration of teammates' tools; investigate real-client confirmation with Aditya. Start `local-check` and missing CI validators. | Finish `local-check` including failure/skipped-step reporting; run build/lint/tests, secret scanning and skill/brain validation; verify setup, OAuth/account isolation and deletion; coordinate the integrated startup and read-only client check. |
-| **2 — Ridwan** | Deliver the current discovery PR first. Implement supported channel-reference parsing, channel resolution, documented upload sampling and deterministic channel similarity, with fixtures and missing-data/tie tests. Add `find_similar_channels` and its MCP tests. | Finish/evaluate `brain-ingest`, the note template and outstanding sourced research notes; verify video/channel discovery through MCP; record performance and FR-1/FR-2 acceptance evidence and fix discovery integration failures. |
-| **3 — Srijan** | Complete saved-interest counts, channel/category rankings, known-duration median/bins and unknown counts. Implement period validation/comparison using supported timestamps, plus explicit insufficient-history handling. Wire `recommend_videos` and `analyse_engagement` with account/access/quota checks. | Finish recommendation topic-selection policy and outstanding MCP tests; verify two-account isolation, empty/partial sources and analytical fixtures. Implement/evaluate `brain-refine` and `brain-query`, complete notes and FR-3/FR-4 evidence. |
-| **4 — Aditya** | Connect candidate discovery to playlist proposals; add `propose_playlist` MCP tests. Implement/test the confirmation adapter with Kkshiteej's client support; register `create_playlist` only when the trusted-confirmation requirement is met. Start `video-to-playlist`. | Evaluate `video-to-playlist` across summary → discovery → proposal → confirmation → outcome. Verify cancellation, stale/revised proposals, replay, partial failure and recovery. Record FR-5 evidence; assist with the integrated demo. |
+| **1 — Kkshiteej** | Review channel-tool registration and quota/deadline use. Support Aditya in selecting/verifying the MCP confirmation UI. Review playlist creation/recovery preflight reads with Aditya. Coordinate remaining adapters and shared edits. | Finish live OAuth/client and infrastructure acceptance checks; document remaining quota limits. Run integrated local-check/CI, clean-checkout setup and final validators. |
+| **2 — Ridwan** | Deliver/review/merge this channel-discovery increment. Start `brain-ingest`, its note template and actual sourced ingestion outputs/evaluations; channel implementation no longer needs to be started from scratch. | Finish ingestion success/failure evidence, live/client discovery checks, reference-hardware timing and requirement/PR/test/note traceability. Fix discovery integration issues. |
+| **3 — Srijan** | Finish saved-interest counts, channel/category rankings, medians/bins and unknown counts; period comparison/validation with supported timestamps. Implement `recommend_videos` and `analyse_engagement` adapters with account/access/quota handling. | Finish topic-selection policy, two-account/partial-source and analytical tests, `brain-refine`, `brain-query`, research notes and FR-3/FR-4 evidence. |
+| **4 — Aditya** | Connect discovery to proposals; implement/test `propose_playlist`. Work with Kkshiteej on trusted confirmation and `create_playlist`; start `video-to-playlist`. | Evaluate the full skill, cancellation, revision/stale approval, replay, partial failure and recovery. Complete FR-5/client evidence and demo preparation. |
 
-**Important for Aditya:** substantial playlist logic is already implemented. Continue its
-MCP/client integration and product skill now; there is no need to wait for another
-round-robin handoff. Aditya owns playlist confirmation policy/adapter; Kkshiteej supports
-the host/runtime integration. Any real write still requires explicit approval of that
-specific proposal.
+Aditya can work immediately: existing playlist logic is already merged. Use the merged
+video discovery tools now; no channel-discovery dependency blocks playlist integration.
+Enabling writes still requires a verified human-confirmation flow for the exact proposal.
 
-## Checkpoints and integration cutoff
+## Infrastructure status carried forward from Session 15
 
-| Checkpoint | Required outcome |
-|---|---|
-| Day 1 midpoint | Each member shares one small tested increment and any blocker. Confirm the client-confirmation approach, channel/provider interfaces and analytics timestamp semantics. Redirect help to blockers without silently changing ownership. |
-| End of Day 1 | Review and integrate working feature increments, then run the combined suite. List every missing tool, skill or acceptance check with an owner. No feature should exist only as an unshared local implementation. |
-| Day 2 first half | Finish remaining planned behaviour and skill evaluations, then review/merge in small batches. Use authorized live/client checks where prerequisites are available; record skipped or blocked checks explicitly. |
-| Final 4–6 hours of Day 2 | Freeze feature additions and shared contracts. Focus on integration fixes, full checks, demo rehearsal, documentation and submission evidence. If the work window is shorter, reserve its final third for this step. |
+Already merged and offline-tested:
 
-Push coherent tested increments to personal branches and use reviewed PRs into main.
-After shared changes merge, update dependent branches and run their affected checks.
-Do not wait until the last hours to combine four large branches. Daily commits should
-record actual work; avoid empty or artificial commits just to increase counts.
+- Disconnect purges tokens, cache, proposals, versions and creation progress, verifies
+  deletion, and blocks reuse after failed deletion until a retry succeeds.
+- CI includes secret scanning, skill/brain/ADR checks and stdio checks. `local-check`,
+  its skill, ADR-001 and Kkshiteej's research/evaluation evidence are implemented.
+- Discovery uses shared unit/search ledgers with conservative method-level charging.
 
-## Priority when time becomes tight
+Still outstanding: real OAuth/client verification, trusted confirmation, Aditya's
+creation/recovery preflight review, and cross-process reservation safety. Open reservations
+are process-local; follow the existing guidance to run one server per data directory.
+See [Person 1 evidence](evidence/kkshiteej-acceptance.md). Do not redo completed deletion
+work merely because an older handoff assigned it.
 
-1. **Resolve blockers first:** broken startup/integration, failing checks, missing feature
-   adapters, incorrect access/deletion/quota behaviour and unverified write confirmation.
-2. **Complete required behaviour and evidence:** all five features, seven tools, five
-   skills, analytical/discovery fixtures, failure paths and requirement-to-test links.
-   These remain SRS requirements even if time runs out.
-3. **Defer optional polish:** ranking experiments, extra URL variants, convenience features,
-   broad refactoring and cosmetic documentation expansion. Stabilize existing interfaces.
+## Integration checkpoints
 
-If client confirmation cannot be verified, keep creation disabled, demonstrate the proposal
-and offline recovery tests, and mark live creation/FR-5 acceptance incomplete. This is a
-fallback demonstration, not completion of the confirmed-creation requirement. Likewise,
-insufficient-history handling must be tested; it must not replace temporal comparison
-tests with fixtures that actually contain valid history. Missing credentials or live
-evidence should be reported as blocked/skipped, never as passed.
+1. **First hour:** confirm tool signatures, account/error shapes and the chosen MCP client.
+   Start the channel PR review and the confirmation feasibility check; do not wait for
+   round-robin handoffs. Only owners/coordinated edits should change shared files.
+2. **Day 1 midpoint:** share small tested increments and blockers. Check channel/discovery
+   connections, analytics timestamp semantics and confirmation feasibility.
+3. **End of Day 1:** review/integrate working increments and run the combined suite. List
+   every missing tool, skill and acceptance check with an owner. No critical increment
+   should exist only in someone's unshared local checkout.
+4. **Day 2 first half:** finish remaining behaviour and evaluations, merging reviewed PRs
+   in small batches. Update dependent branches and recheck affected workflows.
+5. **Final 4–6 hours:** freeze feature additions/shared contracts; focus on integration
+   fixes, full checks, demo rehearsal and submission evidence. If the available window is
+   shorter, reserve its final third for this step.
 
-## Final submission checklist — shared responsibility
+Push meaningful tested increments to personal branches; merge through reviewed PRs after
+CI passes. Do not save four large merges for the last hours or make artificial daily commits.
 
-- [ ] All seven tools are accounted for: `get_video_summary`, `find_similar_videos`,
-  `find_similar_channels`, `recommend_videos`, `analyse_engagement`, `propose_playlist`,
-  `create_playlist`. Record verified behaviour and any remaining block for each.
-- [ ] All five skills have usable instructions and success/failure evaluation records:
-  `brain-ingest`, `brain-refine`, `brain-query`, `local-check`, `video-to-playlist`.
-- [ ] Each owner completes their sourced notes, note-linked design decisions and links
-  between requirements, implementation, tests, PRs and evaluation evidence.
-- [ ] Latest integrated main passes build, lint, formatting, offline tests and examples;
-  required CI secret/skill/brain checks are present and pass.
-- [ ] Demonstrate supported workflows through the selected MCP client, including explicit
-  limits, errors and missing data. Separate synthetic evidence from live evidence.
-- [ ] Playlist writes have verified human confirmation, cancellation and recovery;
-  disconnect deletion and account isolation are checked. Record unresolved gaps honestly.
-- [ ] A teammate follows setup from a clean checkout; rehearse the demo and record the
-  final commit, commands/results, limitations and submission artifacts.
+## Priority and fallback decisions
 
-Checkboxes above are pending final checks, not a claim that the current branch satisfies
-them. Every member supplies evidence for their own portion; Kkshiteej coordinates the
-shared runtime/CI checks as part of Person 1's existing responsibility.
+Fix startup/integration, missing adapters, failed checks, access/deletion/quota problems
+and confirmation blockers first. Complete required features, skills and evidence next.
+Defer optional ranking experiments, extra URL formats, cosmetic expansion and broad refactoring.
+The schedule is a target, not a guarantee; report unfinished requirements honestly.
 
-## What Ridwan added
+If trusted confirmation cannot be verified, keep writes disabled. Demonstrate proposals
+and offline recovery, marking live creation/FR-5 acceptance incomplete. This is a fallback
+presentation, not completion of confirmed creation. Likewise, insufficient-history handling
+must not replace temporal-comparison tests on fixtures with valid history. Live checks without
+credentials are blocked/skipped, not passed. No requirement is waived because time is short.
 
-- Local parsing of supported video IDs/watch/share/shorts/live/embed URLs.
-- Extractive, explicitly metadata-based summaries with missing fields and coverage.
-- Seed metadata → bounded candidates → real TF-IDF → explained similar-video results.
-- `get_video_summary` and `find_similar_videos` MCP tools, registered by the standard
-  entry point when a provider is configured. Read-only; no account selection or writes.
-- Complete unit/search preflight reservations and conservative page-bound charging.
-- Tests through MCP, real-provider scripted integration and an offline example.
-- [Workflow documentation](video-discovery.md), [ADR-005](adr/005-video-discovery.md)
-  and a sourced [research note](../brain/resources/video-metadata-retrieval.md).
+## Preserved playlist decisions
 
-No shared model, error, configuration or provider signature changed. Review the narrow
-shared-file edits: `server.py` registration, `providers/youtube.py` pagination/request
-parameters and the new fixture example in CI. Sparse paged reads now stop at
-`ceil(max_results/50)` calls, report truncation and stop on repeated tokens. This also
-affects personal listings/uploads using the same loop. Video ID lookups omit `maxResults`.
+- Use account-scoped `youtube://proposals` and `youtube://proposals/{proposal_id}` resources.
+- Creation confirmation must display exact account, title, privacy, ordered items and
+  constraints and return an explicit human action; model text/arguments are not approval.
+- Exactly one marker match in a complete available playlist listing can settle uncertain
+  creation as applied. Zero matches remain uncertain. Multiple matches, truncation,
+  unavailable listings or missing descriptions require manual inspection.
+- Insertion recovery requires exact ordered readback. Absence alone is not proof of failure.
+  Never automatically retry uncertain writes; resume requires fresh approval.
 
-## Next work for Kkshiteej
+## Final submission checklist — still pending final verification
 
-1. **Carry forward Aditya's deletion task:** add `runtime.proposals.delete_account` to
-   `Runtime.disconnect` purgers. Include proposals and creation progress in deletion
-   verification/reporting. Test success and failure; failed deletion must block reuse.
-2. Review public discovery registration, page bounds and use of both runtime quota ledgers.
-   Charging is conservative at provider-method boundaries: cached/short/error responses can
-   cost fewer remote requests. Exact request receipts and cross-process reservation safety
-   remain infrastructure follow-ups; do not describe this as exact API usage accounting.
-3. **Carry forward trusted confirmation:** keep playlist creation disabled until a real
-   client shows the exact account, title, privacy, ordered items and constraints and returns
-   an explicit human action. A model argument or synthetic test is not confirmation.
-4. Review Aditya's creation/recovery preflight reads against provider pagination and costs.
-   Preserve the Session 13 reconciliation decisions below, and re-run checks after changes.
+- [ ] Account for all seven tools and their actual verified/blocked status. This branch
+  implements three discovery tools; the other four remain with Srijan and Aditya.
+- [ ] All five skills have instructions and success/failure evaluation records. Only
+  `local-check` is currently present; the other four remain outstanding.
+- [ ] Each member supplies sourced notes, note-linked decisions and requirement/PR/test/
+  skill/evaluation links. Run strict validation once all skills exist.
+- [ ] Integrated main passes build, lint, formatting, tests, examples and required CI checks.
+- [ ] Demonstrate complete workflows in the selected client, including errors, limits,
+  account isolation, deletion, confirmation/cancellation and recovery where verified.
+- [ ] Separate fixture, scripted-provider and live evidence. Record every unresolved gap.
+- [ ] Rehearse setup from a clean checkout and the final demo; record the submission commit,
+  reproducible commands, results, limitations and artifacts.
 
-## Kkshiteej status — Session 15 (29 November 2026, AI-assisted; human review pending)
+## Verification and delivery status
 
-Work is in the local working tree, not yet committed or reviewed.
-
-1. **Done:** `Runtime.disconnect` purges `cache` and `proposals` (proposals, versions,
-   creation progress), each named in the report. An unverified deletion records
-   `deletion_incomplete`. This blocks credentials and login until a retried logout verifies
-   deletion. Success, isolation, failure, exception and retry are tested
-   (`tests/infrastructure/test_disconnect.py`).
-2. **Reviewed, unchanged:** discovery registration uses both runtime ledgers; page bounds
-   charge conservatively. The remaining follow-up is cross-process reservation safety:
-   open reservations live in one process. Run one server per data directory.
-3. **Still blocked:** trusted confirmation. No real MCP client has been connected, so
-   `create_playlist` stays unregistered. Aditya and Kkshiteej still need to pick a client
-   and test its elicitation UI.
-4. **Not done:** reviewing Aditya's creation/recovery preflight reads against provider
-   pagination and costs. It needs Aditya's walkthrough.
-5. **Done:** CI secret scan, skill, brain-note and ADR validators
-   (`scripts/check_repository.py`), plus stdio server checks. `local-check` script and
-   skill, ADR-001, three research notes and the
-   [Person 1 evidence record](evidence/kkshiteej-acceptance.md).
-
-For teammates: `brain-ingest`, `brain-refine`, `brain-query` and `video-to-playlist` still
-need a `SKILL.md`. Each one needs `name` equal to its directory, a `description` and at least
-one `[[brain-note]]` citation. CI reports them as warnings now. Run
-`python scripts/check_repository.py --strict` before submission to make them errors. Every
-note under `brain/<folder>/` needs `title`, `author`, `date`, `type`, `source` and
-`related_requirements`.
-
-## Preserved playlist decisions and limits
-
-- Account-scoped `youtube://proposals` and `youtube://proposals/{proposal_id}` are accepted.
-- `ProposalStore.delete_account` already deletes proposals, versions and creation progress
-  transactionally; runtime wiring is still outstanding.
-- Exactly one marker line match in a complete, available playlist listing can settle
-  uncertain creation as applied. Zero matches remain uncertain. Multiple matches,
-  truncation, unavailable listings or missing descriptions require manual inspection.
-- Insertion reconciliation requires exact expected item order. Absence alone is not proof
-  of failure. Never retry uncertain writes automatically; resume needs fresh approval.
-
-## Current progress snapshot
-
-Ridwan's current package is estimated at approximately 65–70%, subject to review, rather
-than a formal acceptance score. His new video tools remain on this feature branch until its PR
-is merged. The two-day plan above prioritizes remaining deliverables and integration over
-percentage targets. The deadline does not make incomplete or unverified work complete.
-
-## Existing Session 14 verification — not final submission results
-
-Checked locally on 29 November 2026 in the locked Python 3.12 environment:
-
-| Check | Result |
-|---|---|
-| Full pytest suite | 824 passed; 98 more than base main |
-| Ruff lint | Passed |
-| Ruff formatting | 118 files already formatted |
-| Offline package build | Source distribution and wheel built |
-| All seven examples | Passed, including new MCP summary/discovery calls |
-| Documentation links | Local Markdown/wiki links checked; one current handoff |
-| Git whitespace check | Passed |
-
-All automated runs use synthetic fixtures or scripted services; no credentials or live
-YouTube calls were used. See [video discovery](video-discovery.md) for focused commands.
-These results are offline integration evidence, not final live acceptance.
-
-Delivery uses the feature branch `ridwan/video-discovery-tools`. Ridwan should open a PR
-with base `main`, obtain teammate review, wait for CI, then merge manually. Pushing the
-feature branch does not update main. No live Google or real desktop-client confirmation
-check has been performed.
+Final Session 16 verification is recorded in [Person 2 evidence](evidence/ridwan-discovery.md).
+The inherited main baseline passed 869 tests. Session 16 passed 968 tests, lint, formatting,
+offline build, all eight examples and documentation checks. Repository validators passed
+with four missing-skill warnings; strict skill completeness is still outstanding. No live Google call
+or real desktop-client confirmation was performed. Merge into main remains a manual,
+reviewed PR step for Ridwan and the team.

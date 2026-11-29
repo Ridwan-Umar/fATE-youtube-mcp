@@ -20,7 +20,13 @@ Ridwan's Session 14 adds video-reference parsing, metadata summaries and the com
 
 Kkshiteej's Session 15 completes the Person 1 infrastructure items from the Session 14 handoff. Disconnection now deletes playlist proposals and creation progress, and a failed deletion blocks the account until a retry verifies deletion. CI adds secret scanning plus skill, brain-note and ADR validation, and starts the server over stdio. The `local-check` skill runs everything in one command: `uv run --locked python scripts/local_check.py`. Live OAuth, live YouTube calls and real-client playlist confirmation remain unverified. [ADR-001](docs/adr/001-provider-boundary.md) · [local-check](skills/local-check/SKILL.md) · [Person 1 evidence](docs/evidence/kkshiteej-acceptance.md)
 
-## Planned features
+## Features
+
+Ridwan's Session 16 adds supported channel IDs/handles/URLs, bounded upload sampling and
+the read-only `find_similar_channels` MCP tool. A configured server now exposes all three
+discovery tools. Run `uv run --locked python examples/discover_fixture_channels.py` for a
+synthetic MCP example. [Channel discovery](docs/channel-discovery.md) ·
+[Person 2 evidence](docs/evidence/ridwan-discovery.md)
 
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
@@ -51,7 +57,7 @@ Each member owns tests and documentation for their portion. The team will agree 
 
 Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. Run `uv run python examples/recommend_fixture_videos.py` for the offline two-account recommendation workflow. Run `uv run python examples/score_fake_provider_videos.py` for bounded retrieval with exclusions, coverage and real scoring. All examples use synthetic metadata without API credentials. See [personalisation](docs/personalisation.md) for its rules and remaining scope.
 
-The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` and exposes resources plus two public discovery tools when a provider is configured; without credentials it exposes resources only. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
+The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` and exposes resources plus three public discovery tools when a provider is configured; without credentials it exposes resources only. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
 
 ## Initial development steps
 

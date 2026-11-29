@@ -32,7 +32,8 @@ def create_server(
 
 
 def main() -> None:
-    from youtube_mcp.discovery.tools import register_video_tools
+    from youtube_mcp.discovery.channels import ChannelDiscoveryService
+    from youtube_mcp.discovery.tools import register_channel_tools, register_video_tools
     from youtube_mcp.discovery.videos import VideoDiscoveryService
     from youtube_mcp.resources import register_core_resources, register_proposal_resources
     from youtube_mcp.runtime import Settings, build_runtime
@@ -50,7 +51,10 @@ def main() -> None:
             registrars=[
                 lambda server, provider: register_video_tools(
                     server, VideoDiscoveryService(provider, runtime.ledger, runtime.search_ledger)
-                )
+                ),
+                lambda server, provider: register_channel_tools(
+                    server, ChannelDiscoveryService(provider, runtime.ledger, runtime.search_ledger)
+                ),
             ]
             if runtime.provider is not None
             else [],
