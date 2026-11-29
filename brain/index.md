@@ -3,6 +3,7 @@
 ## Projects
 
 - [[video-discovery-session]] records Ridwan's video-summary and discovery MCP work.
+- [[infrastructure-final-session]] records Kkshiteej's disconnect deletion, CI validators and local-check work.
 
 - [[playlist-selection-session]] records Aditya's Day 1 preview work.
 - [[playlist-proposal-lifecycle-session]] records Aditya's Day 2 proposal storage and design review.
@@ -14,3 +15,6 @@
 - [[playlist-audio-language]] summarizes strict spoken-language matching for playlist selection.
 - [[mcp-human-confirmation]] records the MCP elicitation check and its client-verification limit.
 - [[playlist-write-reconciliation]] records marker evidence for uncertain playlist creation.
+- [[mcp-stdio-provider-boundary]] records the stdio stdout rule, shutdown order and provider boundary.
+- [[oauth-scopes-and-revocation]] records desktop OAuth, Testing-mode expiry and deletion after revocation.
+- [[youtube-quota-and-cache-policy]] records quota buckets, conservative charging and cache retention.

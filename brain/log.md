@@ -16,3 +16,10 @@
   remain pending. See [[video-discovery-session]] and [[video-metadata-retrieval]].
 
 - Aditya and Codex added the offline playlist create, replay and recovery service on current main interfaces. Confirmed the Session 12 proposal-resource decision, chose deletion on disconnect, and documented exact-marker reconciliation. The default confirmation gate remains disabled because the real client UI is unverified. Targeted proposal and creation tests passed; full verification is in the Session 13 handoff. Kkshiteej will wire proposal deletion into runtime disconnect. Related note: [[playlist-creation-orchestration-session]].
+
+- Kkshiteej and an AI assistant wired proposal and creation-progress deletion into runtime
+  disconnect. Failed deletion now blocks reuse. They also added CI secret, skill, brain-note
+  and ADR validators, the `local-check` script and skill, ADR-001 and three sourced research
+  notes. The full local-check passed offline; the live step was skipped. Live OAuth,
+  real-client confirmation and cross-process quota remain open. See
+  [[infrastructure-final-session]].
