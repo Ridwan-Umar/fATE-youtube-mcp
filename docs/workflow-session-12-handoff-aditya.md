@@ -15,7 +15,7 @@ commit and push them on a `kkshiteej/` branch before you build on them.
 class PlaylistRef(_Contract):
     id: str
     title: str
-    description: str | None = None   # exact text returned; None = not supplied
+    description: str | None = None  # exact text returned; None = not supplied
 ```
 
 - **Fake:** a playlist created by `FakeProvider.create_playlist` is listed by `list_playlists`
