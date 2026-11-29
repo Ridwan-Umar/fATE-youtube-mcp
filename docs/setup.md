@@ -1,0 +1,93 @@
+# Setup
+
+- **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
+- **Date:** 29 November 2026
+- **Status:** Offline steps checked on Windows 11 with uv 0.12.3. The Google Cloud and
+  consent steps have **not** been run yet; they describe the intended live setup.
+
+## 1. Offline development (no Google account needed)
+
+```text
+uv sync --locked
+uv run --locked pytest
+uv run --locked python examples/fake_write_outcomes.py
+uv run youtube-mcp          # starts over stdio; resources only, no provider
+```
+
+Every test and example uses fakes or scripted Google responses.
+
+## 2. Public access (API key)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable
+   **YouTube Data API v3**.
+2. Create an **API key** and restrict it to the YouTube Data API.
+3. Set `YOUTUBE_API_KEY` in the MCP client's server environment (see `.env.example`).
+
+Quota belongs to the Cloud project: 10,000 units per day, plus a separate 100
+`search.list` calls, reset at midnight Pacific Time. See
+[provider writes and quota](provider-writes-and-quota.md#documented-costs).
+
+## 3. Personal access (OAuth)
+
+1. In the same project, configure the **OAuth consent screen** (External, Testing) and add
+   the test users' Google accounts.
+2. Create an **OAuth client ID** of type **Desktop app** and download its JSON. Store it
+   outside the repository and set `YOUTUBE_MCP_CLIENT_SECRETS` to its path.
+3. Authorise a local account name:
+
+   ```text
+   uv run youtube-mcp-auth login main           # likes, subscriptions, playlists (read-only)
+   uv run youtube-mcp-auth login main --write   # also playlist creation
+   uv run youtube-mcp-auth status
+   ```
+
+   A browser opens Google's consent screen; the redirect returns to a loopback port.
+4. Set `YOUTUBE_MCP_ACCOUNT=main` for the server. The server derives the active account from
+   this setting; a client cannot choose another account.
+
+To disconnect, revoke the token and delete all local data for the account:
+
+```text
+uv run youtube-mcp-auth logout main
+```
+
+It prints a deletion report and exits non-zero unless deletion was verified.
+
+## 4. Connect an MCP client
+
+Register the stdio command with the client, for example:
+
+```json
+{
+  "mcpServers": {
+    "youtube": {
+      "command": "uv",
+      "args": ["--directory", "D:/path/to/fATE-youtube-mcp", "run", "youtube-mcp"],
+      "env": {
+        "YOUTUBE_API_KEY": "...",
+        "YOUTUBE_MCP_CLIENT_SECRETS": "C:/Users/you/secrets/client.json",
+        "YOUTUBE_MCP_ACCOUNT": "main"
+      }
+    }
+  }
+}
+```
+
+The server currently exposes resources only (`youtube://guide`, `youtube://quota/status`,
+`youtube://skills`, `youtube://proposals`). Feature tools are registered once their owners
+add `tools.py` adapters. See [resources](resources.md).
+
+## Where local data lives
+
+`YOUTUBE_MCP_DATA_DIR`, default `%LOCALAPPDATA%\youtube-mcp` (Windows) or
+`~/.local/share/youtube-mcp`:
+
+| File | Contents |
+|---|---|
+| `tokens/<account>.token.json` | OAuth token (owner-only permissions where supported) |
+| `tokens/<account>.state.json` | Recorded denial or revocation |
+| `cache.sqlite3` | Account-scoped metadata cache, 24-hour retention |
+| `quota.sqlite3` | Units and search calls spent per Pacific Time day |
+| `proposals.sqlite3` | Aditya's playlist proposals |
+
+Starting the server or the CLI refuses a data directory inside a Git working tree.
