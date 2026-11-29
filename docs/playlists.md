@@ -3,7 +3,8 @@
 `select_playlist(request, candidates)` returns the ordered videos that fit a topic,
 duration budget and optional spoken language. The playlist package also saves
 account-bound proposals and includes an offline creation and recovery service. Real
-client confirmation is still unverified, so MCP writes remain disabled.
+client confirmation is still unverified, so MCP writes remain disabled by default. The server
+exposes proposal and recovery tools when a provider is configured.
 
 Run the shared fixture from the repository root.
 
@@ -102,17 +103,19 @@ competing changes, including calls from separate store instances.
 
 The store has no confirmed field or operation. `delete_account(account_id)` removes
 that account's proposals, historical versions and creation progress in one verified
-transaction. Person 1 still needs to connect the purge to runtime disconnection so the
-deletion report covers this local data.
+transaction. Runtime disconnection purges proposals and creation progress alongside cached
+metadata; failed purges block the account until cleanup succeeds.
 
 ## Creation and recovery service
 
 `PlaylistCreationService` in
 [`creation.py`](../src/youtube_mcp/playlists/creation.py) takes the provider, the same
 proposal store, the quota ledger and a trusted confirmation adapter. Its default adapter
-is deliberately disabled. The service is not registered as an MCP write tool until an
-actual client has been tested to display the exact proposal and return an explicit user
-action. A synthetic test adapter checks the server-side policy only.
+is deliberately disabled. The MCP write tools are not registered unless
+`YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true`, and that setting must stay false until an actual client
+has been tested to display the exact proposal and return an explicit user action. Offline MCP
+tests exercise legacy and current protocol elicitation, but do not prove that a real client
+interaction came from a human.
 
 `create` binds approval to the authorised account, current proposal version, exact
 proposal snapshot and create action. It reserves a complete plan for the metadata
@@ -134,3 +137,24 @@ partial operation, it verifies the live playlist still matches the recorded inse
 prefix; a mismatch becomes manual inspection and cannot be resumed automatically. See
 [ADR-004](adr/004-playlist-confirmation.md) and
 [provider write and quota notes](provider-writes-and-quota.md).
+
+## MCP tools
+
+When a provider is configured, `register_playlist_tools` adds:
+
+| Tool | Behavior |
+|---|---|
+| `propose_playlist` | Searches public metadata, applies hard duration and language constraints, returns coverage and saves a nonempty proposal. Seed metadata is resolved before its text is used; the seed is excluded from selection. |
+| `revise_playlist_proposal` | Appends a new immutable title, description or privacy version. |
+| `cancel_playlist_proposal` | Appends a cancellation version. |
+| `get_playlist_creation_status` | Reads account-bound durable progress. |
+| `reconcile_playlist_creation` | Performs only reserved readback to settle an uncertain write. |
+| `create_playlist` | Elicits approval for the exact proposal and then runs the creation service. Registered only by the opt-in setting. |
+| `resume_playlist_creation` | Reconciles saved progress, elicits fresh approval, then resumes under a fresh reservation. Registered only by the opt-in setting. |
+
+Tool callers cannot supply an approval argument. The SDK resolver handles legacy and
+2026-07-28 protocol elicitation. Writes remain disabled by default because no real desktop client
+has been verified to require a human action. Keep the setting false until that check passes; an
+in-memory scripted callback is protocol evidence only. See the
+[skill](../skills/video-to-playlist/SKILL.md) and
+[offline evaluation](video-to-playlist-evaluation.md).

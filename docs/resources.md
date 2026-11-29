@@ -26,7 +26,9 @@ exception into an opaque message.
 - Another account's proposal and a missing one give the identical `unavailable_item` body.
 - Each view adds `write_marker`, `provider_description` and `"confirmation": "not_recorded"`.
   Reading a resource never confirms, approves or schedules a write.
-- Read-only: no tools are added.
+- Read-only: reading a resource never performs or approves a write. The playlist feature registers
+  separate proposal and recovery tools when a provider is configured; its YouTube write tools are
+  disabled by default.
 
 Wiring, in `server.main`:
 
@@ -40,4 +42,4 @@ proposals should use the same `runtime.proposals` instance.
 ## Still open
 
 - No subscription or change notification for proposal resources.
-- The skills listing is empty until skill owners add `SKILL.md` files.
+- The skills listing is populated from `skills/*/SKILL.md`, including `video-to-playlist`.

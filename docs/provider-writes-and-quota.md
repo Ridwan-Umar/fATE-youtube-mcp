@@ -232,9 +232,11 @@ real client's human-confirmation interaction remain unverified. See
 `PlaylistCreationService` in [playlists/creation.py](../src/youtube_mcp/playlists/creation.py)
 uses the same account-scoped `ProposalStore`, provider and quota ledger as the rest of the
 runtime. It asks an injected confirmation gate to approve a digest of the exact proposal,
-account, action and remaining item order. The default gate raises `authorisation_required`, and
-there is no MCP write tool registered until a real client's human confirmation has been
-verified.
+account, action and remaining item order. The default gate raises `authorisation_required`.
+Resolver-based MCP write tools are registered only when
+`YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true`, which must remain false until a real client's human
+confirmation flow has been verified. The production adapter checks write-scope consent before
+the creation service's first YouTube API call.
 
 After approval, creation reserves the metadata recheck and every planned write before its first
 provider call. It checks that each selected video still matches its saved title, duration,

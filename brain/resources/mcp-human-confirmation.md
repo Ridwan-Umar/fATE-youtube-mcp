@@ -24,7 +24,9 @@ A server-supplied confirmation form must present the exact account, playlist tit
 items and constraints; missing capability or an untested client must stop the write.
 [Python SDK elicitation guide](https://github.com/modelcontextprotocol/python-sdk/blob/main/docs/handlers/elicitation.md)
 
-In the locked project environment, package mcp 2.3.0 exposes Context.elicit. That local API
-check establishes availability in the installed package, not behavior in a real desktop
-client. The next verification requires a chosen MCP client that visibly renders the exact
-proposal and returns explicit user approval. [[playlist-proposal-lifecycle-session]]
+The locked project environment's MCP 2.3.0 provides resolver-based `Elicit` and `Resolve`
+markers. The SDK handles legacy elicitation directly and the 2026-07-28 input-required flow by
+resolving tool arguments across request rounds. Playlist tool tests cover both protocol modes.
+This verifies SDK integration, not human identity or a real desktop client's screen. The next
+verification requires a chosen client that visibly renders the exact proposal and requires
+explicit user approval. [[playlist-proposal-lifecycle-session]]

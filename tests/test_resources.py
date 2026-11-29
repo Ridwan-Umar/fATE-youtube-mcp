@@ -106,6 +106,21 @@ def test_repository_skills_folder_is_readable():
     assert isinstance(list_skills(), list)
 
 
+def test_playlist_skill_has_valid_mcp_resource_metadata():
+    matches = [skill for skill in list_skills() if skill["folder"] == "video-to-playlist"]
+    assert matches == [
+        {
+            "folder": "video-to-playlist",
+            "name": "video-to-playlist",
+            "description": (
+                "Build a metadata-based playlist proposal; create it only through a verified "
+                "human approval client."
+            ),
+            "path": "skills/video-to-playlist/SKILL.md",
+        }
+    ]
+
+
 # Proposals
 
 

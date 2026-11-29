@@ -28,6 +28,12 @@ discovery tools. Run `uv run --locked python examples/discover_fixture_channels.
 synthetic MCP example. [Channel discovery](docs/channel-discovery.md) ·
 [Person 2 evidence](docs/evidence/ridwan-discovery.md)
 
+Aditya's Session 17 connects playlist proposals and recovery to MCP, adds the
+`video-to-playlist` skill, and preflights OAuth write scope before creation calls. Write tools
+remain disabled by default until a real client demonstrates human confirmation. See
+[playlist tools and evaluation](docs/playlists.md#mcp-tools) and the
+[current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
+
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
 - Recommend videos using authorised likes, subscriptions and playlists.
@@ -57,7 +63,7 @@ Each member owns tests and documentation for their portion. The team will agree 
 
 Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. Run `uv run python examples/recommend_fixture_videos.py` for the offline two-account recommendation workflow. Run `uv run python examples/score_fake_provider_videos.py` for bounded retrieval with exclusions, coverage and real scoring. All examples use synthetic metadata without API credentials. See [personalisation](docs/personalisation.md) for its rules and remaining scope.
 
-The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. The server starts with `uv run youtube-mcp` and exposes resources plus three public discovery tools when a provider is configured; without credentials it exposes resources only. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
+The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. With a provider configured, the server exposes public discovery and playlist proposal/recovery tools; playlist creation tools require `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true` and a verified approval client. Without credentials it exposes resources only. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
 
 ## Initial development steps
 
