@@ -3,7 +3,7 @@
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
 - **Date:** 29 November 2026
 - **Status:** Registered by `youtube-mcp` and tested through an in-memory MCP client. The
-  proposal URIs are proposed to Aditya and await agreement.
+  proposal URIs were accepted by Aditya in Session 13.
 
 [resources.py](../src/youtube_mcp/resources.py) · tests: `tests/test_resources.py`
 
