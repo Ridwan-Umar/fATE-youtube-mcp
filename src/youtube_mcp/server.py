@@ -11,11 +11,14 @@ from youtube_mcp.providers.base import YouTubeProvider
 
 # Each feature's tools.py exposes one function of this type.
 FeatureRegistrar = Callable[[MCPServer, YouTubeProvider], None]
+# Resources need no provider; see resources.py.
+ResourceRegistrar = Callable[[MCPServer], None]
 
 
 def create_server(
     provider: YouTubeProvider | None = None,
     registrars: Iterable[FeatureRegistrar] = (),
+    resources: Iterable[ResourceRegistrar] = (),
 ) -> MCPServer:
     """Build the server and register feature adapters against one provider."""
     server = MCPServer("youtube-mcp", version=version("youtube-mcp"))
@@ -23,13 +26,36 @@ def create_server(
         if provider is None:
             raise ValueError("feature adapters cannot be registered without a provider")
         register(server, provider)
+    for register_resources in resources:
+        register_resources(server)
     return server
 
 
 def main() -> None:
+    from youtube_mcp.resources import register_core_resources, register_proposal_resources
+    from youtube_mcp.runtime import Settings, build_runtime
+
     # Standard output carries protocol messages only (SRS 3.4).
     logging.basicConfig(stream=sys.stderr, level=logging.INFO)
-    create_server().run("stdio")
+    runtime = build_runtime(Settings.from_env())
+    if runtime.provider is None:
+        logging.getLogger(__name__).info(
+            "No YouTube credentials configured; starting with resources only."
+        )
+    try:
+        create_server(
+            runtime.provider,
+            resources=[
+                lambda server: register_core_resources(
+                    server, ledger=runtime.ledger, search_ledger=runtime.search_ledger
+                ),
+                lambda server: register_proposal_resources(
+                    server, runtime.proposals, runtime.active_account
+                ),
+            ],
+        ).run("stdio")
+    finally:
+        runtime.close()
 
 
 if __name__ == "__main__":

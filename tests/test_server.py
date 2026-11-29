@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from unittest.mock import create_autospec
@@ -47,7 +48,7 @@ def test_adapters_require_a_provider():
         create_server(registrars=[register_test_adapter])
 
 
-def test_standard_output_carries_protocol_messages_only():
+def test_standard_output_carries_protocol_messages_only(tmp_path):
     request = {
         "jsonrpc": "2.0",
         "id": 1,
@@ -64,6 +65,8 @@ def test_standard_output_carries_protocol_messages_only():
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        # Keep the runtime's stores out of the real per-user data directory.
+        env={**os.environ, "YOUTUBE_MCP_DATA_DIR": str(tmp_path / "data")},
     )
     try:
         stdout, stderr = process.communicate(json.dumps(request) + "\n", timeout=30)
