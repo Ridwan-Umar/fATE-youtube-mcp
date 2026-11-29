@@ -5,12 +5,19 @@ reservation therefore means zero provider calls. Each attempt is charged to the
 reservation before the request is made, and a charged unit stays spent whatever the
 outcome. Releasing a reservation returns only the units that were never charged.
 
-Method costs are supplied by the caller. None are recorded here, because actual YouTube
-costs must be verified before live use (SRS 5.5).
+Costs are supplied by the caller. ``YOUTUBE_UNIT_COSTS`` records the costs Google documents
+for the operations the provider performs.
+
+With a ``QuotaStore`` the spent units survive restarts and are shared by processes that open
+the same file. Spending resets at midnight Pacific Time, when YouTube resets project quota.
 """
 
+import sqlite3
 import threading
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from datetime import UTC, date, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, NonNegativeInt
 
@@ -18,9 +25,89 @@ from youtube_mcp.config import DAILY_QUOTA_UNITS
 from youtube_mcp.errors import ErrorCategory, YouTubeMcpError
 from youtube_mcp.models import AccountContext
 
+# Units per attempt, from Google's quota table and method pages, read 29 November 2026:
+# https://developers.google.com/youtube/v3/determine_quota_cost
+# Keys are provider operations. Google charges every request, including invalid ones.
+# Paged reads are charged once per page (one request each).
+YOUTUBE_UNIT_COSTS: Mapping[str, int] = {
+    "get_videos": 1,  # videos.list, one page of up to 50 IDs
+    "get_channels": 1,  # channels.list, one page of up to 50 IDs
+    "get_channel_by_handle": 1,  # channels.list forHandle
+    "list_upload_video_ids": 1,  # playlistItems.list, one page
+    "list_liked_videos": 1,  # videos.list myRating=like, one page
+    "list_subscribed_channel_ids": 1,  # subscriptions.list, one page
+    "list_playlists": 1,  # playlists.list, one page
+    "list_playlist_items": 1,  # playlistItems.list, one page
+    "create_playlist": 50,  # playlists.insert
+    "insert_playlist_item": 50,  # playlistItems.insert
+}
+
+# search.list has its own allowance of 100 calls per day, separate from the 10,000 units.
+# Track it with a second ledger: QuotaLedger(SEARCH_CALL_COSTS, budget_units=...).
+SEARCH_DAILY_CALLS = 100
+SEARCH_CALL_COSTS: Mapping[str, int] = {"search_video_ids": 1, "search_channel_ids": 1}
+
+QUOTA_TIME_ZONE = ZoneInfo("America/Los_Angeles")
+
+
+def quota_day(moment: datetime) -> date:
+    """The YouTube quota day containing ``moment``: midnight to midnight Pacific Time."""
+    if moment.tzinfo is None:
+        raise ValueError("moment must be timezone-aware")
+    return moment.astimezone(QUOTA_TIME_ZONE).date()
+
+
+class QuotaStore:
+    """Units spent per quota day, in SQLite. Several processes may share one file.
+
+    Only spending is stored. Open reservations belong to the running process; after a crash
+    their uncharged units are available again.
+    """
+
+    def __init__(self, database: str | Path, *, ledger_name: str = "youtube") -> None:
+        self._name = ledger_name
+        self._lock = threading.Lock()
+        self._connection = sqlite3.connect(
+            str(database), isolation_level=None, timeout=10, check_same_thread=False
+        )
+        self._connection.execute(
+            "CREATE TABLE IF NOT EXISTS quota_spending ("
+            " ledger TEXT NOT NULL,"
+            " day TEXT NOT NULL,"
+            " spent_units INTEGER NOT NULL CHECK (spent_units >= 0),"
+            " PRIMARY KEY (ledger, day))"
+        )
+
+    def spent(self, day: date) -> int:
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT spent_units FROM quota_spending WHERE ledger = ? AND day = ?",
+                (self._name, day.isoformat()),
+            ).fetchone()
+        return row[0] if row else 0
+
+    def add(self, day: date, units: int) -> int:
+        """Add ``units`` to the day's spending atomically and return the new total."""
+        with self._lock:
+            self._connection.execute(
+                "INSERT INTO quota_spending (ledger, day, spent_units) VALUES (?, ?, ?) "
+                "ON CONFLICT (ledger, day) "
+                "DO UPDATE SET spent_units = spent_units + excluded.spent_units",
+                (self._name, day.isoformat(), units),
+            )
+            row = self._connection.execute(
+                "SELECT spent_units FROM quota_spending WHERE ledger = ? AND day = ?",
+                (self._name, day.isoformat()),
+            ).fetchone()
+        return row[0]
+
+    def close(self) -> None:
+        with self._lock:
+            self._connection.close()
+
 
 class QuotaStatus(BaseModel):
-    """Budget view for diagnostics and the planned quota-status resource."""
+    """Budget view for diagnostics and the quota-status resource."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -31,6 +118,10 @@ class QuotaStatus(BaseModel):
     reserved_units: NonNegativeInt
     available_units: NonNegativeInt
     open_reservations: NonNegativeInt
+    # The Pacific Time day the spending belongs to.
+    quota_day: date
+    # Whether spending is stored across restarts.
+    persistent: bool = False
 
 
 class QuotaLedger:
@@ -41,10 +132,19 @@ class QuotaLedger:
     and binds writes to that account. All state changes share one lock, so concurrent
     reservations cannot overspend.
 
-    Not yet included: persistence across restarts and the daily reset.
+    Spending starts again when the Pacific Time day changes. Units held by open reservations
+    stay held across the reset. With a ``store``, units charged by other processes sharing
+    the file are seen on the next ``reserve`` or ``status``.
     """
 
-    def __init__(self, costs: Mapping[str, int], *, budget_units: int = DAILY_QUOTA_UNITS) -> None:
+    def __init__(
+        self,
+        costs: Mapping[str, int],
+        *,
+        budget_units: int = DAILY_QUOTA_UNITS,
+        store: QuotaStore | None = None,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
         if isinstance(budget_units, bool) or not isinstance(budget_units, int) or budget_units < 0:
             raise ValueError("budget_units must be a non-negative integer")
         for operation, units in costs.items():
@@ -54,7 +154,10 @@ class QuotaLedger:
                 raise ValueError(f"cost of {operation!r} must be a positive integer")
         self._costs = dict(costs)
         self._budget = budget_units
-        self._spent = 0
+        self._store = store
+        self._clock = clock
+        self._day = quota_day(clock())
+        self._spent = store.spent(self._day) if store is not None else 0
         self._reserved = 0
         self._open = 0
         self._lock = threading.Lock()
@@ -102,11 +205,13 @@ class QuotaLedger:
             )
         units = sum(self._costs[operation] * count for operation, count in plan.items())
         with self._lock:
+            self._refresh()
             available = self._budget - self._spent - self._reserved
             if units > available:
                 raise YouTubeMcpError(
                     ErrorCategory.QUOTA_EXCEEDED,
-                    f"The workflow needs {units} quota units but {available} are available.",
+                    f"The workflow needs {units} quota units but {max(available, 0)} are "
+                    "available.",
                     "Reduce the request or try again after the daily quota resets.",
                 )
             self._reserved += units
@@ -116,20 +221,39 @@ class QuotaLedger:
 
     def status(self) -> QuotaStatus:
         with self._lock:
+            self._refresh()
             return QuotaStatus(
                 budget_units=self._budget,
                 spent_units=self._spent,
                 reserved_units=self._reserved,
-                available_units=self._budget - self._spent - self._reserved,
+                available_units=max(self._budget - self._spent - self._reserved, 0),
                 open_reservations=self._open,
+                quota_day=self._day,
+                persistent=self._store is not None,
             )
+
+    def _refresh(self) -> None:
+        """Move to the current quota day and pick up stored spending. Hold the lock."""
+        today = quota_day(self._clock())
+        if today != self._day:
+            self._day = today
+            self._spent = 0
+        if self._store is not None:
+            self._spent = self._store.spent(self._day)
 
     # Called by QuotaReservation while it holds no lock of its own.
 
     def _charge(self, units: int) -> None:
         with self._lock:
+            today = quota_day(self._clock())
+            if today != self._day:
+                self._day = today
+                self._spent = 0
             self._reserved -= units
-            self._spent += units
+            if self._store is not None:
+                self._spent = self._store.add(self._day, units)
+            else:
+                self._spent += units
 
     def _release(self, units: int) -> None:
         with self._lock:
