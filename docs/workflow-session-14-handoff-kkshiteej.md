@@ -194,6 +194,8 @@ branch:
   the other owners' pending `brain-ingest`, `brain-query` and `brain-refine` skills.
 
 No live YouTube request or real desktop-client confirmation was performed. Playlist write tools
-remain disabled by default. Push the tested Aditya commits to `aditya/playlist-creation`; a
-reviewed PR and shared integration review are still needed before main changes. See [Person 2
-evidence](evidence/ridwan-discovery.md) for Ridwan's separate Session 16 discovery results.
+remain disabled by default. The tested branch has been pushed to
+`origin/aditya/playlist-creation`: `efcee32` (MCP adapters and tests), `31dbadb` (skill and
+workflow evidence), and `2fe875f` (handoff and project record). A reviewed PR and shared
+integration review are still needed before main changes. See [Person 2 evidence](evidence/ridwan-discovery.md)
+for Ridwan's separate Session 16 discovery results.
