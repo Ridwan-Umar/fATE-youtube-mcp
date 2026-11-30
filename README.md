@@ -40,6 +40,13 @@ videos, durations and dated playlist additions. Try both over stdio with synthet
 using `uv run --locked python examples/personal_tools_stdio.py`.
 [Personal tool guide](docs/personalisation.md) · [Person 3 evidence](docs/evidence/srijan-personalisation.md)
 
+Ridwan's Session 19 completes [brain-ingest](skills/brain-ingest/SKILL.md), the
+[research-note template](brain/templates/research-note.md) and ten newly ingested
+primary-source notes. The [ingestion evidence](docs/evidence/ridwan-ingestion.md)
+records source mappings, duplicate/failure evaluations and remaining acceptance.
+All five skill definitions now pass strict repository validation. Continue from
+the single [current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
+
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
 - Recommend videos using authorised likes, subscriptions and playlists.

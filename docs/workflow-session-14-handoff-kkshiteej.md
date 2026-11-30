@@ -1,42 +1,78 @@
-# Current team handoff • Session 18
+# Current team handoff — Session 19
 
-**30 November 2026 · Srijan → Ridwan for the next implementation, Kkshiteej for integration review.** The historical filename stays in place for existing links. This is the current handoff on `Srijan`. The previous [Session 17 handoff at the main baseline](https://github.com/Ridwan-Umar/fATE-youtube-mcp/blob/a2f861c/docs/workflow-session-14-handoff-kkshiteej.md) preserves Aditya’s playlist decisions and team checkpoints.
+**30 November 2026 · Ridwan → Aditya for the next implementation.** Kkshiteej
+supports shared-provider changes and final integration. This remains the one
+current handoff; its historical filename preserves existing links.
 
-## Start here, Ridwan
+## Current checkpoint
 
-1. Integrate from reviewed team main. If this checkpoint still awaits review, inspect branch `Srijan` from main `a2f861c`. The personal tools and their tests are in `558c368`. Kkshiteej can review the new registrar while you work on ingestion.
-2. Complete your assigned `skills/brain-ingest/SKILL.md` and the note template. Use the SRS SK-1 criteria and the current [brain index](../brain/index.md). Honour source attribution, dates, requirement IDs and links. Review Srijan’s three [research notes](../brain/projects/personalisation-session.md) as examples of the vault schema.
-3. Exercise the skill on actual sourced inputs, record success and failure outputs, and track the required ten research notes produced through ingestion. The existing notes have their own authors and provenance. Keep a record showing which inputs were actually processed by the skill.
-4. Run `uv run --locked python scripts/check_repository.py --strict` and `uv run --locked python scripts/local_check.py`. Record the results and the reviewed PR and CI links as they become available. Discovery still needs live client and reference-hardware evidence. Update this handoff for the following owner.
+Work branch: `ridwan/brain-ingest`, based on reviewed main `911e625` (including
+Srijan's Session 18). This session adds knowledge artifacts and documentation;
+it does not change shared runtime interfaces.
 
-## Srijan’s completion analysis
+- `957871a`: Ridwan's `brain-ingest` skill and research-note template.
+- `d37a370`: ten real primary-source ingestion outputs, index, log and source ledger.
+- The final evidence update records success/failure evaluations and this handoff.
+  See [Person 2 ingestion evidence](evidence/ridwan-ingestion.md).
 
-| Person 3 responsibility in the work distribution | Delivered evidence |
+These local commits still require branch publication and a reviewed PR before
+they are on main. After the PR is merged, update your local main with
+`git switch main` and `git pull --ff-only origin main`, then create your work branch.
+Aditya can start his playlist work from current main immediately; no new runtime
+dependency on this documentation branch blocks him.
+
+## Start here, Aditya — first remaining day
+
+1. Review the existing [playlist tools](playlists.md#mcp-tools),
+   [playlist evaluation](video-to-playlist-evaluation.md) and
+   [creation-session note](../brain/projects/playlist-creation-orchestration-session.md).
+   Proposal storage, creation/recovery orchestration, write-scope preflight and
+   disconnect purging already exist. Build on those implementations.
+2. Complete the outstanding **channel eligibility preflight** with Kkshiteej.
+   Agree the required provider operation and failure mapping before changing his
+   shared provider/model interfaces. Ensure an ineligible account cannot reach
+   a playlist write, and add meaningful offline rejection/success evidence.
+3. With Kkshiteej, verify the chosen MCP client's confirmation flow: the human
+   must see the exact account, title, privacy, ordered items and constraints,
+   and explicitly approve that proposal. Exercise cancellation and refusal as
+   well as approval. A synthetic callback is not evidence of a visible human UI.
+4. Keep `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES` disabled until the client gate is
+   verified. Any live creation requires explicit approval for that exact playlist.
+   Record redacted actual results and unresolved failures in your existing evidence.
+5. Run focused playlist/provider tests, strict repository checks and `local-check`.
+   Push your work branch and use a reviewed PR. Update this same handoff when done.
+
+## Second remaining day — final acceptance together
+
+| Owner | Concrete remaining task |
 |---|---|
-| Personal-source orchestration | Three bounded sources, deduplication, partial coverage and access rejection |
-| Interest profiles | Shared video population, separate subscriptions, documented contributions and two-account fixtures |
-| Recommendations | Explicit and automatic public topics, reasoned ranks, source exclusions and cold starts through MCP |
-| Saved-interest statistics | Unique channel/category rankings, denominators, known median, four bins and unknown counts |
-| Temporal analysis | Offset-aware non-overlapping intervals, observed changes, missing history and removal limitations |
-| Coverage and honesty | Collection time, sample sizes, missing fields, limits, partial status and account/cache isolation |
-| Knowledge skills | Both skills implemented and independently exercised, three sourced notes, ADR-003 and traceability |
+| Kkshiteej | Review shared changes, run combined checks from a clean checkout, verify configured OAuth/read-only access and the chosen client, and collect CI/PR evidence. Preserve the documented single-server-per-data-directory restriction unless cross-process quota safety is actually implemented and tested. |
+| Aditya | Demonstrate confirmed playlist creation and accurate partial/uncertain recovery reporting where authorised. Finish channel eligibility and client-confirmation evidence; disclose any gate that still blocks live writes. |
+| Ridwan | Review the new ingestion sources with a teammate; demonstrate public video/channel discovery in the chosen client and verify performance on the specified reference hardware. Link the final PR/CI evidence. |
+| Srijan | Demonstrate recommendations, saved-interest analytics and `brain-query` in the chosen client. Record source coverage, missing-history behaviour and the remaining human review evidence. |
+| Everyone | Review SRS-to-evidence traceability, agree the demo sequence and document any unverified requirements. Each person supplies evidence for their own portion. |
 
-**7 of 7 responsibilities implemented and exercised offline (100% of this checklist).** The earlier 45% was a teammate estimate. The previous branch had core collection and explicit-topic ranking. This checkpoint adds the two MCP entry points, statistics, periods, automatic topic choice and evaluated knowledge work. The checklist measures coverage rather than hours or course credit. Human PR review, published CI and the live Stage 4 demonstrations remain open.
+The two days describe the remaining work sequence, not a newly assumed submission
+date. Members can work in parallel within their ownership boundaries.
 
-- [Personal tool guide](personalisation.md) and [implementation decision](adr/003-personal-interest-model.md)
-- [FR-3/FR-4, AT-03/04 and SK-2/SK-3 evidence](evidence/srijan-personalisation.md)
-- [Two-tool stdio demo](../examples/personal_tools_stdio.py) and [manual analytical assertions](../tests/personalisation/test_personal_tools.py)
-- [brain-refine](../skills/brain-refine/SKILL.md) and [brain-query](../skills/brain-query/SKILL.md)
+## Verified at this checkpoint
 
-## Verification and remaining acceptance
+On Windows / Python 3.12.16, the full locked offline `local-check` passed environment
+setup, build, lint, formatting, **1,012 tests**, repository checks, **nine examples**,
+resource-only startup and the synthetic summary tool over stdio. Both server
+processes exited cleanly. The live tool step was skipped.
+[Recorded local-check output](evidence/ridwan-ingestion-local-check.md).
 
-On Windows with Python 3.12.16 and the locked environment, `local_check.py` passed sync, wheel/source build, Ruff lint/format, **1,012 tests**, standard repository checks, nine examples, resource-only server startup and the fixture tool over stdio. The personalisation suite passed **158 tests**. The personal stdio example recommended “Python practice” and reported a 300-second median and zero change across two observed periods. Both new skills passed frontmatter validation. Strict repository validation reported one failure, the missing Person 2 ingestion skill. The optional live check was skipped.
+Strict validation passes all **five skills**, brain metadata/links, ADR citations
+and secret checks. Ten new ingestion notes are mapped to actual source inputs.
+Duplicate, missing-provenance, unreadable-source, conflicting-content and broken-link
+evaluations are documented; synthetic outputs are excluded from the count.
 
-| Owner | Remaining work and acceptance gate |
-|---|---|
-| Kkshiteej with Srijan | Review `server.py` registration, active-account selection, read-scope preflight and conservative quota charges. Establish a read-only authorised test account in the chosen client. Exercise both tools and record redacted results, consent denial and timing. |
-| Srijan | Demonstrate `brain-query` in the chosen client. Add teammate review, PR and published CI evidence to the [acceptance record](evidence/srijan-personalisation.md). |
-| Kkshiteej with Aditya | Complete channel eligibility preflight and verify that the actual client displays the exact proposed playlist and requires human confirmation. Keep playlist writes disabled until verified. Coordinate clean-checkout and combined runtime checks. |
-| Ridwan and team | Complete ingestion evidence, run strict validators, and collect remaining live/demo and traceability records for submission. |
-
-The branch is ready for team review. Main integration follows reviewed PR acceptance.
+**Important:** offline checks and mergeability do not prove final live acceptance.
+Keep interface changes coordinated, pull reviewed main before starting a branch,
+and run the combined checks after integration. The full Person 2 assignment is
+estimated at **90–95% complete**; review, live/reference-hardware evidence and the
+shared demonstration remain. Other owners' previous evidence remains in place:
+[Person 1](evidence/kkshiteej-acceptance.md),
+[Person 3](evidence/srijan-personalisation.md),
+[playlist workflow](video-to-playlist-evaluation.md).
