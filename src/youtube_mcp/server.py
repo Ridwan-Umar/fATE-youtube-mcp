@@ -36,6 +36,7 @@ def main() -> None:
     from youtube_mcp.discovery.tools import register_channel_tools, register_video_tools
     from youtube_mcp.discovery.videos import VideoDiscoveryService
     from youtube_mcp.infrastructure.auth import Access
+    from youtube_mcp.personalisation.tools import register_personal_tools
     from youtube_mcp.playlists.tools import register_playlist_tools
     from youtube_mcp.resources import register_core_resources, register_proposal_resources
     from youtube_mcp.runtime import Settings, build_runtime
@@ -56,6 +57,14 @@ def main() -> None:
                 ),
                 lambda server, provider: register_channel_tools(
                     server, ChannelDiscoveryService(provider, runtime.ledger, runtime.search_ledger)
+                ),
+                lambda server, provider: register_personal_tools(
+                    server,
+                    provider,
+                    runtime.active_account,
+                    lambda account: runtime.auth.credentials_for(account, Access.READ),
+                    runtime.ledger,
+                    runtime.search_ledger,
                 ),
                 lambda server, provider: register_playlist_tools(
                     server,

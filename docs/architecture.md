@@ -1,7 +1,7 @@
 # Architecture overview
 
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
-- **Date:** 27 November 2026; updated 29 November 2026. Describes the code on this date;
+- **Date:** 27 November 2026; updated 30 November 2026. Describes the code on this date;
   planned parts are marked.
 
 ## Layers
@@ -14,11 +14,12 @@ server.py ── create_server(provider, registrars, resources)
    │  main() builds runtime.py (settings → auth, quota, cache, proposals, provider)
    │  resources.py: guide, quota status, skills, account-scoped proposals
    │  discovery/tools.py: get_video_summary, find_similar_videos, find_similar_channels
-   │  other feature adapters                                       [planned]
+   │  personalisation/tools.py: recommend_videos, analyse_engagement
+   │  playlists/tools.py: proposal, creation and recovery tools
    ▼
 Feature modules — business logic, no Google calls
    discovery/        Ridwan   references, summaries, bounded retrieval/ranking, MCP tools
-   personalisation/  Srijan   source collection, profiles, recommendations
+   personalisation/  Srijan   source collection, profiles, recommendations, saved-interest analysis
    playlists/        Aditya   constraints, selection preview, versioned proposals
                      proposals.py stores account-scoped snapshots in SQLite
    │  use only the provider interfaces they need

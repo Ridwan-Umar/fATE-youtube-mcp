@@ -109,6 +109,8 @@ def test_entrypoint_registers_tools_with_runtime_ledgers(monkeypatch, discovery_
                         "get_video_summary",
                         "find_similar_videos",
                         "find_similar_channels",
+                        "recommend_videos",
+                        "analyse_engagement",
                         "propose_playlist",
                         "revise_playlist_proposal",
                         "cancel_playlist_proposal",

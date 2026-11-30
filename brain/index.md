@@ -11,8 +11,13 @@
 - [[playlist-proposal-lifecycle-session]] records Aditya's Day 2 proposal storage and design review.
 - [[playlist-creation-orchestration-session]] records Aditya's playlist tools, creation/recovery integration and remaining client verification.
 
+- [[personalisation-session]] records Srijan's personal tools, acceptance fixtures and skill evaluations.
+
 ## Resources
 
+- [[personal-profile-weighting]] documents how video and subscription metadata contribute to ranking.
+- [[saved-video-statistics]] defines the sample for counts and medians.
+- [[playlist-addition-evidence]] documents the event used for period comparisons.
 - [[channel-references-and-sampling]] records channel resolution and upload sampling decisions.
 - [[metadata-ranking-interpretation]] explains corpus-relative lexical scores and limitations.
 

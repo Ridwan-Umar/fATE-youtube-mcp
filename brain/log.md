@@ -30,3 +30,7 @@
   notes. The full local-check passed offline; the live step was skipped. Live OAuth,
   real-client confirmation and cross-process quota remain open. See
   [[infrastructure-final-session]].
+
+## 2026-11-30
+
+- Srijan's Session 18 added recommendation and analytics MCP adapters, evaluated both project knowledge skills, and indexed three sourced notes. The shared fake, scripted Google service and SDK client supply offline evidence. See [[personalisation-session]].

@@ -34,6 +34,12 @@ remain disabled by default until a real client demonstrates human confirmation. 
 [playlist tools and evaluation](docs/playlists.md#mcp-tools) and the
 [current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
 
+Srijan's Session 18 adds two read-only MCP tools. `recommend_videos` uses an explicit topic
+or selects a broad label from saved interests. `analyse_engagement` reports unique saved
+videos, durations and dated playlist additions. Try both over stdio with synthetic data
+using `uv run --locked python examples/personal_tools_stdio.py`.
+[Personal tool guide](docs/personalisation.md) · [Person 3 evidence](docs/evidence/srijan-personalisation.md)
+
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
 - Recommend videos using authorised likes, subscriptions and playlists.

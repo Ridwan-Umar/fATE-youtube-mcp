@@ -1,8 +1,38 @@
-# Offline personalisation increment
+# Personal recommendations and saved-interest analysis
 
-Owner: Srijan (Person 3), 25 November 2026, with AI assistance.
-This session implements the bounded task in Ridwan's Session 2 handoff, not all
-of Person 3's seven-day work. Shared contracts and dependencies are unchanged.
+Srijan Gupta · Person 3 · 30 November 2026. Session 18 connects both read-only tools to the server. The [acceptance record](evidence/srijan-personalisation.md) maps the seven assigned responsibilities to tests and skill runs. [ADR-003](adr/003-personal-interest-model.md) explains the evidence model.
+
+## Call the tools
+
+| MCP tool | Arguments | Result |
+|---|---|---|
+| `recommend_videos` | Optional public `topic`, integer `limit` (1–20, default 20), integer `max_candidates` (1–100, default 100) | Ranked video links with reasons, selected topic and origin, source/retrieval coverage and cold-start guidance |
+| `analyse_engagement` | Omit `periods` for the current snapshot, or supply the pair below | Channel/category rankings, subscription count, duration distribution, missing data, coverage and optional observed change |
+
+```json
+{"periods":{"earlier":{"start":"2026-01-01T00:00:00Z","end":"2026-02-01T00:00:00Z"},"later":{"start":"2026-02-01T00:00:00Z","end":"2026-03-01T00:00:00Z"}}}
+```
+
+The server supplies the active account and verifies OAuth read scope before accessing the provider or its cache. The real provider uses an API key for public metadata/search and authorised OAuth for personal listings. See the [setup guide](setup.md). For a synthetic client run, execute `uv run --locked python examples/personal_tools_stdio.py`.
+
+### Recommendations and request limits
+
+Explicit topics take precedence. Without one, a fixed English vocabulary maps recognised words to programming, cooking, art, science, sports or music. The label with the most matching word occurrences wins, with alphabetical ties. Only this broad label goes to public search. Unrecognised text returns `topic_required` and guidance. An empty profile skips search. Users can supply another topic for interests outside this vocabulary. Ranking still uses the full bounded profile locally.
+
+Each MCP request accepts up to 50 likes, 50 subscriptions, 10 playlist references and 50 items per playlist, subject to the overall 500-row limit. Inspect `collection_limits` and source coverage for omissions. The collector prioritises likes, subscriptions and then playlists. Public lookup resolves IDs already counted. The tool reserves the worst-case plan before personal or public reads. Analysis reserves 24 unit attempts. Recommendations reserve those plus up to two candidate lookup pages and two separately metered search pages. Unused reservations are released. Actual attempted methods are charged conservatively by page bound including cache hits. The runtime deadline is 60 seconds; personal tools add no retries.
+
+### Reading the analytics report
+
+- `collection_rows` counts raw listing rows, including duplicate IDs and playlist refs. Legacy snapshots without a measured raw count report null. `unique_video_count` counts each available video once across likes and playlists. `subscription_count` counts distinct resolved subscriptions separately. Source counts can overlap.
+- Rankings count unique videos by channel or category ID, with descending count and canonical ID ties. Missing categories have a separate count. Category names are unknown in the shared provider contract.
+- `known_duration_count` is the median and bin denominator. The upper-inclusive boundaries are 300, 1200 and 3600 seconds. Longer videos occupy the fourth bin. Unknown durations count separately. An empty known set yields a null median.
+- Fully collected empty sources produce `no_data`; unavailable or truncated sources produce `partial`. Subscription-only samples can report subscriptions while explaining that no usable videos were collected. Coverage includes missing metadata and the latest successful collection timestamp or the collection-attempt timestamp if all reads failed.
+- Both intervals require offset-aware endpoints, positive length and chronological order. They may touch. Comparisons use UTC instants with inclusive starts and exclusive ends. Each eligible ID counts once in each interval where an addition was observed. The same ID may count in both. The signed change is later minus earlier. Counts describe observed totals even when interval lengths differ.
+- `dated_rows` and `undated_rows` describe eligible playlist-entry rows across the collected snapshot. Unavailable videos are excluded. No dated evidence in either interval yields `insufficient_history` and a null change. Deleted or removed items are absent. The service stores no observation history.
+
+## Earlier implementation records
+
+The following sections describe Sessions 3, 5 and 7 at the time of each increment. The Session 18 contract and evidence above supersede their outstanding-task lists.
 
 ## Source and profile contract
 

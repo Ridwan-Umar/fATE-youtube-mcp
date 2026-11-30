@@ -86,6 +86,7 @@ def collect_sources(
             truncated.add(Source.SUBSCRIPTIONS)
 
     playlists = []
+    playlist_entries = []
     refs = listing(Source.PLAYLISTS, personal.list_playlists, account)
     if refs is None:
         if Source.PLAYLISTS not in truncated:
@@ -107,6 +108,7 @@ def collect_sources(
                 truncated.add(Source.PLAYLISTS)
                 continue
             successful += 1
+            playlist_entries.extend(entries.items)
             missing_videos.update(entries.unavailable_ids)
             ids = tuple(dict.fromkeys(item.video_id for item in entries.items))
             fetched.update(ids)
@@ -136,6 +138,7 @@ def collect_sources(
         likes=likes,
         subscriptions=subscriptions,
         playlists=tuple(playlists),
+        playlist_entries=tuple(playlist_entries),
         fetched_video_ids=frozenset(fetched),
         unavailable_video_ids=frozenset(missing_videos),
         unavailable_channel_ids=frozenset(missing_channels),
