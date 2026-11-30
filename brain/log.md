@@ -33,4 +33,13 @@
 
 ## 2026-11-30
 
+- `ING-2026-11-30` — Codex for Ridwan applied `brain-ingest` at `957871a` to
+  ten official references and the questions in the
+  [input/output ledger](../docs/evidence/brain-ingest-inputs.json).
+  Result: ten new research notes in `resources/`, indexed above; existing
+  contributors' notes and attribution preserved. Related requirements are in
+  each output. Source findings and project interpretations are separated.
+  Public documentation was read; no authenticated YouTube operation occurred.
+  Evaluator: Codex (self-evaluation); human source/PR review remains pending.
+
 - Srijan's Session 18 added recommendation and analytics MCP adapters, evaluated both project knowledge skills, and indexed three sourced notes. The shared fake, scripted Google service and SDK client supply offline evidence. See [[personalisation-session]].

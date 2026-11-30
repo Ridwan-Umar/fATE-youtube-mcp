@@ -1,0 +1,119 @@
+{
+  "batch": "ING-2026-11-30",
+  "skill": "skills/brain-ingest/SKILL.md",
+  "skill_commit": "957871a",
+  "executor": "Codex for Ridwan (AI-assisted; human review pending)",
+  "method": "Read primary web references; apply the skill to the question; write attributed paraphrases and project implications; check local schema and links. No authenticated API calls.",
+  "items": [
+    {
+      "id": "ING-2026-11-30-01",
+      "source_url": "https://developers.google.com/youtube/data/getting-started",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "Partial resources; How to use the part and fields parameters",
+      "accessed": "2026-11-30",
+      "question": "How can discovery request only the metadata it needs?",
+      "output": "brain/resources/youtube-part-and-fields.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-02",
+      "source_url": "https://developers.google.com/youtube/data/guides/implementation/pagination",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "Implementation: Pagination",
+      "accessed": "2026-11-30",
+      "question": "What signals that another API result page can be requested?",
+      "output": "brain/resources/youtube-page-token-navigation.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-03",
+      "source_url": "https://developers.google.com/youtube/data/reference/rest/v3/captions/download",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "Captions: download; Authorization and Errors",
+      "accessed": "2026-11-30",
+      "question": "Can a public video URL alone authorise downloading its captions?",
+      "output": "brain/resources/caption-download-permission-boundary.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-04",
+      "source_url": "https://developers.google.com/youtube/data/reference/rest/v3/videoCategories/list",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "VideoCategories: list; Parameters",
+      "accessed": "2026-11-30",
+      "question": "How should category identity be distinguished from a displayed category label?",
+      "output": "brain/resources/video-category-localisation.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-05",
+      "source_url": "https://developers.google.com/youtube/data/reference/rest/v3/channels",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "Properties: statistics.subscriberCount, hiddenSubscriberCount and videoCount",
+      "accessed": "2026-11-30",
+      "question": "Are displayed subscriber and uploaded-video counts exact, complete popularity measures?",
+      "output": "brain/resources/channel-statistic-precision.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-06",
+      "source_url": "https://developers.google.com/youtube/data/reference/rest/v3/videos",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "Properties: status.privacyStatus and status.embeddable",
+      "accessed": "2026-11-30",
+      "question": "Does an embeddable flag guarantee playback everywhere?",
+      "output": "brain/resources/video-embedding-status-limits.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-07",
+      "source_url": "https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "I18nLanguages: list; Description and Parameters",
+      "accessed": "2026-11-30",
+      "question": "Can the supported application-language catalogue verify a video's spoken language?",
+      "output": "brain/resources/youtube-ui-language-catalogue.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-08",
+      "source_url": "https://developers.google.com/youtube/data/reference/rest/v3/errors",
+      "source_publisher": "Google for Developers / YouTube",
+      "section": "General errors: Core API errors and Common request errors",
+      "accessed": "2026-11-30",
+      "question": "Can every HTTP 403 be treated as an exhausted quota?",
+      "output": "brain/resources/youtube-error-reason-classification.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-09",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+      "source_publisher": "Model Context Protocol",
+      "section": "Error Handling",
+      "accessed": "2026-11-30",
+      "question": "How does MCP distinguish a failed operation from an invalid protocol request?",
+      "output": "brain/resources/mcp-tool-error-channels.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    },
+    {
+      "id": "ING-2026-11-30-10",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/server/resources",
+      "source_publisher": "Model Context Protocol",
+      "section": "User Interaction Model; Capabilities; Reading Resources",
+      "accessed": "2026-11-30",
+      "question": "Does exposing a resource guarantee that the client automatically reads it?",
+      "output": "brain/resources/mcp-resource-context-behaviour.md",
+      "status": "created",
+      "evidence_kind": "primary-web-reference"
+    }
+  ]
+}
