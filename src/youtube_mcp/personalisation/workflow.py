@@ -1,5 +1,7 @@
 """Explicit-topic recommendation orchestration, verified with offline providers."""
 
+import re
+from collections import Counter
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -13,7 +15,7 @@ from youtube_mcp.models import AccountContext, Source
 from youtube_mcp.personalisation.collection import collect_sources
 from youtube_mcp.personalisation.profiles import build_profile
 from youtube_mcp.personalisation.recommendations import RecommendationResult, recommend_videos
-from youtube_mcp.personalisation.sources import require_access
+from youtube_mcp.personalisation.sources import SourceSnapshot, require_access
 from youtube_mcp.providers.base import PersonalReader, PublicReader
 
 
@@ -23,6 +25,7 @@ class WorkflowStatus(StrEnum):
     SEARCH_UNAVAILABLE = "search_unavailable"
     LOOKUP_UNAVAILABLE = "lookup_unavailable"
     NO_CANDIDATES = "no_candidates"
+    TOPIC_REQUIRED = "topic_required"
     NO_MATCHES = "no_matches"
     RANKED = "ranked"
 
@@ -30,7 +33,8 @@ class WorkflowStatus(StrEnum):
 class TopicRecommendations(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    topic: str
+    topic: str | None
+    topic_origin: str = "explicit"
     status: WorkflowStatus
     recommendations: RecommendationResult
     # None means search was skipped, not that it returned zero rows.
@@ -70,9 +74,42 @@ def recommend_for_topic(
         if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
             raise _invalid(f"{name} must be an integer from 1 to {maximum}.")
     topic = topic.strip()
-    scorer = scorer if scorer is not None else TfidfMetadataScorer()
     snapshot = collect_sources(account, personal, public)
+    return recommend_from_snapshot(
+        account,
+        snapshot,
+        public,
+        topic=topic,
+        limit=limit,
+        max_candidates=max_candidates,
+        scorer=scorer,
+    )
+
+
+# Only these broad, prewritten labels may be chosen for an automatic public query.
+TOPICS = {
+    "programming": {"python", "coding", "programming", "algorithms"},
+    "cooking": {"baking", "bread", "cooking", "recipes"},
+    "music": {"music", "piano", "guitar"},
+    "science": {"science", "physics", "chemistry", "biology"},
+    "sports": {"sports", "football", "basketball"},
+    "art": {"drawing", "painting", "sculpture"},
+}
+
+
+def recommend_from_snapshot(
+    account: AccountContext,
+    snapshot: SourceSnapshot,
+    public: PublicReader,
+    *,
+    topic: str | None,
+    limit: int,
+    max_candidates: int,
+    scorer: MetadataScorer | None = None,
+) -> TopicRecommendations:
+    scorer = scorer if scorer is not None else TfidfMetadataScorer()
     profile = build_profile(account, snapshot)
+    origin = "explicit" if topic is not None else "none"
     warnings = []
     if profile.coverage.unavailable_sources or profile.coverage.truncated_sources:
         warnings.append("Recommendations use incomplete personal-source coverage.")
@@ -80,6 +117,7 @@ def recommend_for_topic(
     if not profile.text:
         return TopicRecommendations(
             topic=topic,
+            topic_origin=origin,
             status=WorkflowStatus.EMPTY_PROFILE,
             recommendations=recommend_videos(account, snapshot, (), scorer, limit=limit),
             retrieval=None,
@@ -93,6 +131,7 @@ def recommend_for_topic(
         empty = recommend_videos(account, snapshot, (), scorer, limit=limit)
         return TopicRecommendations(
             topic=topic,
+            topic_origin=origin,
             status=WorkflowStatus.INSUFFICIENT_PROFILE,
             recommendations=empty.model_copy(
                 update={
@@ -105,6 +144,24 @@ def recommend_for_topic(
             retrieval=None,
             warnings=tuple(warnings),
         )
+
+    if topic is None:
+        terms = Counter(re.findall(r"(?u)\b\w+\b", profile.text.casefold()))
+        hits = {label: sum(terms[t] for t in vocabulary) for label, vocabulary in TOPICS.items()}
+        label = min(hits, key=lambda key: (-hits[key], key))
+        if not hits[label]:
+            empty = recommend_videos(account, snapshot, (), scorer, limit=limit)
+            return TopicRecommendations(
+                topic=None,
+                topic_origin="none",
+                status=WorkflowStatus.TOPIC_REQUIRED,
+                recommendations=empty.model_copy(
+                    update={"guidance": "Supply an explicit search topic or use seed discovery."}
+                ),
+                retrieval=None,
+                warnings=tuple(warnings),
+            )
+        topic, origin = label, "profile_vocabulary"
 
     retrieved = retrieve_video_candidates(
         topic,
@@ -142,6 +199,7 @@ def recommend_for_topic(
         guidance = "Candidate metadata has insufficient text evidence. Try another topic."
     return TopicRecommendations(
         topic=topic,
+        topic_origin=origin,
         status=status,
         recommendations=result.model_copy(update={"guidance": guidance}),
         retrieval=retrieved,
