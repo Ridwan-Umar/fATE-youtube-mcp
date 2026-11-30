@@ -42,4 +42,13 @@
   Public documentation was read; no authenticated YouTube operation occurred.
   Evaluator: Codex (self-evaluation); human source/PR review remains pending.
 
+- `ING-EVAL-2026-11-30` — self-evaluation by Codex for Ridwan. Duplicate/replay,
+  missing provenance, unavailable web input, synthetic conflicting source text
+  and a broken-link failure were exercised. E02-E07 inputs and actual outputs
+  are in the [evaluation record](../docs/evidence/brain-ingest-evaluation.json).
+  Duplicate, failed and synthetic intake added zero verified research notes.
+  Synthetic mutations were confined to an isolated vault. See the
+  [acceptance evidence](../docs/evidence/ridwan-ingestion.md) for expectations,
+  results and limits; human evaluation remains pending.
+
 - Srijan's Session 18 added recommendation and analytics MCP adapters, evaluated both project knowledge skills, and indexed three sourced notes. The shared fake, scripted Google service and SDK client supply offline evidence. See [[personalisation-session]].

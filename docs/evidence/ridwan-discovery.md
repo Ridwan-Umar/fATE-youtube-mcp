@@ -48,8 +48,10 @@ not final NFR-P1 acceptance. No inference is made from timing alone about result
 
 ## Remaining Person 2 acceptance
 
-- Implement/evaluate `brain-ingest`, its note template and actual sourced ingestion outputs.
-  Research notes written during development are not skill-run evidence.
+- Completed on 30 November in Session 19: `brain-ingest`, its template, ten actual
+  sourced outputs and success/failure evaluations. See the
+  [ingestion evidence](ridwan-ingestion.md). The earlier verification figures
+  above remain the historical Session 16 results.
 - Review code and evidence with a teammate and link the final PR/commit.
 - Verify real channel handles/IDs, cache and live API/client behaviour using authorized
   configuration. No live call was made in this session.
