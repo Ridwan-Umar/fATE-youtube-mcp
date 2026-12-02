@@ -14,6 +14,12 @@ from youtube_mcp.errors import YouTubeMcpError
 from youtube_mcp.infrastructure.auth import Access
 from youtube_mcp.runtime import Settings, build_runtime
 
+LOCAL_DELETION_NOTE = (
+    "Only data stored on this computer was deleted. Playlists, likes, subscriptions and "
+    "anything else in the YouTube account are unchanged; manage them on YouTube. "
+    "Remove the app's access at https://myaccount.google.com/permissions."
+)
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="youtube-mcp-auth")
@@ -48,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         report = runtime.disconnect(args.account, revoke_remote=not args.keep_remote)
         print(report.model_dump_json(indent=2))
+        # NFR-S3: local deletion is not deletion of anything held by YouTube.
+        print(LOCAL_DELETION_NOTE, file=sys.stderr)
         return 0 if report.verified else 1
     except YouTubeMcpError as error:
         print(

@@ -17,6 +17,6 @@ API_ATTEMPT_TIMEOUT_SECONDS: Final = 10
 MAX_SAFE_READ_RETRIES: Final = 2
 TOOL_DEADLINE_SECONDS: Final = 60
 
-# Cached metadata is never returned after this age and is purged when found. Placeholder
-# pending the team's check against the SRS retention requirement.
+# Cached metadata is never returned after this age and is purged when found. SRS NFR-S3
+# requires deletion or refresh within 30 days; 24 hours is well inside that.
 CACHE_RETENTION_SECONDS: Final = 24 * 60 * 60

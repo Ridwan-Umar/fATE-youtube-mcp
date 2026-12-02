@@ -81,6 +81,11 @@ and `login` is refused, so the account cannot be reused on top of residual data.
 `youtube-mcp-auth logout <account>` retries every purge. A verified retry removes the
 marker, and the account can then be authorised again. Other accounts' data is untouched.
 
+**Local deletion does not delete YouTube data (NFR-S3).** `logout` removes only what this
+server stored on the computer. Playlists the server created, likes, subscriptions and
+everything else in the YouTube account stay unchanged, and the CLI says so after every
+logout. Remove the app's access at <https://myaccount.google.com/permissions>.
+
 The YouTube developer policies require deletion within 7 days of a revocation made through
 the client. This happens immediately. See [[oauth-scopes-and-revocation]] in the brain vault
 ([note](../brain/resources/oauth-scopes-and-revocation.md)). Tests:

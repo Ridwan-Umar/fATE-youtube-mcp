@@ -110,3 +110,18 @@ approval UI is verified. No client UI or live playlist write has been verified.
 | `proposals.sqlite3` | Aditya's playlist proposals, versions and creation progress |
 
 Starting the server or the CLI refuses a data directory inside a Git working tree.
+
+## Tested environment (SRS 2.4, Appendix C)
+
+| Item | Tested |
+|---|---|
+| OS | Windows 11 Home 10.0.26300 (development laptop, 16 GB RAM, not the 8 GB reference) |
+| Runtime | Python 3.12.13 through uv 0.12.3, `uv sync --locked` |
+| Libraries | mcp 2.3.0, google-api-python-client 2.202.0, google-auth 2.63.1, google-auth-oauthlib 1.5.0, scikit-learn 1.9.1, pydantic 2.14.4 |
+| Transport | Local stdio; `local-check` starts and stops the server |
+| Live API | Public reads with an API key, 2 December 2026 ([evidence](evidence/live-public-2026-12-02.md)) |
+| MCP client | **Not yet recorded.** Fill in the client name and version after the Stage 4 demonstration |
+| Confirmation mechanism | MCP elicitation (form) of the exact proposal, issued by `create_playlist`; writes stay disabled until it is checked in that client |
+| Enabled APIs and scopes | YouTube Data API v3; `youtube.readonly` for personal reads, `youtube` for playlist writes |
+| Quota settings | 10,000 units per day with a separate search-call ledger; costs in `infrastructure/quota.py` |
+

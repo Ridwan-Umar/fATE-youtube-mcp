@@ -138,8 +138,10 @@ def test_cli_status_and_logout(tmp_path, monkeypatch, capsys):
     assert "main: authorised [read]" in out and "SECRET" not in out
 
     assert cli.main(["logout", "main", "--keep-remote"]) == 0
-    out = capsys.readouterr().out
-    assert json.loads(out)["verified"] is True and "SECRET" not in out
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["verified"] is True and "SECRET" not in captured.out
+    # NFR-S3: the person is told that YouTube-side data is not deleted.
+    assert "YouTube account are unchanged" in captured.err
 
 
 def test_cli_login_without_client_configuration_fails_cleanly(tmp_path, monkeypatch, capsys):
