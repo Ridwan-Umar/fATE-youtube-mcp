@@ -31,6 +31,7 @@ from youtube_mcp.models import (
 )
 from youtube_mcp.providers.base import PersonalReader, PlaylistWriter, PublicReader, YouTubeProvider
 from youtube_mcp.providers.common import PLAYLIST_PRIVACY  # noqa: F401  (re-exported)
+from youtube_mcp.providers.common import channel_required as _channel_required
 from youtube_mcp.providers.common import check_create_playlist as _check_create_playlist
 from youtube_mcp.providers.common import check_handle as _check_handle
 from youtube_mcp.providers.common import check_ids as _check_ids
@@ -83,6 +84,10 @@ class FakeAccount(_Config):
     """One account's private data, reachable only through its own account ID."""
 
     account_id: str = Field(min_length=1)
+    # ``get_own_channel`` raises CHANNEL_REQUIRED when False. With True and no ``channel``,
+    # a synthetic channel derived from the account ID is returned.
+    has_channel: bool = True
+    channel: Channel | None = None
     likes: FakeListing[Video] | None = None
     subscriptions: FakeListing[str] | None = None
     playlists: FakeListing[PlaylistRef] | None = None
@@ -266,6 +271,18 @@ class FakeReadProvider(PublicReader, PersonalReader):
         return self._run("list_upload_video_ids", None, arguments, check, read)
 
     # Personal reads
+
+    def get_own_channel(self, account: AccountContext) -> Channel:
+        def read(call: _Call) -> Channel:
+            data = self._accounts[account.account_id]
+            if not data.has_channel:
+                raise _channel_required()
+            call.personal_data_accessed = True
+            return data.channel or Channel(
+                id=f"UC-fake-{data.account_id}", name=f"Synthetic channel {data.account_id}"
+            )
+
+        return self._run("get_own_channel", account, (), lambda: None, read)
 
     def list_liked_videos(self, account: AccountContext, max_results: int) -> Collected[Video]:
         return self._list_personal(

@@ -45,6 +45,15 @@ def unavailable(message: str) -> YouTubeMcpError:
     )
 
 
+def channel_required() -> YouTubeMcpError:
+    """The account has no YouTube channel, so it cannot own or change playlists."""
+    return YouTubeMcpError(
+        ErrorCategory.CHANNEL_REQUIRED,
+        "The account has no YouTube channel, so it cannot create playlists.",
+        "Create a YouTube channel for this Google account at youtube.com, then try again.",
+    )
+
+
 def check_text(value: object, name: str) -> None:
     if not isinstance(value, str) or not value.strip():
         raise invalid(f"The {name} must be nonblank text.")

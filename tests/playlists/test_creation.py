@@ -137,6 +137,7 @@ def test_successful_creation_rechecks_metadata_preserves_order_and_replays(
         assert len(gate.requests) == 1
         assert gate.requests[0].proposal.provider_description == proposal.provider_description
         assert [call.method for call in calls_after_create] == [
+            "get_own_channel",
             "get_videos",
             "create_playlist",
             *["insert_playlist_item"] * len(proposal.selection.items),
@@ -236,7 +237,7 @@ def test_changed_metadata_stops_before_write(tmp_path, constraints, first_video)
         with pytest.raises(YouTubeMcpError) as changed:
             service.create(ALICE, proposal.proposal_id, expected_version=1)
     assert changed.value.info.category == ErrorCategory.INVALID_INPUT
-    assert [call.method for call in provider.calls] == ["get_videos"]
+    assert [call.method for call in provider.calls] == ["get_own_channel", "get_videos"]
     assert not any(
         call.method in {"create_playlist", "insert_playlist_item"} for call in provider.calls
     )
@@ -258,6 +259,7 @@ def test_timeout_after_create_is_reconciled_then_resume_requires_fresh_approval(
         assert partial.playlist_id == "fake-playlist-1"
         assert partial.inserted_video_ids == ()
         assert [c.method for c in provider.calls] == [
+            "get_own_channel",
             "get_videos",
             "create_playlist",
             "list_playlists",
@@ -371,7 +373,7 @@ def test_revision_during_confirmation_prevents_writes(tmp_path, constraints, fir
             service.create(ALICE, proposal.proposal_id, expected_version=1)
 
     assert stale.value.info.category == ErrorCategory.INVALID_INPUT
-    assert [call.method for call in provider.calls] == ["get_videos"]
+    assert [call.method for call in provider.calls] == ["get_own_channel", "get_videos"]
     assert not any(
         call.method in {"create_playlist", "insert_playlist_item"} for call in provider.calls
     )
@@ -478,3 +480,51 @@ def test_delete_account_removes_proposals_and_creation_progress_only_for_that_ac
         assert store.get(BOB, bob.proposal_id) == bob
         with pytest.raises(YouTubeMcpError):
             store.get(ALICE, alice.proposal_id)
+
+
+def test_account_without_a_channel_reaches_no_write(tmp_path, constraints, first_video):
+    """Channel-eligibility preflight (TQ-4 youtubeSignupRequired): zero writes, no progress."""
+    records = (first_video,)
+    provider = FakeProvider(
+        collected_at=COLLECTED,
+        public=FakePublicData(videos=records),
+        accounts=[FakeAccount(account_id="alice", has_channel=False)],
+    )
+    ledger = QuotaLedger(YOUTUBE_UNIT_COSTS, budget_units=10_000)
+    with ProposalStore(tmp_path / "proposals.sqlite3") as store:
+        proposal = make_proposal(store, constraints, records)
+        service = PlaylistCreationService(
+            provider, store, ledger, Approve(), preflight_write_access=lambda _account: None
+        )
+        with pytest.raises(YouTubeMcpError) as refused:
+            service.create(ALICE, proposal.proposal_id, expected_version=1)
+        progress = store.get_creation(ALICE, proposal.proposal_id, 1)
+
+    assert refused.value.info.category == ErrorCategory.CHANNEL_REQUIRED
+    assert "channel" in refused.value.info.recovery.lower()
+    assert [call.method for call in provider.calls] == ["get_own_channel"]
+    assert not any(
+        call.request_made and call.method in {"create_playlist", "insert_playlist_item"}
+        for call in provider.calls
+    )
+    assert progress is None
+    # Only the one eligibility read was charged; the unused reservation was released.
+    status = ledger.status()
+    assert status.spent_units == YOUTUBE_UNIT_COSTS["get_own_channel"]
+    assert (status.reserved_units, status.open_reservations) == (0, 0)
+
+
+def test_account_with_a_channel_passes_the_preflight_and_creates(
+    tmp_path, constraints, first_video
+):
+    records = (first_video,)
+    provider = make_provider(records)
+    with ProposalStore(tmp_path / "proposals.sqlite3") as store:
+        proposal = make_proposal(store, constraints, records)
+        result = make_service(store, provider, Approve()).create(
+            ALICE, proposal.proposal_id, expected_version=1
+        )
+
+    assert result.status == "completed"
+    methods = [call.method for call in provider.calls]
+    assert methods.index("get_own_channel") < methods.index("create_playlist")

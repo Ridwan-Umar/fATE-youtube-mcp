@@ -233,6 +233,15 @@ class PlaylistCreationService:
         )
         return PlaylistCreationProgress.model_validate(saved)
 
+    def _check_channel(self, account: AccountContext, *, reservation) -> None:
+        """Channel-eligibility preflight: an account without a channel reaches no write.
+
+        ``get_own_channel`` raises CHANNEL_REQUIRED, which propagates before any progress
+        record or write exists, so nothing is left to reconcile.
+        """
+        reservation.charge("get_own_channel")
+        self._provider.get_own_channel(account)
+
     def _check_fresh_metadata(
         self,
         proposal: PlaylistProposal,
@@ -355,8 +364,14 @@ class PlaylistCreationService:
 
         self._check_write_access(account)
 
-        plan = {"get_videos": 1, "create_playlist": 1, "insert_playlist_item": len(ids)}
+        plan = {
+            "get_own_channel": 1,
+            "get_videos": 1,
+            "create_playlist": 1,
+            "insert_playlist_item": len(ids),
+        }
         with self._lock, self._ledger.reserve(account, plan) as reservation:
+            self._check_channel(account, reservation=reservation)
             self._check_fresh_metadata(proposal, ids, reservation=reservation)
             initial = self._initial_record(account, proposal, receipt)
             raw, started = self._proposals.begin_creation(
@@ -576,8 +591,9 @@ class PlaylistCreationService:
         receipt = self._approve(request)
         if receipt is None:
             return progress
-        plan = {"get_videos": 1, "insert_playlist_item": len(remaining)}
+        plan = {"get_own_channel": 1, "get_videos": 1, "insert_playlist_item": len(remaining)}
         with self._lock, self._ledger.reserve(account, plan) as reservation:
+            self._check_channel(account, reservation=reservation)
             self._check_fresh_metadata(proposal, remaining, reservation=reservation)
             current = self._record(
                 self._proposals.get_creation(account, proposal_id, proposal.version)

@@ -19,6 +19,7 @@ VALID_CALLS = {
     "list_upload_video_ids": lambda p, account: p.list_upload_video_ids(
         "UUAAAAAAAAAAAAAAAAAAAAAA", 5
     ),
+    "get_own_channel": lambda p, account: p.get_own_channel(account),
     "list_liked_videos": lambda p, account: p.list_liked_videos(account, 5),
     "list_subscribed_channel_ids": lambda p, account: p.list_subscribed_channel_ids(account, 5),
     "list_playlists": lambda p, account: p.list_playlists(account, 5),

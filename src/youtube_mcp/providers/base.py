@@ -70,6 +70,14 @@ class PersonalReader(ABC):
     """
 
     @abstractmethod
+    def get_own_channel(self, account: AccountContext) -> Channel:
+        """Return the account's own YouTube channel (``channels.list mine=true``).
+
+        Raise CHANNEL_REQUIRED when the account has no channel, so a playlist workflow can
+        stop before any write. Never cached: eligibility must be read fresh.
+        """
+
+    @abstractmethod
     def list_liked_videos(self, account: AccountContext, max_results: int) -> Collected[Video]:
         """Return liked videos. No like time is supplied."""
 

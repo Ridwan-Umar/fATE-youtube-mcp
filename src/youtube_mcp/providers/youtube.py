@@ -40,6 +40,7 @@ from youtube_mcp.models import (
 )
 from youtube_mcp.providers.base import YouTubeProvider
 from youtube_mcp.providers.common import (
+    channel_required,
     check_create_playlist,
     check_handle,
     check_ids,
@@ -424,6 +425,17 @@ class YouTubeApiProvider(YouTubeProvider):
         return self._collected(items, Source.UPLOADS, truncated=truncated)
 
     # Personal reads
+
+    def get_own_channel(self, account: AccountContext) -> Channel:
+        _check_access(account)
+        service = self._services.personal(account, Access.READ)
+        # An account without a channel gets a successful response with no items.
+        response = self._execute(service.channels().list(part=CHANNEL_PARTS, mine=True))
+        for raw in response.get("items") or []:
+            channel = channel_from_api(raw)
+            if channel is not None:
+                return channel
+        raise channel_required()
 
     def list_liked_videos(self, account: AccountContext, max_results: int) -> Collected[Video]:
         _check_access(account)

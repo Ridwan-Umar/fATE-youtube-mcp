@@ -23,6 +23,7 @@ def test_provider_declares_every_operation():
         "search_video_ids",
         "search_channel_ids",
         "list_upload_video_ids",
+        "get_own_channel",
         "list_liked_videos",
         "list_subscribed_channel_ids",
         "list_playlists",

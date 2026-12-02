@@ -19,9 +19,15 @@ A_PLAYLIST = "synthetic-account-a-playlist"
 B_PLAYLIST = "synthetic-account-b-playlist"
 
 each_personal_method = pytest.mark.parametrize("method", sorted(PERSONAL_METHODS))
+# Personal listings take a limit; get_own_channel does not.
+each_personal_listing = pytest.mark.parametrize(
+    "method", sorted(PERSONAL_METHODS - {"get_own_channel"})
+)
 
 
 def read_personal(provider, method, account, max_results=50):
+    if method == "get_own_channel":
+        return provider.get_own_channel(account)
     if method == "list_playlist_items":
         return provider.list_playlist_items(account, A_PLAYLIST, max_results)
     return getattr(provider, method)(account, max_results)
@@ -206,7 +212,7 @@ def test_empty_source_differs_from_an_unconfigured_source(method, source, accoun
     assert getattr(provider, method)(account_a, 5).coverage.unavailable_sources == {source}
 
 
-@each_personal_method
+@each_personal_listing
 @pytest.mark.parametrize("limit", [0, -1, MAX_PERSONAL_SOURCE_ITEMS + 1, True, 2.0, None])
 def test_invalid_limit_is_rejected_before_a_request(provider, account_a, method, limit):
     category = raised_category(lambda: read_personal(provider, method, account_a, limit))
@@ -216,7 +222,7 @@ def test_invalid_limit_is_rejected_before_a_request(provider, account_a, method,
     assert not provider.calls[-1].request_made
 
 
-@each_personal_method
+@each_personal_listing
 @pytest.mark.parametrize("limit", [1, MAX_PERSONAL_SOURCE_ITEMS])
 def test_limit_boundaries_are_accepted(provider, account_a, method, limit):
     assert len(read_personal(provider, method, account_a, limit).items) >= 1
@@ -244,3 +250,25 @@ def test_account_cannot_be_configured_twice():
     account = FakeAccount(account_id="a")
     with pytest.raises(ValueError, match="configured twice"):
         FakeReadProvider(collected_at=NOW, accounts=[account, account])
+
+
+def test_own_channel_is_returned_for_an_account_with_a_channel(provider, account_a):
+    channel = provider.get_own_channel(account_a)
+
+    assert channel.id == "UC-fake-synthetic-account-a"
+    (call,) = provider.calls
+    assert call.outcome == CallOutcome.RETURNED
+    assert call.request_made and call.personal_data_accessed
+
+
+def test_account_without_a_channel_is_reported_as_channel_required(account_a):
+    no_channel = FakeAccount(account_id="synthetic-account-a", has_channel=False)
+    provider = FakeReadProvider(collected_at=NOW, accounts=[no_channel])
+
+    category = raised_category(lambda: provider.get_own_channel(account_a))
+
+    assert category == ErrorCategory.CHANNEL_REQUIRED
+    (call,) = provider.calls
+    assert call.request_made
+    assert call.error_category == ErrorCategory.CHANNEL_REQUIRED
+    assert not call.personal_data_accessed

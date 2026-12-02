@@ -48,6 +48,7 @@ the provider is created.
 | `unavailable_video_ids`, `unavailable_channel_ids` | Never usable, even if a record exists for the ID |
 | `handles` | Exact handle, including `@`, to channel ID |
 | `playlist_items` | Every playlist the account may open, whether owned or supplied by the user |
+| `has_channel=False` | `get_own_channel` raises `CHANNEL_REQUIRED` (a Google account without a YouTube channel). With the default `True`, `channel` or a synthetic `UC-fake-<account>` channel is returned |
 
 ## Behaviour of every read
 

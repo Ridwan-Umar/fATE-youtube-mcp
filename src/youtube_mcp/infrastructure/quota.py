@@ -34,6 +34,7 @@ YOUTUBE_UNIT_COSTS: Mapping[str, int] = {
     "get_channels": 1,  # channels.list, one page of up to 50 IDs
     "get_channel_by_handle": 1,  # channels.list forHandle
     "list_upload_video_ids": 1,  # playlistItems.list, one page
+    "get_own_channel": 1,  # channels.list mine=true, channel-eligibility preflight
     "list_liked_videos": 1,  # videos.list myRating=like, one page
     "list_subscribed_channel_ids": 1,  # subscriptions.list, one page
     "list_playlists": 1,  # playlists.list, one page

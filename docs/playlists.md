@@ -118,8 +118,13 @@ tests exercise legacy and current protocol elicitation, but do not prove that a 
 interaction came from a human.
 
 `create` binds approval to the authorised account, current proposal version, exact
-proposal snapshot and create action. It reserves a complete plan for the metadata
-recheck, one create call and every approved insertion before contacting the provider.
+proposal snapshot and create action. It reserves a complete plan for the channel check,
+the metadata recheck, one create call and every approved insertion before contacting the
+provider. The **channel-eligibility preflight** runs first inside that reservation:
+`get_own_channel` (`channels.list mine=true`, 1 unit) raises `channel_required` for a Google
+account without a YouTube channel (SRS TQ-4, `youtubeSignupRequired`). The error propagates
+before any progress record or write exists, so nothing needs reconciling and the unused
+units are released. `resume` repeats the check before further insertions.
 The recheck confirms the selected titles, durations, declared languages, availability,
 live status and hard duration/language constraints. The service creates one playlist
 with the saved title, description, privacy and server marker, then inserts the saved

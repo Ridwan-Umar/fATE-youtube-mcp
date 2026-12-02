@@ -8,7 +8,8 @@ Cached:
   account's scope. A hit is returned only while the account context is authorised.
 
 Never cached, because write reconciliation needs fresh reads: ``list_playlists`` and
-``list_playlist_items``. Searches and uploads are not cached either. Writes pass through.
+``list_playlist_items``. Neither is ``get_own_channel``, the channel-eligibility check.
+Searches and uploads are not cached either. Writes pass through.
 
 A result built from cached entries reports the oldest entry's time as ``collected_at``.
 """
@@ -122,6 +123,10 @@ class CachedProvider(YouTubeProvider):
 
     def get_channel_by_handle(self, handle: str) -> Channel:
         return self.inner.get_channel_by_handle(handle)
+
+    def get_own_channel(self, account: AccountContext) -> Channel:
+        # Never cached: channel eligibility is checked fresh before every playlist write.
+        return self.inner.get_own_channel(account)
 
     def search_video_ids(self, query: str, max_results: int) -> Collected[str]:
         return self.inner.search_video_ids(query, max_results)

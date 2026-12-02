@@ -403,6 +403,7 @@ def test_unauthorised_personal_reads_make_no_request(state, category):
         lambda: provider.list_subscribed_channel_ids(account, 5),
         lambda: provider.list_playlists(account, 5),
         lambda: provider.list_playlist_items(account, "PL1", 5),
+        lambda: provider.get_own_channel(account),
     ):
         with pytest.raises(YouTubeMcpError) as excinfo:
             call()
@@ -446,6 +447,28 @@ def test_personal_reads_use_read_access_and_convert():
     assert items.items[0].added_at == datetime(2026, 11, 1, 10, tzinfo=UTC)
     assert items.items[1].added_at is None
     assert {access for _, access in services.personal_calls} == {Access.READ}
+
+
+def test_own_channel_uses_mine_and_read_access():
+    raw = {
+        "id": "UC-own",
+        "snippet": {"title": "Mine", "description": "My channel"},
+        "contentDetails": {"relatedPlaylists": {"uploads": "UU-own"}},
+    }
+    provider, services = provider_for(lambda r, m, kw: {"items": [raw]})
+
+    assert provider.get_own_channel(ALICE).id == "UC-own"
+    resource, method, kwargs, _ = services.service.executed[-1]
+    assert (resource, method, kwargs["mine"]) == ("channels", "list", True)
+    assert services.personal_calls == [("alice", Access.READ)]
+
+
+def test_account_without_a_channel_is_channel_required():
+    # YouTube answers channels.list mine=true with no items when the account has no channel.
+    provider, _ = provider_for(lambda *a: {"pageInfo": {"totalResults": 0}, "items": []})
+    with pytest.raises(YouTubeMcpError) as excinfo:
+        provider.get_own_channel(ALICE)
+    assert excinfo.value.info.category == ErrorCategory.CHANNEL_REQUIRED
 
 
 def test_personal_read_scope_error():
