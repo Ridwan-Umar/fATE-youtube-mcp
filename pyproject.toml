@@ -35,6 +35,9 @@ packages = ["src/youtube_mcp"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--import-mode=importlib"
+markers = [
+    "live: calls the real YouTube Data API; skipped unless YOUTUBE_MCP_LIVE_TESTS=1 (TQ-5)",
+]
 
 [tool.ruff]
 line-length = 100
