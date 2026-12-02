@@ -1,6 +1,8 @@
 # YouTube Video Intelligence MCP Server
 
-A Software Engineering project by **Team fATE** to connect an MCP-compatible AI client to the official YouTube Data API v3.
+A Software Engineering (CSE 303) project by **Team fATE** at IIIT Bangalore to connect an MCP-compatible AI client to the official YouTube Data API v3.
+
+**Team:** Kkshiteej N. Tiwari · Ridwan Umar · Aditya Mittal · Srijan Gupta
 
 ## Project status
 
@@ -64,16 +66,86 @@ defects that the fixtures had missed, and both are fixed. See the
 
 Summaries and recommendations will be based on available metadata. Watch history, watch-time measurement, scraping and video downloads are outside the project scope.
 
-## Work distribution
+## Team and contributions
 
-| Member | Main responsibility |
-|---|---|
-| Kkshiteej — Person 1 | MCP server, YouTube provider, OAuth, quota, caching and CI |
-| Ridwan — Person 2 | Video summaries, similar videos, similar channels and research ingestion |
-| Srijan — Person 3 | Personal recommendations, saved-interest analysis and knowledge workflows |
-| Aditya — Person 4 | Playlist constraints, proposals, confirmation and creation recovery |
+| Member | Role | SRS coverage |
+|---|---|---|
+| **Kkshiteej N. Tiwari** — Person 1 | MCP server, YouTube provider, OAuth, quota, caching and CI | Sections 2.5, 3.3–3.4; NFR-P2, NFR-S1, NFR-S3; TQ-2, TQ-4–TQ-6; AT-07, AT-08; SK-4 |
+| **Ridwan Umar** — Person 2 | Video summaries, similar videos, similar channels and research ingestion | FR-1, FR-2; NFR-P1; AT-01, AT-02; SK-1 |
+| **Srijan Gupta** — Person 3 | Personal recommendations, saved-interest analysis and knowledge workflows | FR-3, FR-4; AT-03, AT-04; SK-2, SK-3 |
+| **Aditya Mittal** — Person 4 | Playlist constraints, proposals, confirmation and creation recovery | FR-5; NFR-SA1, NFR-SA2; AT-05, AT-06; SK-5 |
 
-Each member owns tests and documentation for their portion. The team will agree on shared interfaces and check compatibility throughout development.
+Each member owns the tests, documentation, brain notes and evidence for their portion. The
+summaries below come from each person's commits and the [SRS traceability audit](docs/srs-traceability.md).
+
+### Kkshiteej N. Tiwari — platform and infrastructure
+
+- Set up the Python 3.12/uv project, shared models, limits, error categories
+  (`models.py`, `config.py`, `errors.py`) and the provider interface, so every module
+  builds against one contract.
+- Built the stdio MCP server, runtime wiring and read-only resources: usage guide, quota
+  status, skill listing and account-scoped proposals.
+- Built the configurable fake provider used by every teammate's offline tests.
+- Implemented the real YouTube Data API provider: pagination, metadata conversion and the
+  error mapping to SRS 3.4 categories.
+- Added OAuth login, protected token storage, the `youtube-mcp-auth` CLI and disconnection
+  with verified local-data deletion.
+- Added the account-scoped cache with 24-hour retention, and whole-workflow quota
+  reservations with persistent daily spending.
+- Defined the write-outcome contract (succeeded, failed or uncertain) and the safe-read
+  retries.
+- Set up CI: build, lint, tests, secret scanning and skill/brain/ADR validators. Added the
+  `local-check` skill, ADR-001, the setup, architecture and provider documentation, and
+  sourced research notes.
+- In Session 20 made the first live YouTube requests and added the channel-eligibility
+  preflight before playlist writes. Also added the scheduled live-test workflow with a
+  fixed quota budget, fixed two discovery defects found live, and wrote the SRS
+  traceability audit, changelog, defect log and UML/ER diagrams.
+
+### Ridwan Umar — discovery and research ingestion
+
+- Created the repository and the project overview.
+- Wrote the metadata scoring contract and synthetic discovery fixtures.
+- Implemented the reusable TF-IDF/cosine metadata scorer with deterministic tie-breaking,
+  which recommendations and playlists also use.
+- Added bounded public video-candidate retrieval with coverage reporting.
+- Added video-reference parsing, metadata-based summaries and similar-video discovery,
+  exposed as the `get_video_summary` and `find_similar_videos` MCP tools (FR-1).
+- Added channel-reference parsing (IDs, handles and URLs), bounded upload sampling and the
+  `find_similar_channels` MCP tool (FR-2).
+- Recorded the discovery design decisions in ADR-005 (video discovery) and ADR-006 (channel
+  discovery).
+- Wrote the `brain-ingest` skill and the research-note template, ingested ten primary-source
+  notes with a provenance ledger, and recorded the ingestion evaluations (SK-1).
+
+### Srijan Gupta — personalisation and analytics
+
+- Built two-account synthetic fixtures and source-aware interest profiles from likes,
+  subscriptions and playlists.
+- Added bounded, deduplicated personal-source collection through the provider, with source
+  coverage and account isolation (FR-3).
+- Connected explicit-topic retrieval to recommendations ranked with the shared scorer.
+- Exposed the `recommend_videos` and `analyse_engagement` MCP tools. Engagement analysis
+  covers top channels and categories, the known-duration median and duration bins, and
+  non-overlapping period comparisons that use playlist-addition time (FR-4).
+- Evaluated the `brain-refine` and `brain-query` skills, and wrote ADR-003 and the Person 3
+  acceptance evidence (SK-2, SK-3).
+
+### Aditya Mittal — constrained playlists and confirmed creation
+
+- Validated topic, total-duration, per-video and language constraints, and filtered
+  candidates with explained exclusions for unknown durations, unknown languages,
+  live/upcoming and unavailable videos.
+- Built ranked preview selection that meets exact duration ranges (AT-05).
+- Added persistent, versioned, account-bound playlist proposals with revision and
+  cancellation.
+- Orchestrated confirmed creation: confirmation is bound to the exact proposal version,
+  completed replays return the saved result, and partial or uncertain writes are reconciled
+  with marker readback (AT-06).
+- Registered the proposal, status, reconciliation and gated creation MCP tools with MCP
+  elicitation for human confirmation.
+- Wrote the `video-to-playlist` skill and its offline evaluation, ADR-004, and the playlist
+  documentation (SK-5).
 
 ## Planned technology
 
