@@ -47,6 +47,15 @@ records source mappings, duplicate/failure evaluations and remaining acceptance.
 All five skill definitions now pass strict repository validation. Continue from
 the single [current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
 
+Session 20 (2 December 2026) makes the project's first **live** YouTube requests. These are
+public reads with an API key: summaries, similar videos and similar channels, called through
+the stdio server. It adds the channel-eligibility preflight, so an account without a YouTube
+channel can never reach a playlist write. It also adds a scheduled
+[live-test workflow](.github/workflows/live.yml) with a fixed quota budget (TQ-5) and an
+[SRS traceability matrix](docs/srs-traceability.md). The live run found two discovery
+defects that the fixtures had missed, and both are fixed. See the
+[live evidence](docs/evidence/live-public-2026-12-02.md).
+
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
 - Recommend videos using authorised likes, subscriptions and playlists.

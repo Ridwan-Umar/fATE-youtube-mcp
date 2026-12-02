@@ -2,9 +2,10 @@
 
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
 - **Date:** 29 November 2026
-- **Status:** Implemented and tested against scripted Google responses (offline). **No live
-  request has been made yet.** Field mappings follow Google's reference pages; live
-  behaviour, propagation timing and actual error bodies are unverified.
+- **Status:** Implemented and tested against scripted Google responses (offline). Public
+  reads were **verified live on 2 December 2026** with an API key
+  ([live evidence](evidence/live-public-2026-12-02.md)). OAuth personal reads, writes,
+  propagation timing and most actual error bodies remain unverified.
 
 [providers/youtube.py](../src/youtube_mcp/providers/youtube.py) ·
 [providers/cached.py](../src/youtube_mcp/providers/cached.py) ·
@@ -23,6 +24,7 @@ personal work), scripted doubles in tests.
 | `get_channel_by_handle` | `channels.list forHandle=@…` | No match → `UNAVAILABLE_ITEM` |
 | `search_video_ids` / `search_channel_ids` | `search.list part=id type=video/channel` | Pages of 50 up to `max_results` (≤100) |
 | `list_upload_video_ids` | `playlistItems.list part=contentDetails` | Pages |
+| `get_own_channel` | `channels.list part=snippet,contentDetails mine=true` | Read scope; no item → `CHANNEL_REQUIRED`. Channel-eligibility preflight before playlist writes; never cached |
 | `list_liked_videos` | `videos.list myRating=like` | Read scope |
 | `list_subscribed_channel_ids` | `subscriptions.list mine=true` | Read scope |
 | `list_playlists` | `playlists.list part=snippet mine=true` | Returns the exact `description` (proposal marker) |
@@ -86,9 +88,17 @@ error; 5xx, timeout, connection loss, or an answer without an ID → `uncertain`
 - **Never cached:** `list_playlists`, `list_playlist_items` (write reconciliation needs fresh
   reads), searches, uploads, handles, writes.
 
+## Verified live (2 December 2026, API key only)
+
+`videos.list` by ID (including an unknown ID → no item → `unavailable_item`), `search.list`
+for videos and channels, `channels.list forHandle` and by ID, and uploads `playlistItems.list`.
+Results matched the documented conversion; a 50-candidate similar-video workflow spent 3
+units and 1 search call. See [live evidence](evidence/live-public-2026-12-02.md).
+
 ## Not yet verified live
 
-- Actual responses for each call, including partial `items` and error bodies.
+- OAuth-backed calls: likes, subscriptions, own playlists, `get_own_channel`, writes.
+- Actual error bodies other than an unknown video ID.
 - Read-after-write timing for created playlists and items.
 - Whether YouTube charges failed requests (assumed yes; Google says every request costs ≥1).
 - Thread-safety and latency of building one service per call.

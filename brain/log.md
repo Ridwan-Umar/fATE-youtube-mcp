@@ -52,3 +52,10 @@
   results and limits; human evaluation remains pending.
 
 - Srijan's Session 18 added recommendation and analytics MCP adapters, evaluated both project knowledge skills, and indexed three sourced notes. The shared fake, scripted Google service and SDK client supply offline evidence. See [[personalisation-session]].
+
+## 2026-12-02
+
+- Kkshiteej, with an AI coding assistant, made the project's first live YouTube requests:
+  public reads with an API key, no OAuth. They also added the channel-eligibility preflight
+  and the scheduled live-test workflow. The live run found and fixed two discovery defects
+  that the fixtures missed. See [[live-integration-session]].

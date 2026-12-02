@@ -23,10 +23,14 @@
 | Partial/uncertain insert recovery: `test_uncertain_insert_after_effect_is_reconciled_without_duplicate` | Exact ordered readback records the item once; later work requires fresh approval | Readback reconciled the first item and the remaining item was inserted once after a new approval | Pass, offline |
 | Manual inspection lock: `test_manual_inspection_state_cannot_be_resumed` | Conflicting remote item state remains manual and performs no further write | Resume returned the saved manual state without another provider call or elicitation | Pass, offline |
 | Write-scope preflight: `test_missing_write_scope_stops_before_creation_provider_calls` and `test_missing_write_scope_preflight_fails_closed_before_provider_calls` | Missing write scope causes no YouTube API call | The MCP result returned `insufficient_scope`; no creation read or write was made. A missing preflight configuration also failed closed | Pass, offline |
+| Channel-eligibility preflight (2 Dec 2026): `test_account_without_a_channel_reaches_no_write`, `test_account_with_a_channel_passes_the_preflight_and_creates` and MCP `test_account_without_a_channel_gets_channel_required_and_no_write` | A Google account without a YouTube channel (TQ-4 `youtubeSignupRequired`) reaches no write and leaves no progress | `get_own_channel` raised `channel_required` with channel-creation recovery text; it was the only call after approval, no remote effect, no creation record, 1 unit charged and the rest released. An account with a channel passed the check before `create_playlist` | Pass, offline |
+| Metadata cannot grant consent (2 Dec 2026): `test_metadata_instructions_cannot_bypass_human_confirmation` | Title/description text claiming prior approval or asking for public privacy changes nothing | The proposal stayed private, the human was still asked once, and declining made no write | Pass, offline |
 | Disconnect deletion: `test_disconnect_deletes_proposals_and_creation_progress`, `test_failed_proposal_deletion_is_reported_and_blocks_reuse` and `test_retry_after_failed_deletion_verifies_and_unblocks` | Delete proposals, saved progress and cache; failed purge blocks reauthorisation until retry succeeds | Successful purge removed a completed creation record and proposal; injected failure set a persistent block; a later successful logout removed the block | Pass, offline |
 
 The automated flow meets the tested offline scenarios. Write-scope preflight is now verified
-before the creation service's YouTube calls. Channel eligibility still lacks a provider preflight.
+before the creation service's YouTube calls. Channel eligibility is now checked with
+`channels.list mine=true` inside the creation reservation (offline; not yet run against a real
+account).
 The SDK protocol path is covered, but human verification is incomplete: no real client was used to
 establish that elicitation requires a person. A real OAuth account, YouTube read-after-write timing,
 and live write behavior remain unverified. Keep

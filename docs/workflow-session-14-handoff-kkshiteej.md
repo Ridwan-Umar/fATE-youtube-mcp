@@ -1,48 +1,56 @@
-# Current team handoff — Session 19
+# Current team handoff — Session 20
 
-**30 November 2026 · Ridwan → Aditya for the next implementation.** Kkshiteej
-supports shared-provider changes and final integration. This remains the one
+**2 December 2026 · Kkshiteej → everyone for final acceptance.** This remains the one
 current handoff; its historical filename preserves existing links.
 
-## Current checkpoint
+## Session 20 checkpoint (uncommitted working tree on `main`)
 
-Work branch: `ridwan/brain-ingest`, based on reviewed main `911e625` (including
-Srijan's Session 18). This session adds knowledge artifacts and documentation;
-it does not change shared runtime interfaces.
+Nothing from this session has been committed, pushed or reviewed yet. Create a branch,
+review the diff and open a PR before anyone builds on it.
 
-- `957871a`: Ridwan's `brain-ingest` skill and research-note template.
-- `d37a370`: ten real primary-source ingestion outputs, index, log and source ledger.
-- The final evidence update records success/failure evaluations and this handoff.
-  See [Person 2 ingestion evidence](evidence/ridwan-ingestion.md).
+- **Channel-eligibility preflight (Aditya's item 2, done with the provider owner).**
+  `PersonalReader.get_own_channel` (`channels.list mine=true`, 1 unit, never cached) raises
+  `channel_required` when the account has no channel. `PlaylistCreationService.create` and
+  `resume` call it first inside their reservations, so an ineligible account reaches no
+  write and leaves no progress record. `FakeAccount(has_channel=False)` simulates the case.
+  Tests are listed in the [playlist evaluation](video-to-playlist-evaluation.md).
+- **First live YouTube requests** (public reads, API key only): summary, FR-1 and FR-2
+  through the stdio server, negative IDs, and a full `local-check` including its live step.
+  See the [live evidence](evidence/live-public-2026-12-02.md).
+- **Two live-only defects fixed in Ridwan's area:** the channel search query was too narrow,
+  so 1 candidate was ranked where 4 were available; and match reasons listed timestamp
+  digits and function words. Scores are unchanged. Ridwan should review
+  `channel_search_query` and the explanation ordering.
+- **TQ-5:** a scheduled [live workflow](../.github/workflows/live.yml) and `tests/live/`.
+  The tests skip unless `YOUTUBE_MCP_LIVE_TESTS=1`, and each run is capped at 40 units and
+  3 search calls. Add the `YOUTUBE_API_KEY` repository secret to activate it.
+- CI now runs all nine examples. A prompt-injection test shows metadata cannot bypass
+  confirmation. The [SRS traceability matrix](srs-traceability.md) covers FR, TQ, AT, SK,
+  security and API constraints.
 
-These local commits still require branch publication and a reviewed PR before
-they are on main. After the PR is merged, update your local main with
-`git switch main` and `git pull --ff-only origin main`, then create your work branch.
-Aditya can start his playlist work from current main immediately; no new runtime
-dependency on this documentation branch blocks him.
+Verified on Windows / Python 3.12.13: full `local-check` PASS (1,031 passed, 5 live tests
+skipped offline, 9 examples, stdio server, fixture tool and **live** tool). The live suite:
+5 passed. Repository validators show no errors.
 
-## Start here, Aditya — first remaining day
+## Remaining work (needs people, credentials or a client)
 
-1. Review the existing [playlist tools](playlists.md#mcp-tools),
-   [playlist evaluation](video-to-playlist-evaluation.md) and
-   [creation-session note](../brain/projects/playlist-creation-orchestration-session.md).
-   Proposal storage, creation/recovery orchestration, write-scope preflight and
-   disconnect purging already exist. Build on those implementations.
-2. Complete the outstanding **channel eligibility preflight** with Kkshiteej.
-   Agree the required provider operation and failure mapping before changing his
-   shared provider/model interfaces. Ensure an ineligible account cannot reach
-   a playlist write, and add meaningful offline rejection/success evidence.
-3. With Kkshiteej, verify the chosen MCP client's confirmation flow: the human
-   must see the exact account, title, privacy, ordered items and constraints,
-   and explicitly approve that proposal. Exercise cancellation and refusal as
-   well as approval. A synthetic callback is not evidence of a visible human UI.
-4. Keep `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES` disabled until the client gate is
-   verified. Any live creation requires explicit approval for that exact playlist.
-   Record redacted actual results and unresolved failures in your existing evidence.
-5. Run focused playlist/provider tests, strict repository checks and `local-check`.
-   Push your work branch and use a reviewed PR. Update this same handoff when done.
+1. **Aditya + Kkshiteej — client confirmation.** In the chosen MCP client, check that the
+   elicitation dialog shows the exact account, title, privacy, ordered items and constraints.
+   Exercise approve, decline and cancel. Only then set `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true`
+   for one explicitly approved private playlist, and record the result and any recovery.
+2. **Kkshiteej + Srijan — OAuth.** Create a Google Cloud OAuth "Desktop app" client in Testing
+   mode, then run `youtube-mcp-auth login <name>` with a test user. Run `recommend_videos`
+   and `analyse_engagement`, try `get_own_channel` on accounts with and without a channel,
+   and record redacted coverage. Also check refresh, revocation and `disconnect`.
+3. **Ridwan — reference hardware.** Run `scripts/benchmark_discovery.py` and
+   `pytest -m live tests/live` on the 8 GB machine. Review the two discovery fixes.
+4. **Srijan — `brain-query`** demonstrated visibly in the chosen client.
+5. **Everyone.** Confirm your rows in the [SRS completion audit](srs-traceability.md), which
+   was checked against SRS v1.0 on 2 December. Still to do: stage reviews (SB-2), issue
+   links (SE-5), human evaluators on the skill records (SK-6), review and merge of this
+   session's changes, the Stage 4 demonstration and a release tag.
 
-## Second remaining day — final acceptance together
+## Session 19 final-acceptance plan (still applies to the items above)
 
 | Owner | Concrete remaining task |
 |---|---|
@@ -55,7 +63,7 @@ dependency on this documentation branch blocks him.
 The two days describe the remaining work sequence, not a newly assumed submission
 date. Members can work in parallel within their ownership boundaries.
 
-## Verified at this checkpoint
+## Session 19 verification (historical)
 
 On Windows / Python 3.12.16, the full locked offline `local-check` passed environment
 setup, build, lint, formatting, **1,012 tests**, repository checks, **nine examples**,

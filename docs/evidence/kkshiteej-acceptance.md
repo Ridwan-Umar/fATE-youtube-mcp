@@ -19,7 +19,7 @@ was used. Fixture success is not live acceptance.
 |---|---|---|
 | Server starts over stdio; protocol-only stdout | pass (offline) | local-check `server`; `tests/test_server.py::test_standard_output_carries_protocol_messages_only` |
 | Read-only tool through a real stdio process | pass (fixture) | local-check `fixture-tool`; `tests/infrastructure/test_local_check.py` |
-| Read-only tool against live YouTube | not run | local-check `live-tool` SKIPPED: no API key or video ID |
+| Read-only tool against live YouTube | **pass (2 Dec 2026)** | local-check `live-tool` PASS with `--live-video-id rfscVS0vtbw`; see [live evidence](live-public-2026-12-02.md) |
 | Provider pagination, conversion, unavailable items, errors | pass (scripted Google client) | `tests/providers/test_youtube_provider.py` |
 | Over-budget workflow makes zero calls; concurrent reservations cannot overspend | pass | `tests/infrastructure/test_quota.py` (`test_insufficient_budget_refuses_and_holds_nothing`, `test_concurrent_reservations_cannot_overspend`), `test_cache_and_quota_store.py::test_concurrent_charges_on_a_store_cannot_overspend` |
 | Cross-process quota reservation | **not implemented** | Spent units persist; open reservations are per process |
@@ -30,6 +30,8 @@ was used. Fixture success is not live acceptance.
 | Failed deletion reported and blocks reuse until retry verifies | pass | `test_disconnect.py::test_failed_proposal_deletion_is_reported_and_blocks_reuse`, `::test_retry_after_failed_deletion_verifies_and_unblocks` |
 | CI: build, lint, tests, examples, secret scan, skill/brain/ADR validation, stdio server | configured; validated locally | `.github/workflows/ci.yml`; GitHub Actions run not yet observed for these changes |
 | `local-check` (SK-4) | pass, with live step skipped | Run below; `skills/local-check/SKILL.md` |
+| Channel-eligibility preflight (`get_own_channel`) | pass (offline, 2 Dec 2026) | `test_youtube_provider.py::test_account_without_a_channel_is_channel_required`; playlist tests in [evaluation](../video-to-playlist-evaluation.md) |
+| Scheduled live tests with a fixed budget (TQ-5) | pass locally; GitHub schedule needs the `YOUTUBE_API_KEY` secret | `.github/workflows/live.yml`, `tests/live/` |
 | Trusted playlist confirmation in a real client | **blocked** | No client selected/verified; `create_playlist` stays unregistered (ADR-004) |
 
 ## Records

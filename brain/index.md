@@ -12,6 +12,7 @@ material. See [the activity log](log.md) for actual ingestion runs.
 
 - [[video-discovery-session]] records Ridwan's video-summary and discovery MCP work.
 - [[infrastructure-final-session]] records Kkshiteej's disconnect deletion, CI validators and local-check work.
+- [[live-integration-session]] records the first live public reads, the channel-eligibility preflight and the TQ-5 live workflow.
 
 - [[playlist-selection-session]] records Aditya's Day 1 preview work.
 - [[playlist-proposal-lifecycle-session]] records Aditya's Day 2 proposal storage and design review.
