@@ -7,6 +7,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from youtube_mcp.config import MAX_CANDIDATE_VIDEOS
 from youtube_mcp.discovery.contracts import SimilarityScore, TextDocument
+from youtube_mcp.discovery.text import is_explanation_noise
 from youtube_mcp.errors import ErrorCategory, YouTubeMcpError
 
 
@@ -99,8 +100,22 @@ class TfidfMetadataScorer:
         if usable:
             matrix = vectorizer.fit_transform([query, *(document.text for document in usable)])
             scores = cosine_similarity(matrix[1:], matrix[:1]).ravel()
-            for document, score in zip(usable, scores, strict=True):
-                terms = matched_terms[document.item_id]
+            vocabulary = vectorizer.vocabulary_
+            query_row = matrix[0].toarray().ravel()
+            for row, (document, score) in enumerate(zip(usable, scores, strict=True), start=1):
+                document_row = matrix[row]
+                # Explain with the terms that contribute most to this cosine score. Topical
+                # words come before numbers (such as description timestamps), function words
+                # and link fragments; alphabetical order breaks exact ties deterministically.
+                # Scores are unaffected.
+                terms = sorted(
+                    matched_terms[document.item_id],
+                    key=lambda term: (
+                        is_explanation_noise(term),
+                        -float(query_row[vocabulary[term]] * document_row[0, vocabulary[term]]),
+                        term,
+                    ),
+                )
                 reason = (
                     f"Matching metadata terms: {', '.join(terms[:3])}."
                     if terms

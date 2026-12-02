@@ -192,3 +192,23 @@ def test_scoring_does_not_apply_seed_or_playlist_filters(scorer, discovery_video
     results = scorer.score(video_to_document(discovery_videos[ids[0]]).text, documents)
     assert {result.item_id for result in results} == set(ids)
     assert all(result.score is not None for result in results)
+
+
+def test_reason_terms_favour_contributing_words_over_timestamp_numbers(scorer):
+    # Live finding (2 Dec 2026): alphabetical choice explained real matches with "00, 03, 04".
+    query = "learn python programming course 0:00 0:03 0:04 python python"
+    result = scorer.score(
+        query,
+        [
+            TextDocument(item_id="a", text="python course 0:00 0:03 0:04 python programming"),
+            TextDocument(item_id="b", text="cooking 0:00"),
+        ],
+    )
+    top = next(item for item in result if item.item_id == "a")
+    assert top.reason == "Matching metadata terms: python, course, programming."
+
+
+def test_reason_terms_skip_function_words_and_link_fragments(scorer):
+    text = "the and to https com learning maths with python"
+    (result,) = scorer.score(text, [TextDocument(item_id="a", text=text)])
+    assert result.reason == "Matching metadata terms: learning, maths, python."

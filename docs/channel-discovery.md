@@ -47,9 +47,11 @@ Equivalent forms therefore use the same channel metadata and sampling workflow.
   Normalize whitespace, concatenate video documents in canonical ID order and reuse the
   stateless TF-IDF scorer. Channel names and subscriber/popularity statistics are not evidence.
   A channel name alone cannot produce a similarity result.
-- Derive the search query from the first 12 usable tokens / 200 characters of the seed
-  document. This is deterministic lexical candidate generation; full available text is used
-  for scoring. The seed and duplicate channel IDs are excluded before candidate sampling.
+- Derive the search query from the first six distinct topical tokens (200 characters at
+  most) of the seed document, skipping numeric-only tokens and a small list of English
+  function words; if none remain, the first tokens are used. A live check on 2 December 2026
+  showed the earlier 12-token rule returning 2 channel IDs where this rule returned 5. This is
+  deterministic lexical candidate generation; full available text is used for scoring. The seed and duplicate channel IDs are excluded before candidate sampling.
 - Return only positive cosine matches; exact ties use channel ID. A seed without usable
   description/upload text raises `insufficient_data` before search. Empty candidate profiles
   remain unscored; zero overlap is counted separately. Neither is fabricated relevance.

@@ -313,7 +313,7 @@ def test_exactly_100_sample_rows_across_seed_and_candidates(channel_factory):
         ],
         "videos": videos,
         "uploads": uploads,
-        "channel_searches": {" ".join(["python"] * 11): {"items": list(reversed(ids[1:]))}},
+        "channel_searches": {"python": {"items": list(reversed(ids[1:]))}},
     }
     service = channel_factory(data=data)
     result = service.find_similar_channels(ids[0], max_candidates=9, sample_size=10)
@@ -407,3 +407,15 @@ def test_sample_lookup_unavailability_retains_description(channel_factory):
     assert beta.unresolved_ids == ("fATEvid0002",) and beta.videos == ()
     assert [item.channel.id for item in result.items] == [B, C]
     released(service)
+
+
+def test_channel_search_query_keeps_distinct_topical_terms():
+    from youtube_mcp.discovery.channels import channel_search_query
+
+    tokens = (
+        "Learn math programming and computer science for free 501 tax exempt charity We also"
+    ).split()
+    assert channel_search_query(tokens) == "Learn math programming computer science free"
+    assert channel_search_query(["Python", "python", "PYTHON", "loops"]) == "Python loops"
+    # Nothing topical: fall back to the first tokens instead of an empty search.
+    assert channel_search_query(["the", "and", "2024"]) == "the and 2024"

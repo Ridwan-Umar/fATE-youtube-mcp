@@ -1,7 +1,7 @@
 {
   "provenance": "Synthetic offline channel metadata; never request these IDs from YouTube.",
   "seed_id": "UCAAAAAAAAAAAAAAAAAAAAAA",
-  "search_query": "python loops python loops",
+  "search_query": "python loops",
   "public": {
     "channels": [
       {"id":"UCAAAAAAAAAAAAAAAAAAAAAA","name":"Fixture Seed","description":"python loops","uploads_playlist_id":"uploads-a"},
@@ -18,7 +18,7 @@
     ],
     "handles": {"@fixture-seed":"UCAAAAAAAAAAAAAAAAAAAAAA"},
     "channel_searches": {
-      "python loops python loops": {"items":["UCAAAAAAAAAAAAAAAAAAAAAA","UCDDDDDDDDDDDDDDDDDDDDDD","UCCCCCCCCCCCCCCCCCCCCCCC","UCBBBBBBBBBBBBBBBBBBBBBB","UCBBBBBBBBBBBBBBBBBBBBBB","UCEEEEEEEEEEEEEEEEEEEEEE","UCZZZZZZZZZZZZZZZZZZZZZZ"]}
+      "python loops": {"items":["UCAAAAAAAAAAAAAAAAAAAAAA","UCDDDDDDDDDDDDDDDDDDDDDD","UCCCCCCCCCCCCCCCCCCCCCCC","UCBBBBBBBBBBBBBBBBBBBBBB","UCBBBBBBBBBBBBBBBBBBBBBB","UCEEEEEEEEEEEEEEEEEEEEEE","UCZZZZZZZZZZZZZZZZZZZZZZ"]}
     },
     "uploads": {
       "uploads-a":{"items":["fATEvid0001"]},

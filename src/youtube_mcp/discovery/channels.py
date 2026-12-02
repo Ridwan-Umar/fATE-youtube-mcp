@@ -21,7 +21,7 @@ from youtube_mcp.discovery.channel_references import (
 )
 from youtube_mcp.discovery.contracts import MetadataScorer, TextDocument
 from youtube_mcp.discovery.similarity import TfidfMetadataScorer
-from youtube_mcp.discovery.text import video_to_document
+from youtube_mcp.discovery.text import is_explanation_noise, video_to_document
 from youtube_mcp.errors import ErrorCategory, ErrorInfo, YouTubeMcpError
 from youtube_mcp.infrastructure.quota import QuotaLedger, QuotaReservation
 from youtube_mcp.models import Availability, Channel, Collected, Coverage, Source, Video
@@ -288,6 +288,32 @@ def _candidates(query: str, seed_id: str, bound: int, reads: _Reads) -> ChannelC
     )
 
 
+_MAX_QUERY_TERMS = 6
+
+
+def channel_search_query(tokens: list[str]) -> str:
+    """The first six distinct topical seed terms, at most 200 characters.
+
+    Live check (2 December 2026): a 12-token description query, including function words
+    and numbers such as "501", returned 2 channel IDs where the 6-term topical query
+    returned the full 5. Numeric-only terms, function words and link fragments are dropped
+    and repeated
+    terms collapse case-insensitively. If nothing remains, the first tokens are used as
+    before. Ranking still uses the full seed document.
+    """
+    chosen: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        folded = token.casefold()
+        if folded in seen or is_explanation_noise(token):
+            continue
+        seen.add(folded)
+        chosen.append(token)
+        if len(chosen) == _MAX_QUERY_TERMS:
+            break
+    return " ".join(chosen or tokens[:_MAX_QUERY_TERMS])[:200].strip()
+
+
 class ChannelDiscoveryService:
     def __init__(
         self,
@@ -353,7 +379,7 @@ class ChannelDiscoveryService:
                     "Seed has no usable description or sampled video text.",
                     "Choose a channel with descriptive metadata or usable uploads.",
                 )
-            query = " ".join(tokens[:12])[:200].strip()
+            query = channel_search_query(tokens)
             retrieval = _candidates(query, seed_id, max_candidates, reads)
             # Canonical processing order keeps read/deadline behaviour independent of
             # search ordering when the bounded candidate set is identical.
