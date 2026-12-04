@@ -42,8 +42,8 @@ items that need live access, people or a client:
 |---|---|---|---|
 | FR-1.1–1.5, AT-01 | Video URLs/IDs, bounded candidates, TF-IDF ranking with reasons, deterministic ties, missing tags, IDs/links/durations/counts | `tests/discovery/test_video_workflows.py`, `test_video_tools.py`, `test_references.py`; [live](evidence/live-public-2026-12-02.md) | **Done** (live, public) |
 | FR-2.1–2.4, AT-02 | Channel ID/@handle/URL forms, sampled uploads, seed exclusion, missing data | `test_channel_references.py`, `test_channels.py`, `test_channel_tools.py`; [live](evidence/live-public-2026-12-02.md) | **Done** (live, public) |
-| FR-3.1–3.5, AT-03 | Three sources, account isolation, coverage, reasons, exclusion of fetched items, cold start | [Person 3 evidence](evidence/srijan-personalisation.md), `tests/personalisation/` | **Offline**; live OAuth open (Srijan, Kkshiteej) |
-| FR-4.1–4.6, AT-04 | Unique-video ranking, median and duration bins, denominators, timestamps, non-overlapping periods, no invented history | same; `periods.py` discloses removed items | **Offline**; live OAuth open |
+| FR-3.1–3.5, AT-03 | Three sources, account isolation, coverage, reasons, exclusion of fetched items, cold start | [Person 3 evidence](evidence/srijan-personalisation.md), `tests/personalisation/` | **Live** over stdio, 4 Dec ([live OAuth](evidence/live-oauth-2026-12-04.md)); Srijan to confirm AT-03 criteria |
+| FR-4.1–4.6, AT-04 | Unique-video ranking, median and duration bins, denominators, timestamps, non-overlapping periods, no invented history | same; `periods.py` discloses removed items | **Live** over stdio, 4 Dec ([live OAuth](evidence/live-oauth-2026-12-04.md)); period comparison not run live |
 | FR-5.1–5.4, AT-05 | Constraint validation, 24 h / 50 items, known durations, declared language, no silent relaxation | `tests/playlists/test_constraints.py`, `test_eligibility.py`, `test_selection.py` | **Done** (offline by nature) |
 | FR-5.5, FR-5.6 | Exact proposal shown before any write; verified human confirmation tied to account and version | MCP elicitation in `playlists/tools.py`; `test_tools.py`; ADR-004 | **Offline**; real-client dialog check open (Aditya, Kkshiteej) |
 | FR-5.7 | Scope, **channel**, eligibility and full budget checked before creation calls | Write-scope preflight; `get_own_channel` preflight (added 2 Dec); `test_insufficient_full_plan_makes_zero_provider_calls` | **Offline** |
@@ -70,7 +70,7 @@ items that need live access, people or a client:
 | NFR-P2 | `config.py`: 10 s attempt timeout, 2 safe-read retries, 60 s deadline; `test_reliability.py`; account-scoped cache | **Done** |
 | NFR-SA1 | `test_metadata_instructions_cannot_bypass_human_confirmation` (added 2 Dec), `test_metadata_instructions_leave_preview_constraints_intact` | **Done** |
 | NFR-SA2 | Summary limitations text (seen live); partial status never "completed" | **Done** |
-| NFR-S1 | `auth.py` scopes; `TokenStore` refuses Git trees; denied/expired/revoked/scope tests; secret scan | **Offline**; live consent open |
+| NFR-S1 | `auth.py` scopes; `TokenStore` refuses Git trees; denied/expired/revoked/scope tests; secret scan | Live read-only consent **done** 4 Dec; live refresh, denial and revocation open |
 | NFR-S2 | Reference parsers; account-isolation tests; the approval flag is not a tool argument | **Done**. Escaping of displayed metadata is left to the client; JSON output carries it as data |
 | NFR-S3 | Verified disconnect deletion (`test_disconnect.py`); 24 h cache retention (≤ 30 days); `logout` now states that YouTube data is not deleted (added 2 Dec) | **Done** |
 | NFR-Q1 | Negative tests return defined errors; recovery after a failed read (`test_fake_failures.py`) | **Done** |

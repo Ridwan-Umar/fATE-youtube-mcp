@@ -38,7 +38,12 @@ are now closed; everything left for Person 1 needs a Google test user or a chose
   this session); **1,042 tests passed, 5 live skipped**.
 - Live public re-run on this branch (API key from the environment only): `live-tool` PASS
   for `rfscVS0vtbw`, and `pytest -m live tests/live` **5 passed** within the fixed
-  40-unit / 3-search budget. `live-personal` still needs the OAuth client.
+  40-unit / 3-search budget.
+- **Live OAuth (16:57 UTC):** read-only consent for `main`, then `live-personal` PASS:
+  `analyse_engagement` (59 unique videos, sources truncated and disclosed) and
+  `recommend_videos` (5 ranked). It found defect D-07 (disabled API reported as an item
+  refusal), now fixed. [Live OAuth evidence](evidence/live-oauth-2026-12-04.md).
+  Runbook steps 1–3 are done; 4–6 remain.
 
 ### Runbook for the remaining Person 1 live gates
 
