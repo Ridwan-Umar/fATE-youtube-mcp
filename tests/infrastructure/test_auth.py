@@ -257,3 +257,21 @@ def test_failed_deletion_is_never_reported_as_success(tokens):
 def test_disconnect_without_token(tokens):
     report = manager(tokens).disconnect("alice")
     assert report.verified and report.remote_revocation == "no_token"
+
+
+def test_refresh_failure_during_a_request_marks_a_revoked_account(tokens):
+    """D-08: Google revoked the grant while a still-valid access token was stored."""
+    tokens.save("alice", token())
+    auth = manager(tokens)
+    error = auth.refresh_failure("alice", RuntimeError("invalid_grant: Token has been revoked"))
+    assert error.info.category == ErrorCategory.EXPIRED_ACCESS
+    assert auth.account_context("alice").access_state == AccessState.REVOKED
+    assert tokens.load("alice") is None
+
+
+def test_temporary_refresh_failure_during_a_request_keeps_the_token(tokens):
+    tokens.save("alice", token())
+    auth = manager(tokens)
+    error = auth.refresh_failure("alice", RuntimeError("connection reset"))
+    assert error.info.category == ErrorCategory.RATE_LIMITED
+    assert auth.account_context("alice").access_state == AccessState.AUTHORISED

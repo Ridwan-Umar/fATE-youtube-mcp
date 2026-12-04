@@ -593,3 +593,45 @@ def test_unplanned_write_is_refused_without_a_request():
             provider.create_playlist(ALICE, "T", "", "private", reservation=reservation)
     assert excinfo.value.info.category == ErrorCategory.QUOTA_EXCEEDED
     assert services.service.executed == []
+
+
+class RevokedCredentials:
+    """Looks valid locally, but Google refuses its refresh token (D-08)."""
+
+    token = "stale"
+    valid = False
+
+    def before_request(self, request, method, url, headers):
+        from google.auth.exceptions import RefreshError
+
+        raise RefreshError("invalid_grant: Token has been expired or revoked.")
+
+
+class RecordingAuth:
+    def __init__(self):
+        self.failures = []
+
+    def refresh_failure(self, account_id, error):
+        self.failures.append((account_id, str(error)))
+        return YouTubeMcpError(ErrorCategory.EXPIRED_ACCESS, "revoked", "Authorise again.")
+
+
+def test_refresh_refused_mid_request_becomes_expired_access():
+    from youtube_mcp.providers.youtube import refresh_guarded_http
+
+    auth = RecordingAuth()
+    http = refresh_guarded_http(RevokedCredentials(), object(), auth, "alice")
+    with pytest.raises(YouTubeMcpError) as excinfo:
+        http.request("https://www.googleapis.com/youtube/v3/videos")
+    assert excinfo.value.info.category == ErrorCategory.EXPIRED_ACCESS
+    assert auth.failures and auth.failures[0][0] == "alice"
+
+
+def test_refresh_refused_before_a_write_is_a_failed_write():
+    def refuse(*args):
+        raise YouTubeMcpError(ErrorCategory.EXPIRED_ACCESS, "revoked", "Authorise again.")
+
+    provider, _ = provider_for(refuse)
+    result = provider._write(type("Request", (), {"execute": lambda self, **k: refuse()})())
+    assert result.status == WriteStatus.FAILED
+    assert result.error.category == ErrorCategory.EXPIRED_ACCESS
