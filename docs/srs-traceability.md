@@ -96,7 +96,7 @@ items that need live access, people or a client:
 | SE-1, SE-3, SE-4, SE-6, SE-7 | this SRS; `docs/adr/`; work distribution; provider interface; tool and resource docs | **Done** |
 | SE-2 UML/ER diagrams | [architecture](architecture.md#uml-and-er-diagrams-se-2): class, ER and sequence diagrams (added 2 Dec) | **Done** |
 | CI rules (build, lint, tests, secret scan, skill and brain validation) | `.github/workflows/ci.yml` | **Done** |
-| Release tags | none | **Open**: tag at Stage 4 |
+| Release tags | `v1.0.0` on `07f76e9` (merge of PR #21), 4 Dec | **Done** for the submission; human acceptance items below remain open |
 
 ## Verification plan (6.3)
 

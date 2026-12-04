@@ -114,7 +114,7 @@ validation. Five credential-dependent tests were skipped. [Final local check](ev
 | Srijan (Kkshiteej unavailable after 4 Dec) | Read-only consent, both personal tools, token refresh, revocation and verified disconnect passed over stdio on 4 December. Show both tools in the selected client, including period coverage, and record one live consent denial. [Live results](evidence/live-oauth-2026-12-04.md) |
 | Srijan | Demonstrate `brain-query` visibly in the chosen client. |
 | Human teammate/reviewer | Review the Person 2 submission and ingestion evidence and record the real evaluator's name/date/findings. Do not sign on behalf of a person who has not reviewed it. |
-| Everyone | Complete the selected-client Stage 4 presentation, requirement/issue/PR links, stage-review confirmation and release tag. Use each owner's evidence; disclose unfinished acceptance instead of claiming full completion. |
+| Everyone | Complete the selected-client Stage 4 presentation, requirement/issue/PR links, and stage-review confirmation. The submission tag `v1.0.0` (commit `07f76e9`) was pushed on 4 December. Use each owner's evidence; disclose unfinished acceptance instead of claiming full completion. |
 
 The [SRS matrix](srs-traceability.md) remains the team checklist. All five skills
 are due by final submission: ingestion/refinement have recorded evaluations;
