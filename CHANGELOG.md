@@ -24,6 +24,8 @@ the first (`v1.0.0`). The format follows [Keep a Changelog](https://keepachangel
 - SRS traceability matrix, defect log and live public-read evidence.
 
 ### Fixed
+- A grant revoked while a stored access token still looked valid crashed the personal tools;
+  it now gives `expired_access` and marks the account revoked (D-08, found live on 4 Dec).
 - A paused workflow now receives a quota error if another workflow has reclaimed
   its expired reservation. The refused attempt leaves both workflows' budgets intact.
 - A disabled YouTube Data API (`403 accessNotConfigured`) was reported as an item refusal;

@@ -71,7 +71,7 @@ items that need live access, people or a client:
 | NFR-P2 | `config.py`: 10 s attempt timeout, 2 safe-read retries, 60 s deadline; `test_reliability.py`; account-scoped cache | **Done** |
 | NFR-SA1 | `test_metadata_instructions_cannot_bypass_human_confirmation` (added 2 Dec), `test_metadata_instructions_leave_preview_constraints_intact` | **Done** |
 | NFR-SA2 | Summary limitations text (seen live); partial status never "completed" | **Done** |
-| NFR-S1 | `auth.py` scopes; `TokenStore` refuses Git trees; denied/expired/revoked/scope tests; secret scan | Live read-only consent **done** 4 Dec; live refresh, denial and revocation open |
+| NFR-S1 | `auth.py` scopes; `TokenStore` refuses Git trees; denied/expired/revoked/scope tests; secret scan | Live consent, refresh, revocation and verified disconnect **done** 4 Dec; live denial open (covered offline) |
 | NFR-S2 | Reference parsers; account-isolation tests; the approval flag is not a tool argument | **Done**. Escaping of displayed metadata is left to the client; JSON output carries it as data |
 | NFR-S3 | Verified disconnect deletion (`test_disconnect.py`); 24 h cache retention (≤ 30 days); `logout` now states that YouTube data is not deleted (added 2 Dec) | **Done** |
 | NFR-Q1 | Negative tests return defined errors; recovery after a failed read (`test_fake_failures.py`) | **Done** |

@@ -45,6 +45,13 @@ are now closed; everything left for Person 1 needs a Google test user or a chose
   refusal), now fixed. [Live OAuth evidence](evidence/live-oauth-2026-12-04.md).
   Runbook steps 1–3 are done; 4–6 remain.
 
+### Late 4 December live results
+
+Refresh without a browser, remote revocation and verified disconnect passed live; the run
+found and fixed D-08 (revocation crashed the personal tools). A live consent denial was not
+recorded and is the one OAuth item left; it is covered offline. `main` was signed in again
+read-only afterwards. [Live OAuth evidence](evidence/live-oauth-2026-12-04.md)
+
 ### Availability after 4 December
 
 Kkshiteej cannot commit or push after 4 December 2026. Anything left in the Person 1
