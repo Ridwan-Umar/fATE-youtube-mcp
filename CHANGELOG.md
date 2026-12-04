@@ -22,6 +22,8 @@ the first (`v1.0.0`). The format follows [Keep a Changelog](https://keepachangel
 - SRS traceability matrix, defect log and live public-read evidence.
 
 ### Fixed
+- A paused workflow now receives a quota error if another workflow has reclaimed
+  its expired reservation. The refused attempt leaves both workflows' budgets intact.
 - Channel discovery's search query was too narrow live (1 candidate instead of 4); it now
   uses six distinct topical terms (D-01).
 - Match reasons listed timestamps and function words; they now list the terms that
