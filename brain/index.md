@@ -8,6 +8,9 @@ material. See [the activity log](log.md) for actual ingestion runs.
 
 ## Projects
 
+- [[person-2-final-review]] records the final discovery review, submission guide,
+  measured performance and external acceptance gaps on 4 December.
+
 - [[channel-discovery-session]] records Ridwan's bounded channel discovery and MCP adapter.
 
 - [[video-discovery-session]] records Ridwan's video-summary and discovery MCP work.

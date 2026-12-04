@@ -1,7 +1,7 @@
 # Video summaries and similar-video discovery
 
 Ridwan — Person 2, Session 14, 29 November 2026. Implemented with AI assistance;
-human review and live verification remain outstanding.
+public live verification is recorded in the [2 December evidence](evidence/live-public-2026-12-02.md). Final human/client/reference-hardware acceptance is tracked in [Person 2 submission](person-2-submission.md).
 
 ## Entry points
 
@@ -110,8 +110,8 @@ unavailable seeds, empty reasons, quota failures, concurrent calls and actual MC
 the fake provider. A scripted real-provider test exercises the complete five-request plan.
 The example uses synthetic IDs; do not use them for a live request.
 
-Remaining Person 2 work: channel parsing/sampling/similarity and `find_similar_channels`,
-`brain-ingest`, remaining sourced notes/evaluations and final live/performance acceptance.
-The planning estimate is approximately 65–70% of Person 2's original package, not a measured
-acceptance score. See the [decision record](adr/005-video-discovery.md) and
+Channel parsing/sampling/similarity, `find_similar_channels` and `brain-ingest` are
+implemented, with ten sourced ingestion outputs and evaluations. The
+[Person 2 submission record](person-2-submission.md) replaces the historical progress
+estimate and distinguishes completed implementation from external acceptance. See the [decision record](adr/005-video-discovery.md) and
 [current handoff](workflow-session-14-handoff-kkshiteej.md).

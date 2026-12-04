@@ -2,7 +2,7 @@
 
 - Owner: Ridwan, Person 2, with AI assistance
 - Date: 29 November 2026
-- Status: Implemented locally; awaiting human review
+- Status: Implemented on main; public live evidence recorded on 2 December; final human acceptance remains open.
 - Requirements: FR-1, AT-01, metadata-summary portion of SK-5
 - Research: [Bounded metadata retrieval](../../brain/resources/video-metadata-retrieval.md)
 
@@ -27,6 +27,7 @@ or provider signatures, or enable playlist writes.
 The workflow is reproducible offline, preserves missing values and makes no transcript or
 quality claims. Lexical search and positive overlap can miss semantically related videos.
 Sparse pages can yield fewer results, while cache hits/early failures may overcount local
-quota use. Live API, real-client behaviour, shared multi-process quota reservations and
-final timing criteria still need validation. Shared provider/server changes need Kkshiteej's
+quota use. Public API verification is recorded in the [live evidence](../evidence/live-public-2026-12-02.md).
+Real-client behaviour, shared multi-process quota reservations and final reference-hardware
+timing criteria remain separate acceptance concerns. Shared provider/server changes need Kkshiteej's
 review. Detailed contracts and tests are in [video discovery](../video-discovery.md).

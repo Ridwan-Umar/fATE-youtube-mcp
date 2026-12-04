@@ -1,5 +1,14 @@
 # Brain activity log
 
+## 2026-12-04
+
+- Codex for Ridwan reviewed the merged discovery fixes and completed the Person 2
+  submission package. The discovery suite passed 301 tests; both fixture demos
+  passed and the measured 16 GB benchmark met the numerical timing thresholds.
+  Corrected stale contracts and the single handoff. Exact 8 GB acceptance and
+  human/client sign-off remain open. See [[person-2-final-review]]. This is a
+  dated AI-session record, not an additional research-ingestion output.
+
 ## 2026-11-27
 
 - Aditya and Codex implemented and tested playlist constraints and read-only fixture selection from the Session 7 handoff. The shared AT-05 preview selected eligible 20-minute items within the 40-minute bound. See [[playlist-selection-session]].

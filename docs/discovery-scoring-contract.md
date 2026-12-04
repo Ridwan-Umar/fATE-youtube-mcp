@@ -3,7 +3,7 @@
 - **Owner:** Ridwan — Person 2
 - **Date:** 25 November 2026
 - **Review status:** Implemented against the Session 1 proposal. Specific interface agreement from Srijan and Aditya has not been recorded; coordinate changes before altering it.
-- **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Session 6 adds [public candidate retrieval](discovery-candidates.md). Full discovery workflows and MCP tools remain pending.
+- **Implementation status:** Session 2 adds `TfidfMetadataScorer` and `video_to_document`. Session 6 adds [public candidate retrieval](discovery-candidates.md). Video and channel workflows and all three discovery MCP tools are implemented; ingestion is complete. Final acceptance is tracked in [Person 2 submission](person-2-submission.md).
 
 This contract supports FR-1/FR-2 metadata similarity, FR-3 recommendation relevance and FR-5 topic relevance. It builds on the [shared models](../src/youtube_mcp/models.py) and [provider signatures](../src/youtube_mcp/providers/base.py). The [current team handoff](workflow-session-14-handoff-kkshiteej.md) includes the shared infrastructure guidance and continuation tasks. This scoring contract does not change the shared models or provider signatures. Session 14 adds the [video discovery workflow and MCP tools](video-discovery.md).
 
@@ -32,10 +32,10 @@ The scorer is synchronous, makes no provider calls, performs no writes and does 
 ## Metadata preparation and ownership
 
 - **Video discovery:** `video_to_document` combines available title, description and tags in that order, collapses whitespace and preserves repeated terms. It excludes channel names, durations and popularity. Missing fields contribute no text; `None` never becomes a literal token.
-- **Channel discovery:** Ridwan will build a document from the channel description and a bounded sample of upload metadata. The sampling rule and insufficient-evidence reporting remain part of the channel feature.
+- **Channel discovery:** Ridwan builds a document from the channel description and a bounded sample of upload metadata. The sampling rule and insufficient-evidence reporting remain part of the channel feature.
 - **Recommendations:** Srijan builds the query/profile from authorised sources and owns source weighting, deduplication, fetched-source exclusion, coverage and account isolation. The initial scorer accepts a single text query; richer weighted-vector inputs would require a coordinated contract revision.
 - **Playlist planning:** Aditya supplies the requested topic or seed metadata and eligible candidates. Aditya owns duration/language/availability constraints, item selection, proposals and confirmation.
-- **Provider:** Kkshiteej supplies metadata retrieval and later the shared fake provider. Search order is not a similarity score.
+- **Provider:** Kkshiteej supplies metadata retrieval and the shared fake provider. Search order is not a similarity score.
 
 Use `video_to_document` from `youtube_mcp.discovery.text` for consistent video preparation. It preserves the input ID and does not filter eligibility. The [runnable example](../examples/score_fixture_videos.py) and [playlist selection](playlists.md) use the real helper and scorer.
 
@@ -71,7 +71,7 @@ The implementation uses scikit-learn's [TfidfVectorizer](https://scikit-learn.or
 | Numeric representation | scikit-learn's default float64 |
 | Corpus | Query first, then usable candidates sorted by ID |
 
-Cosine scores are clamped only to correct floating-point excursions outside 0–1; they are not rounded before sorting. Matching reasons list up to three actual shared tokens in alphabetical order. They do not claim semantic understanding or teaching quality. Zero-overlap and insufficient-evidence reasons are distinct.
+Cosine scores are clamped only to correct floating-point excursions outside 0–1; they are not rounded before sorting. Matching reasons list up to three actual shared tokens. Topical terms precede numbers, function words and link fragments; within each group, terms are ordered by their contribution to cosine similarity, with alphabetical ties. This explanation ordering does not change scores or ranked IDs. They do not claim semantic understanding or teaching quality. Zero-overlap and insufficient-evidence reasons are distinct.
 
 This is lexical matching: there is no stemming, translation, transcript access or semantic embedding. Single-character terms such as `C` are not usable by themselves. Unicode word characters are supported, but multilingual quality and language-specific segmentation are not established. Metadata text and reason tokens remain untrusted data; display layers must escape them appropriately.
 
@@ -83,18 +83,18 @@ No recommendation or playlist relevance threshold has been calibrated. In partic
 |---|---|
 | `Video` title, description and tags | Sufficient for an initial metadata scorer; `None` remains distinct from empty values |
 | `Channel` description and uploads playlist ID | Sufficient for description plus sampled-upload representations |
-| `PublicReader` synchronous methods | Compatible; discovery retrieval will use this narrow interface |
+| `PublicReader` synchronous methods | Compatible; discovery retrieval uses this narrow interface |
 | Search/upload methods return IDs | Compatible; callers fetch metadata before creating text documents |
 | Missing requested IDs in `Collected.unavailable_ids` | Caller must map an unavailable seed to the appropriate error and omit unavailable candidates |
 | Coverage and account context | Stay outside the pure scorer and remain the feature owner's responsibility |
-| Separate video/channel searches | Retain both for now; exact discovery sampling strategy is a later implementation decision |
+| Separate video/channel searches | Both are implemented; channel sampling is defined in the channel discovery guide |
 | Channel statistics | Not required for this initial metadata method |
 
-## Decisions awaiting teammate agreement
+## Integration and human review
 
-- **All:** Accept the proposed method signature, scored/unscored distinction, duplicate policy and ordering.
-- **Srijan:** Confirm whether a caller-built text profile is sufficient for the first recommendation implementation; identify any weighting needs before adding a different interface.
+- **All:** The implemented signature, scored/unscored distinction, duplicate policy and ordering are exercised by the combined suite. Human review is recorded separately; passing tests are not a reviewer signature.
+- **Srijan:** Recommendations now use caller-built profiles through this interface. Any future weighted-vector interface requires coordination.
 - **Aditya:** Session 8 exercises topic and resolved-seed input after playlist eligibility filtering. The offline selector uses lexical overlap and rank. Relevance calibration remains open. [Playlist integration tests](../tests/playlists/test_discovery_integration.py)
-- **Kkshiteej:** Confirm compatibility with the shared synchronous provider and the next fake-provider delivery.
+- **Kkshiteej:** Both fake and real providers are integrated. Public live evidence is linked below; cross-process quota coordination remains a separate infrastructure constraint.
 
-No live YouTube verification is claimed by this document. Algorithm tests are in `tests/discovery/test_similarity.py`; reproduce the informational timing check with `uv run python scripts/benchmark_discovery.py`. The current handoff records the latest increment's verification; earlier Session 2 measurements remain in Git history.
+Public discovery live verification is recorded in the [2 December evidence](evidence/live-public-2026-12-02.md); this algorithm contract does not turn those observations into a universal quality or latency guarantee. Algorithm tests are in `tests/discovery/test_similarity.py`; reproduce the informational timing check with `uv run python scripts/benchmark_discovery.py`. The current handoff records the latest increment's verification; earlier Session 2 measurements remain in Git history.

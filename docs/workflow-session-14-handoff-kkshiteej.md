@@ -1,86 +1,64 @@
-# Current team handoff — Session 20
+# Current team handoff — final submission, 4 December 2026
 
-**2 December 2026 · Kkshiteej → everyone for final acceptance.** This remains the one
-current handoff; its historical filename preserves existing links.
+**Submission deadline: today, end of day (Asia/Calcutta), as stated by Ridwan.**
+This is the one current handoff. The historical filename is retained for links.
 
-## Session 20 checkpoint (uncommitted working tree on `main`)
+## Person 2 checkpoint
 
-Nothing from this session has been committed, pushed or reviewed yet. Create a branch,
-review the diff and open a PR before anyone builds on it.
+Ridwan's seven implementation responsibilities are delivered. Codex reviewed the
+2 December discovery changes, ran the 301-test discovery suite, recorded both
+fixture demonstrations and measured the existing benchmark on this machine.
+The [Person 2 submission guide](person-2-submission.md) contains the checklist,
+review findings, reproducible commands, retrospective and presentation sequence.
 
-- **Channel-eligibility preflight (Aditya's item 2, done with the provider owner).**
-  `PersonalReader.get_own_channel` (`channels.list mine=true`, 1 unit, never cached) raises
-  `channel_required` when the account has no channel. `PlaylistCreationService.create` and
-  `resume` call it first inside their reservations, so an ineligible account reaches no
-  write and leaves no progress record. `FakeAccount(has_channel=False)` simulates the case.
-  Tests are listed in the [playlist evaluation](video-to-playlist-evaluation.md).
-- **First live YouTube requests** (public reads, API key only): summary, FR-1 and FR-2
-  through the stdio server, negative IDs, and a full `local-check` including its live step.
-  See the [live evidence](evidence/live-public-2026-12-02.md).
-- **Two live-only defects fixed in Ridwan's area:** the channel search query was too narrow,
-  so 1 candidate was ranked where 4 were available; and match reasons listed timestamp
-  digits and function words. Scores are unchanged. Ridwan should review
-  `channel_search_query` and the explanation ordering.
-- **TQ-5:** a scheduled [live workflow](../.github/workflows/live.yml) and `tests/live/`.
-  The tests skip unless `YOUTUBE_MCP_LIVE_TESTS=1`, and each run is capped at 40 units and
-  3 search calls. Add the `YOUTUBE_API_KEY` repository secret to activate it.
-- CI now runs all nine examples. A prompt-injection test shows metadata cannot bypass
-  confirmation. The [SRS traceability matrix](srs-traceability.md) covers FR, TQ, AT, SK,
-  security and API constraints.
+Branch: `ridwan/final-acceptance`, based on main `71f567d`.
+Commit `7a1f644` contains the final Person 2 evidence and corrected contracts.
+This update is documentation/evidence only; no shared runtime interface changed.
+Integrate this branch through the reviewed PR process.
 
-Verified on Windows / Python 3.12.13: full `local-check` PASS (1,031 passed, 5 live tests
-skipped offline, 9 examples, stdio server, fixture tool and **live** tool). The live suite:
-5 passed. Repository validators show no errors.
+The previous handoff incorrectly called Session 20 changes uncommitted.
+They are already on main: channel preflight `ca6b2d9`, discovery fixes `acd5f81`,
+live workflow `c09fce6`, logout explanation `c26171e`, and evidence `a74f7ac`.
+This establishes publication, not proof of a human code review.
 
-## Remaining work (needs people, credentials or a client)
+## Checks and honest limits
 
-1. **Aditya + Kkshiteej — client confirmation.** In the chosen MCP client, check that the
-   elicitation dialog shows the exact account, title, privacy, ordered items and constraints.
-   Exercise approve, decline and cancel. Only then set `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true`
-   for one explicitly approved private playlist, and record the result and any recovery.
-2. **Kkshiteej + Srijan — OAuth.** Create a Google Cloud OAuth "Desktop app" client in Testing
-   mode, then run `youtube-mcp-auth login <name>` with a test user. Run `recommend_videos`
-   and `analyse_engagement`, try `get_own_channel` on accounts with and without a channel,
-   and record redacted coverage. Also check refresh, revocation and `disconnect`.
-3. **Ridwan — reference hardware.** Run `scripts/benchmark_discovery.py` and
-   `pytest -m live tests/live` on the 8 GB machine. Review the two discovery fixes.
-4. **Srijan — `brain-query`** demonstrated visibly in the chosen client.
-5. **Everyone.** Confirm your rows in the [SRS completion audit](srs-traceability.md), which
-   was checked against SRS v1.0 on 2 December. Still to do: stage reviews (SB-2), issue
-   links (SE-5), human evaluators on the skill records (SK-6), review and merge of this
-   session's changes, the Stage 4 demonstration and a release tag.
+- Current source: **1,031 tests passed, five live tests skipped**; build, lint,
+  format, nine examples and both stdio checks passed.
+  [Combined check report](evidence/ridwan-final-local-check.md).
+- Person 2 suite: **301 passed**. All three owned tools succeeded in the SDK
+  fixture demo. [Captured outputs](evidence/ridwan-demo-2026-12-04.json).
+- Five warm-ups / 100 runs / 100 preloaded candidates: **100/100 ranking runs
+  below 2 s**, p95 0.006187 s. Validation/quota: **100/100 below 0.5 s**.
+- Actual machine: Intel i7-13650HX, **16 GB**, Windows 11 / Python 3.12.16.
+  [Hardware and timing record](evidence/ridwan-performance-2026-12-04.json).
+  The exact 8 GB NFR-P1 criterion is still unverified; no TA exception is recorded.
+- Public live reads were demonstrated by Kkshiteej on 2 December.
+  [Original live evidence](evidence/live-public-2026-12-02.md).
+  No credentials were configured for a new live run in Ridwan's final session.
+- All five skill definitions and local brain/ADR/secret checks pass. Ten actual
+  ingestion notes remain mapped to their sources; synthetic evaluations do not
+  count toward that total. AI self-review is not a human evaluator signature.
 
-## Session 19 final-acceptance plan (still applies to the items above)
+## Remaining work for final team acceptance
 
-| Owner | Concrete remaining task |
+| Owner | Required next action |
 |---|---|
-| Kkshiteej | Review shared changes, run combined checks from a clean checkout, verify configured OAuth/read-only access and the chosen client, and collect CI/PR evidence. Preserve the documented single-server-per-data-directory restriction unless cross-process quota safety is actually implemented and tested. |
-| Aditya | Demonstrate confirmed playlist creation and accurate partial/uncertain recovery reporting where authorised. Finish channel eligibility and client-confirmation evidence; disclose any gate that still blocks live writes. |
-| Ridwan | Review the new ingestion sources with a teammate; demonstrate public video/channel discovery in the chosen client and verify performance on the specified reference hardware. Link the final PR/CI evidence. |
-| Srijan | Demonstrate recommendations, saved-interest analytics and `brain-query` in the chosen client. Record source coverage, missing-history behaviour and the remaining human review evidence. |
-| Everyone | Review SRS-to-evidence traceability, agree the demo sequence and document any unverified requirements. Each person supplies evidence for their own portion. |
+| Aditya + Kkshiteej | Verify the chosen client's exact-proposal confirmation UI (approve/decline/cancel), then demonstrate an explicitly approved private playlist and record actual outcomes. Keep writes disabled until the UI gate is verified. Channel-eligibility code is already implemented. |
+| Srijan + Kkshiteej | Configure authorised test-user OAuth; demonstrate personal recommendations and saved-interest analytics; verify consent, refresh/revocation and disconnect behaviour. |
+| Srijan | Demonstrate `brain-query` visibly in the chosen client. |
+| Team member with an 8 GB laptop, coordinated with Ridwan | Run the existing benchmark there and record actual hardware/results, or obtain a documented TA exception. Passing timings on this 16 GB machine cannot close the literal hardware criterion. |
+| Human teammate/reviewer | Review the Person 2 submission and ingestion evidence and record the real evaluator's name/date/findings. Do not sign on behalf of a person who has not reviewed it. |
+| Everyone | Complete the selected-client Stage 4 presentation, requirement/issue/PR links, stage-review confirmation and release tag. Use each owner's evidence; disclose unfinished acceptance instead of claiming full completion. |
 
-The two days describe the remaining work sequence, not a newly assumed submission
-date. Members can work in parallel within their ownership boundaries.
+The [SRS matrix](srs-traceability.md) remains the team checklist. All five skills
+are due by final submission: ingestion/refinement have recorded evaluations;
+query and video-to-playlist still require the chosen-client demonstration,
+and local-check should be shown in the final environment. No further Person 2
+coding task was identified in this bounded review. Ridwan's review/performance
+and team presentation obligations cannot be replaced by an AI-authored sign-off.
 
-## Session 19 verification (historical)
-
-On Windows / Python 3.12.16, the full locked offline `local-check` passed environment
-setup, build, lint, formatting, **1,012 tests**, repository checks, **nine examples**,
-resource-only startup and the synthetic summary tool over stdio. Both server
-processes exited cleanly. The live tool step was skipped.
-[Recorded local-check output](evidence/ridwan-ingestion-local-check.md).
-
-Strict validation passes all **five skills**, brain metadata/links, ADR citations
-and secret checks. Ten new ingestion notes are mapped to actual source inputs.
-Duplicate, missing-provenance, unreadable-source, conflicting-content and broken-link
-evaluations are documented; synthetic outputs are excluded from the count.
-
-**Important:** offline checks and mergeability do not prove final live acceptance.
-Keep interface changes coordinated, pull reviewed main before starting a branch,
-and run the combined checks after integration. The full Person 2 assignment is
-estimated at **90–95% complete**; review, live/reference-hardware evidence and the
-shared demonstration remain. Other owners' previous evidence remains in place:
-[Person 1](evidence/kkshiteej-acceptance.md),
-[Person 3](evidence/srijan-personalisation.md),
-[playlist workflow](video-to-playlist-evaluation.md).
+For review history: [Person 1 evidence](evidence/kkshiteej-acceptance.md),
+[Person 3 evidence](evidence/srijan-personalisation.md),
+[playlist evaluation](video-to-playlist-evaluation.md), and
+[Person 2 final package](person-2-submission.md).

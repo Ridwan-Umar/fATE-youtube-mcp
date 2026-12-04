@@ -1,5 +1,13 @@
 # SRS traceability and completion audit
 
+**4 December checkpoint:** Session 20 changes are committed on main through
+`71f567d`; references below to an uncommitted session describe the earlier audit.
+The [Person 2 final review](person-2-submission.md) records 301 passing discovery
+tests, current demo outputs and 100/100 ranking runs under two seconds on an
+identified **16 GB** machine. The exact 8 GB NFR-P1 requirement, human review and
+selected-client acceptance remain open. This addendum does not assert completion
+of other owners' live tasks or a human review of their commits.
+
 - **Date:** 2 December 2026
 - **Source:** *Software Requirements Specification — YouTube Video Intelligence MCP Server*,
   version 1.0 (Kkshiteej N. Tiwari, Ridwan Umar, Aditya Mittal, Srijan Gupta). Every section

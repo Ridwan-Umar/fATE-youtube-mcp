@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-04",
+  "source_commit": "71f567d",
+  "client": "MCP Python SDK 2.3.0 Client, in-process fixture transport",
+  "live_api": false,
+  "human_ui_demo": false,
+  "results": [
+    {
+      "command": "uv run --locked python examples/discover_fixture_videos.py",
+      "exit_code": 0,
+      "stdout": "get_video_summary Metadata-based summary. Uploader title: Python lists and loops. Uploader description excerpt: Practice Python lists and loops with small examples.\nfind_similar_videos ranked 2 results"
+    },
+    {
+      "command": "uv run --locked python examples/discover_fixture_channels.py",
+      "exit_code": 0,
+      "stdout": "ranked 2 results from 4 channels\nFirst requested upload rows in provider playlist order, then stable deduplication; no refill for duplicates or missing/unavailable videos. Only metadata belonging to that channel is used. This is a bounded sample, not the complete channel.\nFixture Beta 1.0 Matching metadata terms: loops, python.\nFixture Gamma 1.0 Matching metadata terms: loops, python."
+    }
+  ]
+}

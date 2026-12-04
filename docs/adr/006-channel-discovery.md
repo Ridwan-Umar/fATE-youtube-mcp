@@ -2,7 +2,7 @@
 
 - Owner: Ridwan, Person 2, with AI assistance
 - Date: 29 November 2026
-- Status: Implemented on the feature branch; human review and live verification pending
+- Status: Implemented on main; public live verification recorded on 2 December. Human acceptance and reference-hardware verification remain open.
 - Requirements: FR-2.1–FR-2.4, AT-02
 - Research: [References and sampling](../../brain/resources/channel-references-and-sampling.md),
   [score interpretation](../../brain/resources/metadata-ranking-interpretation.md)
@@ -31,5 +31,7 @@ configuration; it is not a global ranking of YouTube channels.
 
 The default plan reserves more than most fixture calls consume. Cache hits are still charged
 conservatively; cross-process reservations and live timing remain infrastructure concerns.
+The 2 December query refinement uses six distinct topical terms with a bounded fallback;
+ranking still uses the full seed document. [Live findings](../evidence/live-public-2026-12-02.md).
 Bounded samples and lexical matching may miss relevant channels. No statistic, subscriber
 count, transcript or educational-quality inference is used. See [contract](../channel-discovery.md).

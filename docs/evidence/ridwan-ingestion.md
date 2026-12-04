@@ -1,5 +1,9 @@
 # Ridwan — brain-ingest acceptance evidence
 
+Final Person 2 review and submission instructions are in the
+[4 December submission package](../person-2-submission.md). The dated ingestion
+results below remain unchanged; no human signature is inferred from the final review.
+
 30 November 2026 · Session 19 · `ridwan/brain-ingest`, based on main `911e625`.
 Implementation and self-evaluation by Codex for Ridwan. Human source review and PR
 acceptance remain pending. This records the actual completion date, not an earlier
