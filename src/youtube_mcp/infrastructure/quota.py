@@ -125,12 +125,6 @@ class QuotaStore:
             held, count = self._held(now)
             return self._spent(day), held, count
 
-    def add(self, day: date, units: int) -> int:
-        """Add ``units`` to the day's spending atomically and return the new total."""
-        with self._lock, self._write():
-            self._add(day, units)
-            return self._spent(day)
-
     def _add(self, day: date, units: int) -> None:
         self._connection.execute(
             "INSERT INTO quota_spending (ledger, day, spent_units) VALUES (?, ?, ?) "

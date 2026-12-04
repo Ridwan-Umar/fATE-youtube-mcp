@@ -2,8 +2,10 @@
 
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
 - **Date:** 29 November 2026
-- **Status:** Implemented with injected Google calls and tested offline. The consent flow,
-  refresh and revocation have **not** been run against Google.
+- **Status:** Implemented with injected Google calls and tested offline. Read-only consent
+  was run against Google on 4 December 2026
+  ([live OAuth evidence](evidence/live-oauth-2026-12-04.md)); live refresh and revocation
+  are recorded there when run.
 
 [infrastructure/auth.py](../src/youtube_mcp/infrastructure/auth.py) ·
 [infrastructure/cache.py](../src/youtube_mcp/infrastructure/cache.py) ·

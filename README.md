@@ -69,6 +69,11 @@ channel can never reach a playlist write. It also adds a scheduled
 defects that the fixtures had missed, and both are fixed. See the
 [live evidence](docs/evidence/live-public-2026-12-02.md).
 
+Kkshiteej's 4 December session lets several server processes share one quota budget safely
+and makes the first **live OAuth** run: read-only consent, then `analyse_engagement` and
+`recommend_videos` against a real account over stdio. `local_check.py --live-account <name>`
+repeats it and reports counts only. [Live OAuth evidence](docs/evidence/live-oauth-2026-12-04.md)
+
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
 - Recommend videos using authorised likes, subscriptions and playlists.

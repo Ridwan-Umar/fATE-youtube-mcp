@@ -2,8 +2,10 @@
 
 - **Owner:** Kkshiteej — Person 1, with AI assistance; human review remains required.
 - **Date:** 29 November 2026
-- **Status:** Offline steps checked on Windows 11 with uv 0.12.3. The Google Cloud and
-  consent steps have **not** been run yet; they describe the intended live setup.
+- **Status:** Offline steps checked on Windows 11 with uv 0.12.3. Sections 2–3 were run
+  live on 4 December 2026 (API key, Desktop OAuth client, read-only consent); see the
+  [live OAuth evidence](evidence/live-oauth-2026-12-04.md). The `--write` consent and the
+  client step (section 4) have not been run yet.
 
 ## 1. Offline development (no Google account needed)
 
