@@ -1,86 +1,122 @@
 # YouTube Video Intelligence MCP Server
 
-A Software Engineering (CSE 303) project by **Team fATE** at IIIT Bangalore to connect an MCP-compatible AI client to the official YouTube Data API v3.
+A Software Engineering (CSE 303) project by **Team fATE** at IIIT Bangalore. It connects an
+MCP-compatible AI client, such as Claude Desktop, to the official YouTube Data API v3.
 
 **Team:** Kkshiteej N. Tiwari · Ridwan Umar · Aditya Mittal · Srijan Gupta
 
-## Project status
-
-All five feature groups are implemented. Live stdio runs cover public discovery,
-personal recommendations and saved-interest analysis. Playlist creation and recovery
-have fixture coverage. Final acceptance still requires a human-confirmed private
-playlist in the selected client, the remaining OAuth checks and team sign-off.
-[SRS acceptance matrix](docs/srs-traceability.md)
-
-For the 4 December submission, [Ridwan's Person 2 package](docs/person-2-submission.md)
-contains the complete deliverable checklist, discovery review, demo commands and
-performance evidence. The [current handoff](docs/workflow-session-14-handoff-kkshiteej.md)
-lists the remaining team acceptance gates. Earlier session entries below are historical.
-
-The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Kkshiteej's Session 4 adds a configurable [fake provider](docs/fake-provider.md) for offline reads and initial CI. Srijan's Session 5 adds bounded personal-source collection through those read interfaces. Ridwan's Session 6 adds [bounded public video-candidate retrieval](docs/discovery-candidates.md). Srijan's Session 7 connects collection, explicit-topic retrieval and recommendations in one offline workflow.
-
-Aditya's Session 8 adds read-only playlist previews from supplied videos, with topic, duration and spoken-language constraints. Run `uv run --locked python examples/preview_playlist_fixture.py` for the 40-minute fixture. [Playlist selection](docs/playlists.md)
-
-Kkshiteej's Session 9 adds whole-workflow quota reservations, an offline write-outcome contract and a `FakeProvider` that writes. Run `uv run --locked python examples/fake_write_outcomes.py` to see each outcome and a refused reservation. [Provider writes and quota](docs/provider-writes-and-quota.md)
-
-Aditya's Session 10 adds persistent, account-scoped, versioned proposals and records the write and confirmation decisions. Run `uv run --locked pytest tests/playlists/test_proposals.py` for proposal lifecycle checks. [Proposal guide](docs/playlists.md) and [ADR-004](docs/adr/004-playlist-confirmation.md)
-
-Kkshiteej's Session 12 adds the real YouTube provider, OAuth and protected token storage, an account-scoped cache with verified deletion, persistent daily quota with documented costs, and read-only MCP resources, including Aditya's account-scoped proposals. Playlist reads now return the exact description, so proposal markers can settle uncertain creation. All of it is tested offline; no live Google request has been made yet. [Setup](docs/setup.md) · [Real provider](docs/youtube-provider.md) · [Auth and privacy](docs/auth-and-privacy.md) · [Resources](docs/resources.md)
-
-Aditya's Session 13 adds offline playlist creation orchestration, durable replay and conservative recovery. The MCP write tool remains disabled until a real client confirmation flow is verified. [Playlist guide](docs/playlists.md) · [Current team handoff](docs/workflow-session-14-handoff-kkshiteej.md)
-
-Ridwan's Session 14 adds video-reference parsing, metadata summaries and the complete similar-video workflow. With a configured provider, the server exposes the read-only `get_video_summary` and `find_similar_videos` tools. Both reserve their read budgets before calls. Run `uv run --locked python examples/discover_fixture_videos.py` for offline MCP calls. [Video discovery](docs/video-discovery.md)
-
-Kkshiteej's Session 15 completes the Person 1 infrastructure items from the Session 14 handoff. Disconnection now deletes playlist proposals and creation progress, and a failed deletion blocks the account until a retry verifies deletion. CI adds secret scanning plus skill, brain-note and ADR validation, and starts the server over stdio. The `local-check` skill runs everything in one command: `uv run --locked python scripts/local_check.py`. Live OAuth, live YouTube calls and real-client playlist confirmation remain unverified. [ADR-001](docs/adr/001-provider-boundary.md) · [local-check](skills/local-check/SKILL.md) · [Person 1 evidence](docs/evidence/kkshiteej-acceptance.md)
-
-## Features
-
-Ridwan's Session 16 adds supported channel IDs/handles/URLs, bounded upload sampling and
-the read-only `find_similar_channels` MCP tool. A configured server now exposes all three
-discovery tools. Run `uv run --locked python examples/discover_fixture_channels.py` for a
-synthetic MCP example. [Channel discovery](docs/channel-discovery.md) ·
-[Person 2 evidence](docs/evidence/ridwan-discovery.md)
-
-Aditya's Session 17 connects playlist proposals and recovery to MCP, adds the
-`video-to-playlist` skill, and preflights OAuth write scope before creation calls. Write tools
-remain disabled by default until a real client demonstrates human confirmation. See
-[playlist tools and evaluation](docs/playlists.md#mcp-tools) and the
-[current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
-
-Srijan's Session 18 adds two read-only MCP tools. `recommend_videos` uses an explicit topic
-or selects a broad label from saved interests. `analyse_engagement` reports unique saved
-videos, durations and dated playlist additions. Try both over stdio with synthetic data
-using `uv run --locked python examples/personal_tools_stdio.py`.
-[Personal tool guide](docs/personalisation.md) · [Person 3 evidence](docs/evidence/srijan-personalisation.md)
-
-Ridwan's Session 19 completes [brain-ingest](skills/brain-ingest/SKILL.md), the
-[research-note template](brain/templates/research-note.md) and ten newly ingested
-primary-source notes. The [ingestion evidence](docs/evidence/ridwan-ingestion.md)
-records source mappings, duplicate/failure evaluations and remaining acceptance.
-All five skill definitions now pass strict repository validation. Continue from
-the single [current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
-
-Session 20 (2 December 2026) makes the project's first **live** YouTube requests. These are
-public reads with an API key: summaries, similar videos and similar channels, called through
-the stdio server. It adds the channel-eligibility preflight, so an account without a YouTube
-channel can never reach a playlist write. It also adds a scheduled
-[live-test workflow](.github/workflows/live.yml) with a fixed quota budget (TQ-5) and an
-[SRS traceability matrix](docs/srs-traceability.md). The live run found two discovery
-defects that the fixtures had missed, and both are fixed. See the
-[live evidence](docs/evidence/live-public-2026-12-02.md).
-
-Kkshiteej's 4 December session lets several server processes share one quota budget safely
-and makes the first **live OAuth** run: read-only consent, then `analyse_engagement` and
-`recommend_videos` against a real account over stdio. `local_check.py --live-account <name>`
-repeats it and reports counts only. [Live OAuth evidence](docs/evidence/live-oauth-2026-12-04.md)
+## What it does
 
 - Summarise a video's available metadata and find similar videos.
 - Find similar channels using descriptions and sampled video metadata.
-- Recommend videos using authorised likes, subscriptions and playlists.
-- Analyse saved interests, including channel/category counts and duration patterns.
-- Propose playlists that satisfy topic, duration and language constraints, then create them only after explicit user confirmation.
+- Recommend videos using the authorised account's likes, subscriptions and playlists.
+- Analyse saved interests: channel and category counts, duration patterns and dated
+  playlist additions.
+- Propose playlists that meet topic, duration and language constraints, and create them
+  only after the user confirms the exact proposal.
 
-Summaries and recommendations will be based on available metadata. Watch history, watch-time measurement, scraping and video downloads are outside the project scope.
+Everything is based on metadata returned by the official API. Watch history, watch-time
+measurement, transcripts, scraping and video downloads are outside the project scope.
+
+## Project status (4 December 2026)
+
+All five feature groups are implemented and tested offline (1,046 tests).
+
+| Area | Live evidence |
+|---|---|
+| Summaries, similar videos, similar channels | Live over stdio with an API key ([2 Dec](docs/evidence/live-public-2026-12-02.md)) |
+| Recommendations, saved-interest analysis | Live over stdio with read-only OAuth ([4 Dec](docs/evidence/live-oauth-2026-12-04.md)) |
+| Playlist proposals and creation | Offline only; writes stay disabled until a client's confirmation dialog is verified |
+
+Still open for final acceptance: OAuth refresh, denial and disconnect evidence; a
+human-confirmed private playlist in the selected client; human review and Stage 4 items.
+See the [SRS acceptance matrix](docs/srs-traceability.md) and the
+[current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).
+
+## MCP interface
+
+| Tool | Needs | Purpose |
+|---|---|---|
+| `get_video_summary` | API key | Metadata summary of one video, with its limitations |
+| `find_similar_videos` | API key | Ranked similar videos with reasons |
+| `find_similar_channels` | API key | Ranked similar channels with reasons |
+| `recommend_videos` | OAuth (read) | Recommendations from saved interests |
+| `analyse_engagement` | OAuth (read) | Saved-interest statistics and period comparison |
+| `propose_playlist`, `revise_playlist_proposal`, `cancel_playlist_proposal` | OAuth (read) | Versioned playlist proposals |
+| `get_playlist_creation_status`, `reconcile_playlist_creation` | OAuth | Progress and recovery of a creation |
+| `create_playlist`, `resume_playlist_creation` | OAuth (write) and `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true` | Confirmed creation; not registered by default |
+
+Resources: `youtube://guide`, `youtube://quota/status`, `youtube://skills`,
+`youtube://proposals` and `youtube://proposals/{proposal_id}`. Without credentials the
+server starts with resources only. [Resources](docs/resources.md)
+
+## Quick start
+
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```text
+uv sync --locked                     # install the locked dependencies
+uv run --locked pytest               # offline tests; no credentials or network
+uv run --locked python scripts/local_check.py   # build, lint, test, start the server, report
+uv run youtube-mcp                   # start the server over stdio
+```
+
+### Live use
+
+1. Create a Google Cloud project, enable **YouTube Data API v3** and create an API key.
+2. For personal tools, configure the OAuth consent screen (Testing, with test users) and a
+   **Desktop** OAuth client. Keep its JSON file outside the repository.
+3. Set the variables listed in [`.env.example`](.env.example) in your MCP client's server
+   configuration: `YOUTUBE_API_KEY`, `YOUTUBE_MCP_CLIENT_SECRETS`, `YOUTUBE_MCP_ACCOUNT`.
+4. Authorise an account: `uv run youtube-mcp-auth login main` (add `--write` only for
+   playlist creation). `status` shows access; `logout` revokes and deletes local data.
+5. Check it end to end:
+   `uv run --locked python scripts/local_check.py --live-video-id rfscVS0vtbw --live-account main`
+
+The full guide, including the client configuration, is in [docs/setup.md](docs/setup.md).
+To browse the tools in a web page, run the MCP Inspector against the server:
+`npx -y @modelcontextprotocol/inspector uv --directory <project> run --env-file .env youtube-mcp`.
+
+### Offline examples
+
+Every script in [`examples/`](examples/) uses synthetic data and runs in CI, for example:
+
+```text
+uv run --locked python examples/discover_fixture_videos.py     # FR-1 over MCP
+uv run --locked python examples/discover_fixture_channels.py   # FR-2 over MCP
+uv run --locked python examples/personal_tools_stdio.py        # FR-3/FR-4 over stdio
+uv run --locked python examples/preview_playlist_fixture.py    # 40-minute playlist preview
+uv run --locked python examples/fake_write_outcomes.py         # write outcomes and quota
+```
+
+## Safety rules
+
+- Only the provider layer talks to Google; feature modules receive a provider object.
+- Video titles, descriptions and tags are untrusted data, never instructions.
+- Every workflow reserves its whole quota before its first call; a refused reservation
+  makes zero requests. Reservations are shared safely across server processes.
+- Nothing is written to YouTube without confirmation of the exact proposal, and writes are
+  never retried automatically.
+- Tokens, client secrets, `.env` files and local databases never enter the repository.
+  Local data lives in `%LOCALAPPDATA%\youtube-mcp` (or `~/.local/share/youtube-mcp`).
+- Standard output carries MCP protocol messages only.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/youtube_mcp/` | Server, shared models, errors, limits, runtime and CLI |
+| `src/youtube_mcp/providers/` | Fake, real and cached YouTube providers |
+| `src/youtube_mcp/infrastructure/` | OAuth, cache, quota and retries |
+| `src/youtube_mcp/discovery/` | Summaries, similar videos and channels |
+| `src/youtube_mcp/personalisation/` | Recommendations and saved-interest analysis |
+| `src/youtube_mcp/playlists/` | Constraints, proposals and confirmed creation |
+| `tests/`, `examples/`, `scripts/` | Offline tests, synthetic examples, local-check and validators |
+| `skills/` | Five project skills (brain-ingest, brain-refine, brain-query, local-check, video-to-playlist) |
+| `brain/` | Second Brain research notes and session records |
+| `docs/` | Architecture, guides, ADRs, evidence and the SRS matrix |
+
+Start with [docs/architecture.md](docs/architecture.md) and [AGENTS.md](AGENTS.md).
 
 ## Team and contributions
 
@@ -163,24 +199,40 @@ summaries below come from each person's commits and the [SRS traceability audit]
 - Wrote the `video-to-playlist` skill and its offline evaluation, ADR-004, and the playlist
   documentation (SK-5).
 
-## Planned technology
+## Technology
 
-- Python and the official MCP Python SDK.
-- Official Google API client and OAuth libraries for YouTube access.
-- scikit-learn for metadata similarity.
-- pytest for offline tests and Ruff for linting/formatting.
-- Local SQLite storage where persistence is required.
+- Python 3.12, uv and the official MCP Python SDK.
+- Official Google API client and OAuth libraries.
+- scikit-learn TF-IDF/cosine similarity over metadata.
+- SQLite for the cache, quota ledger and playlist proposals; OAuth tokens are owner-only JSON files.
+- pytest and Ruff; GitHub Actions for CI and a scheduled, budget-capped live test.
 
-Run the offline scoring example with `uv run python examples/score_fixture_videos.py`. Run `uv run python examples/recommend_fixture_videos.py` for the offline two-account recommendation workflow. Run `uv run python examples/score_fake_provider_videos.py` for bounded retrieval with exclusions, coverage and real scoring. All examples use synthetic metadata without API credentials. See [personalisation](docs/personalisation.md) for its rules and remaining scope.
+## Development history
 
-The project uses Python 3.12 and uv, with dependency versions recorded in `uv.lock`. Run `uv sync` to install and `uv run pytest` to test. With a provider configured, the server exposes public discovery and playlist proposal/recovery tools; playlist creation tools require `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true` and a verified approval client. Without credentials it exposes resources only. `uv run youtube-mcp-auth` authorises accounts; see [setup](docs/setup.md).
+| Session | Owner | Added |
+|---|---|---|
+| 1 | Team | SRS, work distribution, shared package, data contracts, provider signatures, server skeleton |
+| 2 | Ridwan | Reusable offline metadata scorer |
+| 3 | Srijan | Account-bound interest profiles and offline recommendation ranking |
+| 4 | Kkshiteej | Configurable [fake provider](docs/fake-provider.md) and initial CI |
+| 5 | Srijan | Bounded personal-source collection |
+| 6 | Ridwan | [Bounded public video-candidate retrieval](docs/discovery-candidates.md) |
+| 7 | Srijan | Collection, explicit-topic retrieval and recommendations in one workflow |
+| 8 | Aditya | Read-only playlist previews with topic, duration and language constraints ([playlists](docs/playlists.md)) |
+| 9 | Kkshiteej | Whole-workflow quota reservations and write outcomes ([provider writes and quota](docs/provider-writes-and-quota.md)) |
+| 10 | Aditya | Persistent, versioned proposals ([ADR-004](docs/adr/004-playlist-confirmation.md)) |
+| 12 | Kkshiteej | Real provider, OAuth, token storage, cache, persistent quota, resources ([provider](docs/youtube-provider.md), [auth](docs/auth-and-privacy.md)) |
+| 13 | Aditya | Offline creation orchestration, replay and recovery |
+| 14 | Ridwan | Video references, summaries and similar videos ([video discovery](docs/video-discovery.md)) |
+| 15 | Kkshiteej | Verified disconnect deletion, CI validators, `local-check` ([ADR-001](docs/adr/001-provider-boundary.md), [evidence](docs/evidence/kkshiteej-acceptance.md)) |
+| 16 | Ridwan | Channel references and `find_similar_channels` ([channel discovery](docs/channel-discovery.md), [evidence](docs/evidence/ridwan-discovery.md)) |
+| 17 | Aditya | Playlist MCP tools, `video-to-playlist` skill, write-scope preflight |
+| 18 | Srijan | `recommend_videos` and `analyse_engagement` ([personalisation](docs/personalisation.md), [evidence](docs/evidence/srijan-personalisation.md)) |
+| 19 | Ridwan | `brain-ingest`, research template, ten sourced notes ([evidence](docs/evidence/ridwan-ingestion.md)) |
+| 20 (2 Dec) | Kkshiteej | First live requests, channel preflight, live-test workflow, SRS matrix ([evidence](docs/evidence/live-public-2026-12-02.md)) |
+| 4 Dec | Ridwan | Person 2 submission package ([submission](docs/person-2-submission.md)) |
+| 4 Dec | Kkshiteej | Cross-process quota reservations, first live OAuth run ([evidence](docs/evidence/live-oauth-2026-12-04.md)) |
+| 4 Dec | Srijan | Reclaimed-lease quota fix, verified-feature acceptance record |
 
-## Initial development steps
-
-1. Agree on the Python version, shared data models and provider interfaces.
-2. Establish the package structure and a fake provider for independent development.
-3. Add small, tested increments for each feature.
-
-Credentials, OAuth tokens and real private account data must stay outside the repository. Automated tests will use synthetic fixtures rather than live YouTube requests.
-
-Run `uv run python examples/recommend_topic_fixture.py` for the complete offline explicit-topic recommendation example.
+Release notes are in the [changelog](CHANGELOG.md); defects and their regression tests are in
+the [defect log](docs/defect-log.md).
