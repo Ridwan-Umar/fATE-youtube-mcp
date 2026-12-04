@@ -28,7 +28,7 @@
 | Disconnect with remote revocation | `youtube-mcp-auth logout denytest` (second local account on the same Google account) | `remote_revocation: revoked`; token, state, cache, proposals removed; `verified: true` | Pass |
 | Revocation seen by another local account | `live-personal` for `main` after the revocation | **Defect D-08**: a crash ("Error executing tool"). Google revokes the whole grant, `main`'s locally valid access token was refused, and the mid-request `RefreshError` escaped. After the fix: `expired_access`, and `status` shows `main: revoked` | Defect found, fixed, re-run passes |
 | Disconnect after revocation | `logout denytest2`, `logout main` | Both `verified: true`. Remote revocation reported `failed` (grant already revoked) and `no_token` (token already deleted when marked revoked) — accurate reports | Pass |
-| Consent denial | three attempts | Each was approved in the browser, so **no live denial was recorded**. Denial handling remains covered offline (`test_denied_consent_is_recorded`, `test_unticked_scope_counts_as_denied`) | Not run live |
+| Consent denial | four attempts, the last at 18:07 UTC after `logout main` revoked the grant | Each was approved in the browser, so **no live denial was recorded**. Denial handling remains covered offline (`test_denied_consent_is_recorded`, `test_unticked_scope_counts_as_denied`) | Not run live |
 
 `partial` is the correct status here: the collector stopped at its documented per-source
 limits and said so, rather than reporting a complete profile.
