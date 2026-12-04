@@ -81,8 +81,9 @@ configured costs. Every operation fits one page under the validated limits.
 Charge a method immediately before invoking it and release unused operations on every exit.
 Cache hits may be conservatively charged because provider receipts are unavailable. This is
 local budget accounting, not exact remote usage. No retry/refill is added. Shared ledgers
-coordinate threads; the existing cross-process reservation gap remains, so follow the
-infrastructure guidance to run one server per data directory.
+coordinate threads, and since 4 December stored reservations also coordinate separate
+server processes that share one data directory
+([quota persistence](provider-writes-and-quota.md#persistence-and-daily-reset)).
 
 A request-local monotonic deadline uses the shared 60-second setting. Before each read, leave
 room for the shared 10-second API attempt; check elapsed time after reads and scoring. Expiry

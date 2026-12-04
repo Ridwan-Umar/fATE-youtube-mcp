@@ -43,9 +43,11 @@ should be read verbatim before the final report cites it.
 
 ## Open limitations
 
-- Reservation safety is per process. Spent units are shared through `quota.sqlite3`, but
-  open reservations live in each process's ledger object. Two server processes on one data
-  directory could each reserve the same remaining units. Run one server per data directory.
+- ~~Reservation safety is per process.~~ Resolved 4 December 2026: open reservations are
+  now rows in `quota.sqlite3`, checked and inserted in one `BEGIN IMMEDIATE` transaction,
+  so several server processes on one data directory share one budget. A 15-minute lease,
+  renewed by each charge, frees the holds of a crashed process. The lease length is a
+  local choice, not a Google rule.
 - Actual remote costs were not measured; no live request has been made.
 
 Related: [[mcp-stdio-provider-boundary]], [[oauth-scopes-and-revocation]],
