@@ -87,4 +87,4 @@
   A two-connection regression exposed a stale quota lease that could spend another
   workflow's unit. The fix rejects the charge before the provider call. The stage
   retrospective and FR-4 walkthrough record the evidence available for human review.
-  See [defect D-08](../docs/defect-log.md) and [personal tool evidence](../docs/evidence/srijan-personalisation.md).
+  See [defect D-09](../docs/defect-log.md) and [personal tool evidence](../docs/evidence/srijan-personalisation.md).
