@@ -19,6 +19,9 @@ Options:
 - `--only server fixture-tool`: run selected steps; others are reported SKIPPED.
 - `--live-video-id <id>`: with `YOUTUBE_API_KEY` set, also call `get_video_summary` on
   the real API once (about 1 quota unit). Without both, the live step is SKIPPED.
+- `--live-account <name>`: with `YOUTUBE_MCP_CLIENT_SECRETS` set and the account authorised by
+  `youtube-mcp-auth login <name>`, call `analyse_engagement` and `recommend_videos` once each
+  through the real server. The report keeps counts and statuses only, never titles or IDs.
 
 Keep reports out of Git unless they are submission evidence. Never paste credentials into
 them.
@@ -36,6 +39,7 @@ them.
 | server | the real `youtube-mcp` entry point starts with credentials removed, answers `initialize`, lists tools, serves `youtube://guide` and `youtube://quota/status`, and stops |
 | fixture-tool | `scripts/fixture_server.py` answers a `get_video_summary` call over stdio on synthetic data, and stops |
 | live-tool | optional live call; SKIPPED unless requested and configured |
+| live-personal | optional OAuth personal calls; SKIPPED unless requested and configured |
 
 Each server step closes standard input, waits, then terminates and finally kills the
 process. It reports which happened and fails if the process survives. A non-JSON line on
