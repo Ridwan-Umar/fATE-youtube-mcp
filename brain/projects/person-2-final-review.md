@@ -19,8 +19,10 @@ implemented behavior and the completed ingestion milestone.
 
 The [submission guide](../../docs/person-2-submission.md) links actual demo
 outputs and hardware measurements. All 100 scoring runs met the numerical
-two-second threshold on this 16 GB machine; the exact 8 GB requirement is still
-unverified. No credentials or new live calls were used. The team's December 2
+two-second threshold on this 16 GB machine. Ridwan subsequently reported TA
+approval to use it as the reference machine; the
+[approval record](../../docs/evidence/reference-hardware-approval.md) closes the
+hardware gap without claiming an 8 GB test. No credentials or new live calls were used. The team's December 2
 live evidence retains its original attribution and date.
 
 All seven assigned implementation responsibilities have delivered artifacts.

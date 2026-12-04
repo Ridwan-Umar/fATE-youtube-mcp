@@ -32,7 +32,9 @@ This establishes publication, not proof of a human code review.
   below 2 s**, p95 0.006187 s. Validation/quota: **100/100 below 0.5 s**.
 - Actual machine: Intel i7-13650HX, **16 GB**, Windows 11 / Python 3.12.16.
   [Hardware and timing record](evidence/ridwan-performance-2026-12-04.json).
-  The exact 8 GB NFR-P1 criterion is still unverified; no TA exception is recorded.
+  Ridwan reported TA approval to use this 16 GB machine on 4 December.
+  [Approval record](evidence/reference-hardware-approval.md): NFR-P1 passes under
+  the approved hardware exception; no repeat on an 8 GB machine is required.
 - Public live reads were demonstrated by Kkshiteej on 2 December.
   [Original live evidence](evidence/live-public-2026-12-02.md).
   No credentials were configured for a new live run in Ridwan's final session.
@@ -47,7 +49,6 @@ This establishes publication, not proof of a human code review.
 | Aditya + Kkshiteej | Verify the chosen client's exact-proposal confirmation UI (approve/decline/cancel), then demonstrate an explicitly approved private playlist and record actual outcomes. Keep writes disabled until the UI gate is verified. Channel-eligibility code is already implemented. |
 | Srijan + Kkshiteej | Configure authorised test-user OAuth; demonstrate personal recommendations and saved-interest analytics; verify consent, refresh/revocation and disconnect behaviour. |
 | Srijan | Demonstrate `brain-query` visibly in the chosen client. |
-| Team member with an 8 GB laptop, coordinated with Ridwan | Run the existing benchmark there and record actual hardware/results, or obtain a documented TA exception. Passing timings on this 16 GB machine cannot close the literal hardware criterion. |
 | Human teammate/reviewer | Review the Person 2 submission and ingestion evidence and record the real evaluator's name/date/findings. Do not sign on behalf of a person who has not reviewed it. |
 | Everyone | Complete the selected-client Stage 4 presentation, requirement/issue/PR links, stage-review confirmation and release tag. Use each owner's evidence; disclose unfinished acceptance instead of claiming full completion. |
 
@@ -55,8 +56,9 @@ The [SRS matrix](srs-traceability.md) remains the team checklist. All five skill
 are due by final submission: ingestion/refinement have recorded evaluations;
 query and video-to-playlist still require the chosen-client demonstration,
 and local-check should be shown in the final environment. No further Person 2
-coding task was identified in this bounded review. Ridwan's review/performance
-and team presentation obligations cannot be replaced by an AI-authored sign-off.
+coding task was identified in this bounded review. Performance acceptance is
+complete under the hardware exception. Human review and team presentation
+obligations cannot be replaced by an AI-authored sign-off.
 
 For review history: [Person 1 evidence](evidence/kkshiteej-acceptance.md),
 [Person 3 evidence](evidence/srijan-personalisation.md),

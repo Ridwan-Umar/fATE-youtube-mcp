@@ -63,10 +63,11 @@ This is not a claim of exhaustive correctness or human acceptance.
 
 Timing was measured on an Intel i7-13650HX Windows 11 machine with nominal **16 GB
 RAM** (16,849,256,448 bytes reported by CIM), Python 3.12.16 and scikit-learn 1.9.1.
-**The numerical thresholds passed here, but NFR-P1 is not fully accepted:** the SRS
-explicitly requires an 8 GB reference laptop. No approved hardware exception has
-been recorded. These CPU measurements exclude network/client latency; the live
-report records separate observed timings on Kkshiteej's machine.
+**NFR-P1 passes on the TA-approved 16 GB reference machine.** Ridwan reported
+the TA approval on 4 December; the [hardware exception record](evidence/reference-hardware-approval.md)
+applies it to the original SRS 8 GB condition. The existing measurements meet
+the unchanged timing/sample procedure. CPU timings exclude network/client delay;
+the live report records separate observed timings on Kkshiteej's machine.
 
 No API key or OAuth configuration was present in this session. The existing live
 record is retained with its original date and evaluator, rather than represented
@@ -116,12 +117,11 @@ reviews occurred on time.
 | Requirements | Named ownership and seven bounded Person 2 responsibilities | Ingestion milestone arrived after initial development | Preserve actual completion dates and input/output evidence |
 | Design | Provider boundary and shared scorer allowed other features to integrate | Early docs continued to describe integrated features as pending | Update contracts against merged code before submission |
 | Testing | Deterministic fixtures, error cases and MCP tests | Live discovery exposed a narrow query and noisy explanations | Retain Kkshiteej's regression fixes and separate fixture/live evidence |
-| Final review | Current checks, real hardware measurements and prepared demo outputs | 8 GB verification and human/client acceptance are still external | Make those gaps visible; never replace them with invented sign-off |
+| Final review | Current checks, measured timing on the TA-approved 16 GB machine and prepared demo outputs | Human/client acceptance remains external | Record the reported hardware approval and retain actual measurement provenance |
 
 ## Remaining external acceptance and team handoff
 
-- An 8 GB run or explicitly documented TA exception is needed for the exact
-  hardware requirement. This machine cannot supply that evidence.
+- Hardware acceptance is complete under the [TA-approved 16 GB exception](evidence/reference-hardware-approval.md); no additional 8 GB run is required for this submission.
 - A real human must review/sign the relevant skill and submission evidence.
   Merged code and AI self-evaluations do not impersonate that reviewer.
 - The chosen-client Stage 4 demonstration, issue linkage and release tag are
