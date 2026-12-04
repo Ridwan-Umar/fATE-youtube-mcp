@@ -92,7 +92,7 @@ items that need live access, people or a client:
 | SKILL.md structure; each skill cites a note | `check_repository.py --strict` PASS | **Done** |
 | SB-1, SB-3, SB-4, SB-6 | wikilinks; ADRs and skills cite notes; `AGENTS.md`; notes by all four members | **Done** |
 | SB-2 stage reviews | [Team retrospective](#stage-review-and-skill-evidence) and [Person 2 review](person-2-submission.md) | Owners still need to confirm the retrospective and original submission dates |
-| SB-5 / SE-5 reviewed PRs and issue links | Git history includes merges through PR #15 | Issue links and human review evidence remain open |
+| SB-5 / SE-5 reviewed PRs and issue links | Git history includes merges through PR #19 | Issue links and human review evidence remain open |
 | SE-1, SE-3, SE-4, SE-6, SE-7 | this SRS; `docs/adr/`; work distribution; provider interface; tool and resource docs | **Done** |
 | SE-2 UML/ER diagrams | [architecture](architecture.md#uml-and-er-diagrams-se-2): class, ER and sequence diagrams (added 2 Dec) | **Done** |
 | CI rules (build, lint, tests, secret scan, skill and brain validation) | `.github/workflows/ci.yml` | **Done** |
