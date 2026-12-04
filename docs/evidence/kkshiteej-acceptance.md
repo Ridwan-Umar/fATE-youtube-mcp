@@ -9,9 +9,10 @@
   AT-09/AT-10. The SRS wording for these criteria was not available in the working copy
   used for this record. Map each row to the exact SRS text before submission.
 
-All results are **offline**: synthetic fixtures, the shared fake provider or scripted Google
-services. No credentials, live YouTube request, consent screen or real MCP desktop client
-was used. Fixture success is not live acceptance.
+The 29 November results are **offline**: synthetic fixtures, the shared fake provider or
+scripted Google services. Fixture success is not live acceptance. Rows marked with a later
+date link their live evidence: [public reads, 2 Dec](live-public-2026-12-02.md) and
+[OAuth, 4 Dec](live-oauth-2026-12-04.md). No real MCP desktop client has been used yet.
 
 ## Summary
 
