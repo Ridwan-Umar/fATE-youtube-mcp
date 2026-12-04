@@ -30,4 +30,8 @@ Implementation commit `558c368` on `Srijan`. Python 3.12.16 on Windows. On 30 No
 
 ## Acceptance still open
 
-Srijan and Kkshiteej should run both read-only tools in the selected client using an authorised test account, record redacted source coverage and timing, and demonstrate a missing-history response. Run `brain-query` visibly in that client. Link the actual reviewed PR, CI run and human evaluation here when available. No live account was opened in this session.
+The personal tools reached main in [PR #11](https://github.com/Ridwan-Umar/fATE-youtube-mcp/pull/11). On 4 December the live read-only stdio run returned five recommendations and a partial analysis covering 59 distinct saved videos. All three sources reached collection limits. [Redacted OAuth evidence](live-oauth-2026-12-04.md)
+
+On 4 December Codex exercised SK-3 in the IDE against the current vault. For the question “What change can we report when January contains an eligible addition and February contains none?”, the expected and observed answer was `insufficient_history` with a null change. The query traced the timestamp through the provider and checked the condition in `compare_periods`. For “How many minutes did the user watch?”, the expected and observed answer was unknown. Saved durations and playlist additions cannot establish time watched. Both cases passed this evaluator's check. [Timestamp note](../../brain/resources/playlist-addition-evidence.md) · [Period implementation](../../src/youtube_mcp/personalisation/periods.py) · [Metric note](../../brain/resources/saved-video-statistics.md)
+
+The selected-client demonstration still needs to show both tools, period coverage and `brain-query`. Record its client version, timing, human evaluator and published CI result when available.

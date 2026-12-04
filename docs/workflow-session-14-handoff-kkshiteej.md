@@ -65,7 +65,12 @@ are now closed; everything left for Person 1 needs a Google test user or a chose
 
 ## Checks and honest limits
 
-- Current source: **1,031 tests passed, five live tests skipped**; build, lint,
+On 4 December Codex verified main in a clean local clone and reran the checks
+after fixing the reclaimed quota lease on Srijan. The updated branch passed
+1,046 tests, all nine examples, the build, both stdio checks and strict repository
+validation. Five credential-dependent tests were skipped. [Final local check](evidence/srijan-final-local-check.md)
+
+- Ridwan's earlier checkpoint: **1,031 tests passed, five live tests skipped**; build, lint,
   format, nine examples and both stdio checks passed.
   [Combined check report](evidence/ridwan-final-local-check.md).
 - Person 2 suite: **301 passed**. All three owned tools succeeded in the SDK
@@ -89,7 +94,7 @@ are now closed; everything left for Person 1 needs a Google test user or a chose
 | Owner | Required next action |
 |---|---|
 | Aditya + Kkshiteej | Verify the chosen client's exact-proposal confirmation UI (approve/decline/cancel), then demonstrate an explicitly approved private playlist and record actual outcomes. Keep writes disabled until the UI gate is verified. Channel-eligibility code is already implemented. |
-| Srijan + Kkshiteej | Configure authorised test-user OAuth; demonstrate personal recommendations and saved-interest analytics; verify consent, refresh/revocation and disconnect behaviour. Follow the Person 1 runbook above; step 3 is now one command. |
+| Srijan + Kkshiteej | Read-only consent and both personal tools passed over stdio on 4 December. Show both tools in the selected client, including period coverage. Exercise consent denial, refresh, revocation and verified disconnect on the designated test account. [Live results](evidence/live-oauth-2026-12-04.md) |
 | Srijan | Demonstrate `brain-query` visibly in the chosen client. |
 | Human teammate/reviewer | Review the Person 2 submission and ingestion evidence and record the real evaluator's name/date/findings. Do not sign on behalf of a person who has not reviewed it. |
 | Everyone | Complete the selected-client Stage 4 presentation, requirement/issue/PR links, stage-review confirmation and release tag. Use each owner's evidence; disclose unfinished acceptance instead of claiming full completion. |
