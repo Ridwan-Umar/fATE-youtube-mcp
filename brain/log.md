@@ -2,6 +2,12 @@
 
 ## 2026-12-04
 
+- Ridwan reported TA approval to use the measured 16 GB machine instead of the
+  original 8 GB reference. Recorded the [exception](../docs/evidence/reference-hardware-approval.md)
+  and accepted the existing passing benchmark under it. Timing values remain
+  unchanged; human/client acceptance remains separate. This supersedes the
+  hardware gap described in the earlier entry below.
+
 - Codex for Ridwan reviewed the merged discovery fixes and completed the Person 2
   submission package. The discovery suite passed 301 tests; both fixture demos
   passed and the measured 16 GB benchmark met the numerical timing thresholds.

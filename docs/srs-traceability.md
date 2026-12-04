@@ -4,8 +4,9 @@
 `71f567d`; references below to an uncommitted session describe the earlier audit.
 The [Person 2 final review](person-2-submission.md) records 301 passing discovery
 tests, current demo outputs and 100/100 ranking runs under two seconds on an
-identified **16 GB** machine. The exact 8 GB NFR-P1 requirement, human review and
-selected-client acceptance remain open. This addendum does not assert completion
+identified **16 GB** machine. Ridwan has reported TA approval to use that machine;
+[NFR-P1 is met under the approved hardware exception](evidence/reference-hardware-approval.md).
+Human review and selected-client acceptance remain open. This addendum does not assert completion
 of other owners' live tasks or a human review of their commits.
 
 - **Date:** 2 December 2026
@@ -29,8 +30,8 @@ items that need live access, people or a client:
 1. **Live OAuth and the client** (FR-3, FR-4, FR-5 live; AT-03/04/06 live; Stage 4 demo):
    no OAuth test user and no MCP client demonstration yet. Playlist writes stay disabled
    until the client's confirmation dialog has been checked (FR-5.6).
-2. **NFR-P1 on the 8 GB reference laptop**, and the client to record in the setup guide
-   (2.4, NFR-Q3).
+2. **Selected client to record in the setup guide** (2.4, NFR-Q3). NFR-P1 now
+   passes using the approved 16 GB reference machine and unchanged timing thresholds.
 3. **Process artifacts**: GitHub Issues links (SE-5), stage reviews (SB-2), human
    evaluators on the skill records (SK-6, TQ-7), a release tag (Stage 4), and a reviewed PR
    for this session's uncommitted changes (SB-5).
@@ -57,7 +58,7 @@ items that need live access, people or a client:
 | 3.3 Resources: guide, quota, account proposals, skill listing | `resources.py`, `tests/test_resources.py` | **Done** |
 | 3.3 Provider API methods | `providers/youtube.py`; [provider doc](youtube-provider.md) | **Done**; public methods verified live |
 | 3.4 stdout protocol only; limits 20/100/500/50; 11 error categories | `config.py`, `errors.py`, `test_server.py` | **Done** |
-| 2.4 Runs on an 8 GB laptop; setup guide records client, OS and versions | [setup: tested environment](setup.md#tested-environment-srs-24-appendix-c) | **Open**: client and 8 GB machine not yet recorded (Ridwan, everyone) |
+| 2.4 Reference hardware; setup guide records client, OS and versions | [Approved 16 GB substitution](evidence/reference-hardware-approval.md); [setup](setup.md#tested-environment-srs-24-appendix-c) | Hardware recorded and accepted under reported TA approval; selected-client record remains **Open** |
 | 2.5 Official API only, metadata similarity, quota, minimum scopes, 7-day re-authorisation, channel and confirmation | provider, auth, quota; `test_auth.py` | **Done** offline; 7-day expiry not observed live |
 | 2.6 Setup, OAuth, usage and troubleshooting docs; developer docs; **changelog** | `docs/`; [CHANGELOG](../CHANGELOG.md) (added 2 Dec) | **Done** |
 
@@ -65,7 +66,7 @@ items that need live access, people or a client:
 
 | ID | Evidence | Status |
 |---|---|---|
-| NFR-P1 | `scripts/benchmark_discovery.py`: validation and quota check p95 0.00003 s (≤ 0.5 s); 100-candidate ranking p95 0.006 s, 100/100 runs ≤ 2 s, on a 16 GB laptop | **Open**: must be repeated on the 8 GB reference laptop (Ridwan) |
+| NFR-P1 | [4 December measurements](evidence/ridwan-performance-2026-12-04.json): validation/quota p95 0.0000415 s, 100/100 ≤ 0.5 s; 100-candidate ranking p95 0.006187 s, 100/100 ≤ 2 s | **Done under the [TA-approved 16 GB exception](evidence/reference-hardware-approval.md)**, reported by Ridwan; five warm-ups and one request at a time |
 | NFR-P2 | `config.py`: 10 s attempt timeout, 2 safe-read retries, 60 s deadline; `test_reliability.py`; account-scoped cache | **Done** |
 | NFR-SA1 | `test_metadata_instructions_cannot_bypass_human_confirmation` (added 2 Dec), `test_metadata_instructions_leave_preview_constraints_intact` | **Done** |
 | NFR-SA2 | Summary limitations text (seen live); partial status never "completed" | **Done** |
@@ -111,7 +112,7 @@ items that need live access, people or a client:
 | AT-07 | provider pagination, caching, conversion, all TQ-4 cases | **Done** |
 | AT-08 | zero-call over-budget refusal, concurrent reservations, retries within budget | **Done** |
 | AT-09 | security rows above | **Done** offline |
-| AT-10 | skill evaluations, NFR measurements, stage artifacts | **Open**: reference NFR-P1, stage reviews, evaluator sign-off |
+| AT-10 | skill evaluations, NFR measurements, stage artifacts | **Open**: stage reviews and evaluator sign-off; NFR-P1 met under approved hardware exception |
 
 ## Stage deliverables (6.5)
 

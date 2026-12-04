@@ -113,6 +113,11 @@ Starting the server or the CLI refuses a data directory inside a Git working tre
 
 ## Tested environment (SRS 2.4, Appendix C)
 
+For submission, the TA-approved reference is Ridwan's Intel i7-13650HX **16 GB**
+Windows 11 build 26200 machine with Python 3.12.16.
+[Approval and benchmark acceptance](evidence/reference-hardware-approval.md).
+The table below retains Kkshiteej's earlier live-test environment.
+
 | Item | Tested |
 |---|---|
 | OS | Windows 11 Home 10.0.26300 (development laptop, 16 GB RAM, not the 8 GB reference) |

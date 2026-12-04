@@ -23,5 +23,13 @@
     "nominal_ram_gb": 16,
     "measurement_source": "Windows Win32_ComputerSystem and Win32_Processor via CIM"
   },
-  "network_or_client_latency_included": false
+  "network_or_client_latency_included": false,
+  "acceptance_assessment": {
+    "recorded_date": "2026-12-04",
+    "status": "passed_under_approved_hardware_exception",
+    "approved_reference_ram_gb": 16,
+    "approval_basis": "Ridwan reported TA approval in project chat and instructed use of this machine",
+    "approval_record": "docs/evidence/reference-hardware-approval.md",
+    "timing_thresholds_and_procedure_unchanged": true
+  }
 }
