@@ -21,6 +21,40 @@ They are already on main: channel preflight `ca6b2d9`, discovery fixes `acd5f81`
 live workflow `c09fce6`, logout explanation `c26171e`, and evidence `a74f7ac`.
 This establishes publication, not proof of a human code review.
 
+## Person 1 checkpoint (Kkshiteej, 4 December)
+
+Branch `kkshiteej/cross-process-quota`. Two infrastructure items that needed no credentials
+are now closed; everything left for Person 1 needs a Google test user or a chosen client.
+
+- **Cross-process quota reservations.** Open reservations are now rows in `quota.sqlite3`,
+  checked and inserted in one `BEGIN IMMEDIATE` transaction, so several server processes on
+  one data directory share one budget. A 15-minute lease, renewed by every charge, frees the
+  holds of a crashed process. 8 new tests, including four real interpreters racing for a
+  10-unit budget (exactly 10 granted). [Quota persistence](provider-writes-and-quota.md#persistence-and-daily-reset)
+- **`local-check --live-account <name>`.** One command for the live OAuth demonstration: it
+  starts the real server for the authorised account and calls `analyse_engagement` and
+  `recommend_videos`, reporting counts and statuses only.
+- local-check on this branch: 9 PASS, 0 FAIL, 2 SKIPPED (both live steps: no credentials in
+  this session); **1,042 tests passed, 5 live skipped**.
+
+### Runbook for the remaining Person 1 live gates
+
+1. Google Cloud: OAuth consent screen (External, Testing), add the test user, create a
+   Desktop OAuth client, store its JSON outside the repository, set
+   `YOUTUBE_MCP_CLIENT_SECRETS` to it ([setup](setup.md#3-personal-access-oauth)).
+2. `uv run youtube-mcp-auth login main` → approve in the browser → `status` shows
+   `authorised`. Also try denying once to record the `denied` state.
+3. `uv run --locked python scripts/local_check.py --only live-personal --live-account main --report live-personal.md`
+   → add the report to `docs/evidence/` (it contains counts only).
+4. Refresh: run step 3 again after the access token's hour has passed; it must succeed
+   without a browser.
+5. `uv run youtube-mcp-auth logout main` → `"verified": true`; step 3 must now fail with an
+   authorisation error. Then check the app is gone from the test user's Google account
+   permissions page.
+6. With Aditya: choose the client, check its confirmation UI (approve/decline/cancel), only
+   then `login main --write` and `YOUTUBE_MCP_ENABLE_PLAYLIST_WRITES=true` for one private
+   playlist.
+
 ## Checks and honest limits
 
 - Current source: **1,031 tests passed, five live tests skipped**; build, lint,
@@ -47,7 +81,7 @@ This establishes publication, not proof of a human code review.
 | Owner | Required next action |
 |---|---|
 | Aditya + Kkshiteej | Verify the chosen client's exact-proposal confirmation UI (approve/decline/cancel), then demonstrate an explicitly approved private playlist and record actual outcomes. Keep writes disabled until the UI gate is verified. Channel-eligibility code is already implemented. |
-| Srijan + Kkshiteej | Configure authorised test-user OAuth; demonstrate personal recommendations and saved-interest analytics; verify consent, refresh/revocation and disconnect behaviour. |
+| Srijan + Kkshiteej | Configure authorised test-user OAuth; demonstrate personal recommendations and saved-interest analytics; verify consent, refresh/revocation and disconnect behaviour. Follow the Person 1 runbook above; step 3 is now one command. |
 | Srijan | Demonstrate `brain-query` visibly in the chosen client. |
 | Human teammate/reviewer | Review the Person 2 submission and ingestion evidence and record the real evaluator's name/date/findings. Do not sign on behalf of a person who has not reviewed it. |
 | Everyone | Complete the selected-client Stage 4 presentation, requirement/issue/PR links, stage-review confirmation and release tag. Use each owner's evidence; disclose unfinished acceptance instead of claiming full completion. |

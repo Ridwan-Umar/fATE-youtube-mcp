@@ -22,7 +22,7 @@ was used. Fixture success is not live acceptance.
 | Read-only tool against live YouTube | **pass (2 Dec 2026)** | local-check `live-tool` PASS with `--live-video-id rfscVS0vtbw`; see [live evidence](live-public-2026-12-02.md) |
 | Provider pagination, conversion, unavailable items, errors | pass (scripted Google client) | `tests/providers/test_youtube_provider.py` |
 | Over-budget workflow makes zero calls; concurrent reservations cannot overspend | pass | `tests/infrastructure/test_quota.py` (`test_insufficient_budget_refuses_and_holds_nothing`, `test_concurrent_reservations_cannot_overspend`), `test_cache_and_quota_store.py::test_concurrent_charges_on_a_store_cannot_overspend` |
-| Cross-process quota reservation | **not implemented** | Spent units persist; open reservations are per process |
+| Cross-process quota reservation | **pass (4 Dec 2026)** | Reservations stored in `quota.sqlite3` with a 15-minute lease; `tests/infrastructure/test_quota_cross_process.py` (8 tests, including four real interpreters racing for a 10-unit budget: exactly 10 granted) |
 | Cache and access state are account-scoped | pass | `test_cache_and_quota_store.py`, `tests/providers/test_cached_provider.py::test_personal_listings_are_isolated`, `test_auth.py::test_a_context_for_another_account_cannot_use_this_token` |
 | OAuth states, scope checks and token secrecy | pass (no browser/network) | `tests/infrastructure/test_auth.py` |
 | Live OAuth consent, refresh and revocation | not run | Requires Google Cloud OAuth client and test user |

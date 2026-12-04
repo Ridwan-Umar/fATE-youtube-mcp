@@ -7,6 +7,10 @@ the first (`v1.0.0`). The format follows [Keep a Changelog](https://keepachangel
 ## [Unreleased]
 
 ### Added
+- Cross-process quota reservations (4 Dec, Kkshiteej): with a `QuotaStore`, open reservations
+  are stored in the shared SQLite file and checked in one write transaction, so several
+  server processes on one data directory can no longer overspend together. Holds have a
+  15-minute lease renewed by each charge, so a crashed process cannot hold units forever.
 - Channel-eligibility preflight: `get_own_channel` (`channels.list mine=true`) runs before
   any playlist write. An account without a channel gets `channel_required` and nothing is
   written (FR-5.7, TQ-4).
