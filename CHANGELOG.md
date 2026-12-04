@@ -1,8 +1,8 @@
 # Changelog
 
 All notable changes to the YouTube Video Intelligence MCP server (SRS 2.6, 6.2).
-Dates are when the work landed. There are no release tags yet; the Stage 4 release will be
-the first (`v1.0.0`). The format follows [Keep a Changelog](https://keepachangelog.com/).
+Dates are when the work landed. The submission is tagged `v1.0.0` (4 December 2026, commit `07f76e9`);
+the entries under [Unreleased] were landed before that tag.
 
 ## [Unreleased]
 
