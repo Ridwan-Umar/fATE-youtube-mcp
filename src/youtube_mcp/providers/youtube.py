@@ -125,6 +125,8 @@ _QUOTA_REASONS = frozenset({"quotaExceeded", "dailyLimitExceeded"})
 _RATE_REASONS = frozenset({"rateLimitExceeded", "userRateLimitExceeded"})
 _SCOPE_REASONS = frozenset({"insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"})
 _CHANNEL_REASONS = frozenset({"youtubeSignupRequired"})
+# The Cloud project behind the OAuth client or API key cannot call the API at all.
+_PROJECT_REASONS = frozenset({"accessNotConfigured", "SERVICE_DISABLED"})
 
 
 def http_error_reason(error: Exception) -> str | None:
@@ -182,6 +184,13 @@ def map_http_error(status: int | None, reason: str | None) -> ErrorInfo:
             ErrorCategory.CHANNEL_REQUIRED,
             "The account has no YouTube channel.",
             "Create a YouTube channel for the account, then try again.",
+        )
+    if reason in _PROJECT_REASONS:
+        return info(
+            ErrorCategory.AUTHORISATION_REQUIRED,
+            "The Google Cloud project is not enabled for the YouTube Data API.",
+            "Enable YouTube Data API v3 in the Cloud project that owns the OAuth client or "
+            "API key, wait a few minutes, then try again.",
         )
     if status == 401:
         return info(

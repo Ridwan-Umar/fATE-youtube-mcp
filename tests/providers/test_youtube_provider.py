@@ -364,6 +364,7 @@ def test_uploads_playlist_not_found_is_unavailable():
         (404, "channelNotFound", ErrorCategory.UNAVAILABLE_ITEM),
         (401, "authError", ErrorCategory.EXPIRED_ACCESS),
         (403, "forbidden", ErrorCategory.AUTHORISATION_REQUIRED),
+        (403, "accessNotConfigured", ErrorCategory.AUTHORISATION_REQUIRED),
         (400, "invalidValue", ErrorCategory.INVALID_INPUT),
         (503, "backendError", ErrorCategory.RATE_LIMITED),
     ],
@@ -374,6 +375,12 @@ def test_http_errors_map_to_stable_categories(status, reason, category):
     with pytest.raises(YouTubeMcpError) as excinfo:
         provider.get_videos(["v1"])
     assert excinfo.value.info.category == category
+
+
+def test_disabled_api_names_the_project_fix_not_the_item():
+    info = map_http_error(403, "accessNotConfigured")
+    assert "not enabled for the YouTube Data API" in info.message
+    assert "Enable YouTube Data API v3" in info.recovery
 
 
 def test_read_timeout_is_a_retryable_condition():
