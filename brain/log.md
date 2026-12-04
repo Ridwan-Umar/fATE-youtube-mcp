@@ -74,3 +74,11 @@
   public reads with an API key, no OAuth. They also added the channel-eligibility preflight
   and the scheduled live-test workflow. The live run found and fixed two discovery defects
   that the fixtures missed. See [[live-integration-session]].
+
+## 2026-12-04
+
+- Kkshiteej, with an AI coding assistant, closed the cross-process quota gap: reservations
+  now live in the shared SQLite file with a renewable lease, so several server processes
+  cannot overspend one budget. Live OAuth, personal live reads and real-client playlist
+  confirmation still need the owner's credentials and a chosen client. See
+  [[youtube-quota-and-cache-policy]].

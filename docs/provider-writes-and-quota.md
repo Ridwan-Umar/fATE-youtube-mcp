@@ -37,7 +37,7 @@ with ledger.reserve(account, {"create_playlist": 1, "insert_playlist_item": len(
 | Charging | The provider charges one attempt **after** access and input checks and **before** the request. An attempt that is not planned, or a closed reservation, raises `QUOTA_EXCEEDED` with no request made. |
 | After failure | A charged attempt stays spent, whatever the result: succeeded, failed or uncertain. This is conservative; whether YouTube charges for a failed request still needs verification. Access and input failures are not charged. |
 | Lifetime | From `reserve` until `release()`. Use the context manager so leftovers return even if the workflow stops with an exception. `release()` returns only uncharged units and is idempotent. |
-| Concurrency | Ledger and reservation changes are guarded by locks. Tests run 40 concurrent reservations and 20 concurrent charges against one plan; neither can overspend. |
+| Concurrency | Ledger and reservation changes are guarded by locks. Tests run 40 concurrent reservations and 20 concurrent charges against one plan; neither can overspend. With a `QuotaStore`, reservations are also held in the shared SQLite file, so separate processes cannot overspend either (`tests/infrastructure/test_quota_cross_process.py`, including four real interpreters racing for one budget). |
 | Status | `ledger.status()` reports budget, spent, reserved, available and open reservations, for the planned quota-status resource. |
 
 ## Documented costs
@@ -70,9 +70,14 @@ Use one `QuotaLedger(YOUTUBE_UNIT_COSTS)` and one
   so a restart does not forget spending. The search ledger shares the file under its own name.
 - When the Pacific Time date changes, spending starts again from zero. Units held by open
   reservations stay held across the reset.
-- Several processes sharing one file see each other's spending on their next `reserve` or
-  `status`. Reservations themselves are per process: two processes reserving at the same
-  moment could together exceed the budget. One server process per data directory avoids this.
+- Several processes sharing one file share **one budget**. Each open reservation is a row in
+  the file; `reserve` deletes expired rows, then checks stored spending plus every unexpired
+  hold and inserts its own row inside one `BEGIN IMMEDIATE` transaction, which SQLite
+  serialises across connections. Two processes reserving at the same moment therefore cannot
+  together exceed the budget. `status()` reports the holds of all processes.
+- Each stored reservation has a 15-minute lease (`RESERVATION_LEASE_SECONDS`), renewed by every
+  charge. A process that crashes without releasing returns its uncharged units when the lease
+  ends. A charge made after its lease expired is still recorded as spent.
 - `QuotaStatus` adds `quota_day` and `persistent`.
 
 Reads still do not take a reservation inside the provider. A workflow that wants its reads

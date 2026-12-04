@@ -20,7 +20,13 @@ _spec.loader.exec_module(local_check)
 
 
 def args(**overrides):
-    values = {"no_sync": True, "only": None, "live_video_id": None, "report": None}
+    values = {
+        "no_sync": True,
+        "only": None,
+        "live_video_id": None,
+        "live_account": None,
+        "report": None,
+    }
     return argparse.Namespace(**{**values, **overrides})
 
 
@@ -141,3 +147,58 @@ def test_fixture_server_answers_a_read_only_tool_call_over_stdio(tmp_path):
         assert body["video"]["id"] == local_check.FIXTURE_VIDEO_ID
     finally:
         assert "exited" in session.stop()
+
+
+def test_live_personal_step_is_skipped_without_account_or_client(monkeypatch):
+    monkeypatch.delenv("YOUTUBE_MCP_CLIENT_SECRETS", raising=False)
+    with pytest.raises(local_check.Skipped, match="--live-account"):
+        local_check.step_live_personal(args())
+    with pytest.raises(local_check.Skipped, match="YOUTUBE_MCP_CLIENT_SECRETS"):
+        local_check.step_live_personal(args(live_account="main"))
+
+
+class CannedSession:
+    def __init__(self, result):
+        self.result = result
+
+    def request(self, method, params=None):
+        return self.result
+
+
+def test_personal_call_reports_counts_never_titles():
+    body = {
+        "status": "ranked",
+        "source_coverage": {"source_counts": {"likes": 3, "playlists": 2}},
+        "items": [{"video": {"id": "secretid001", "title": "Private interest"}}],
+    }
+    detail = local_check.call_personal(
+        CannedSession({"structuredContent": body}), "recommend_videos", {}
+    )
+    assert detail == "recommend_videos status=ranked sources=likes:3,playlists:2 recommendations=1"
+    assert "Private" not in detail and "secretid001" not in detail
+
+
+def test_personal_call_reads_nested_recommendations():
+    body = {
+        "status": "ranked",
+        "topic_origin": "inferred",
+        "recommendations": {
+            "items": [{"video": {"title": "Private"}}, {"video": {"title": "Also private"}}],
+            "source_coverage": {"source_counts": {"likes": 4}, "truncated_sources": ["likes"]},
+        },
+    }
+    detail = local_check.call_personal(
+        CannedSession({"structuredContent": body}), "recommend_videos", {}
+    )
+    assert detail == (
+        "recommend_videos status=ranked topic_origin=inferred sources=likes:4 truncated=likes "
+        "recommendations=2"
+    )
+
+
+def test_personal_call_failure_names_the_category():
+    error = {"error": {"category": "auth_required", "message": "Sign in first."}}
+    with pytest.raises(local_check.CheckFailed, match="auth_required"):
+        local_check.call_personal(
+            CannedSession({"isError": True, "structuredContent": error}), "analyse_engagement", {}
+        )

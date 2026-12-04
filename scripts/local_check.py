@@ -3,6 +3,7 @@
     uv run --locked python scripts/local_check.py
     uv run --locked python scripts/local_check.py --report local-check-report.md
     uv run --locked python scripts/local_check.py --live-video-id <id>   # needs an API key
+    uv run --locked python scripts/local_check.py --only live-personal --live-account main
 
 Steps, in order. Each ends as PASS, FAIL or SKIPPED with a reason; nothing is assumed:
 
@@ -21,6 +22,11 @@ Steps, in order. Each ends as PASS, FAIL or SKIPPED with a reason; nothing is as
 10. ``live-tool``      only with ``--live-video-id`` and ``YOUTUBE_API_KEY``: start the real
                        server with your environment and call ``get_video_summary`` once
                        (costs about 1 quota unit). Otherwise SKIPPED, never PASS
+11. ``live-personal``  only with ``--live-account`` and ``YOUTUBE_MCP_CLIENT_SECRETS``, after
+                       ``youtube-mcp-auth login <account>``: start the real server for that
+                       account and call ``analyse_engagement`` and ``recommend_videos`` once
+                       each (a few dozen units and at most one search). The report keeps
+                       counts and statuses only, never titles or IDs. Otherwise SKIPPED
 
 Every server step closes standard input, waits for the process to exit, then terminates
 and finally kills it. The step reports which happened and fails if the process survives.
@@ -260,6 +266,34 @@ def call_summary(session: StdioSession, video_id: str) -> dict:
     return body
 
 
+PERSONAL_TOOLS = ("analyse_engagement", "recommend_videos")
+
+
+def call_personal(session: StdioSession, name: str, arguments: dict) -> str:
+    """Call one personal tool and describe the result with counts only (no account data)."""
+    result = session.request("tools/call", {"name": name, "arguments": arguments})
+    body = result.get("structuredContent") or json.loads(result["content"][0]["text"])
+    if result.get("isError") or body.get("error"):
+        error = body.get("error") or {}
+        raise CheckFailed(f"{name} failed: {error.get('category')}: {error.get('message')}")
+    # recommend_videos nests its ranking under "recommendations".
+    ranking = body.get("recommendations") if isinstance(body.get("recommendations"), dict) else body
+    coverage = body.get("coverage") or ranking.get("source_coverage") or {}
+    counts = coverage.get("source_counts")
+    parts = [f"status={body.get('status', 'n/a')}"]
+    if body.get("topic_origin"):
+        parts.append(f"topic_origin={body['topic_origin']}")
+    if counts is not None:
+        parts.append("sources=" + ",".join(f"{k}:{v}" for k, v in sorted(counts.items())))
+    if coverage.get("truncated_sources"):
+        parts.append("truncated=" + ",".join(sorted(coverage["truncated_sources"])))
+    if "unique_video_count" in body:
+        parts.append(f"unique_videos={body['unique_video_count']}")
+    if "items" in ranking:
+        parts.append(f"recommendations={len(ranking['items'])}")
+    return f"{name} " + " ".join(parts)
+
+
 # Steps
 
 
@@ -366,6 +400,30 @@ def step_live_tool(args) -> str:
     return with_session(server_command(fixture=False), dict(os.environ), work)
 
 
+def step_live_personal(args) -> str:
+    account = getattr(args, "live_account", None)
+    if not account:
+        raise Skipped("no --live-account given; live OAuth behaviour not checked")
+    if not os.environ.get("YOUTUBE_MCP_CLIENT_SECRETS"):
+        raise Skipped("YOUTUBE_MCP_CLIENT_SECRETS is not set; live OAuth behaviour not checked")
+
+    def work(session: StdioSession) -> str:
+        session.initialise()
+        tools = {tool["name"] for tool in session.request("tools/list")["tools"]}
+        missing = [name for name in PERSONAL_TOOLS if name not in tools]
+        if missing:
+            raise CheckFailed(f"personal tools not registered: {missing}")
+        return "; ".join(
+            [
+                call_personal(session, "analyse_engagement", {}),
+                call_personal(session, "recommend_videos", {"limit": 5, "max_candidates": 25}),
+            ]
+        )
+
+    env = {**os.environ, "YOUTUBE_MCP_ACCOUNT": account}
+    return with_session(server_command(fixture=False), env, work)
+
+
 STEPS: list[tuple[str, Callable]] = [
     ("environment", step_environment),
     ("build", step_build),
@@ -377,6 +435,7 @@ STEPS: list[tuple[str, Callable]] = [
     ("server", step_server),
     ("fixture-tool", step_fixture_tool),
     ("live-tool", step_live_tool),
+    ("live-personal", step_live_personal),
 ]
 
 
@@ -422,7 +481,7 @@ def render(results: list[Step]) -> str:
     lines += [
         "",
         "Fixture steps use synthetic data. A SKIPPED live step means live YouTube behaviour",
-        "was not checked by this run.",
+        "was not checked by this run. Live personal details are counts only.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -445,6 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-sync", action="store_true", help="skip uv sync --locked")
     parser.add_argument("--only", nargs="+", choices=[n for n, _ in STEPS], help="run these")
     parser.add_argument("--live-video-id", help="video ID for the optional live tool call")
+    parser.add_argument("--live-account", help="authorised account for the live personal step")
     parser.add_argument("--report", type=Path, help="also write a Markdown report here")
     args = parser.parse_args(argv)
     results = run_steps(args)

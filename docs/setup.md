@@ -54,7 +54,13 @@ Quota belongs to the Cloud project: 10,000 units per day, plus a separate 100
    ```
 
    A browser opens Google's consent screen; the redirect returns to a loopback port.
-4. Set `YOUTUBE_MCP_ACCOUNT=main` for the server. The server derives the active account from
+4. Check the personal tools end to end (counts only are reported):
+
+   ```text
+   uv run --locked python scripts/local_check.py --only live-personal --live-account main
+   ```
+
+5. Set `YOUTUBE_MCP_ACCOUNT=main` for the server. The server derives the active account from
    this setting; a client cannot choose another account.
 
 To disconnect, revoke the token and delete all local data for the account:
