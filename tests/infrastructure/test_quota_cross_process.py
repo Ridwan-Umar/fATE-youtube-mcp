@@ -125,6 +125,22 @@ def test_a_charge_after_lease_expiry_is_still_counted_as_spent(tmp_path):
     assert (status.spent_units, status.reserved_units) == (1, 0)
 
 
+def test_reclaimed_lease_cannot_spend_another_workflows_budget(tmp_path):
+    clock = Clock(NOW)
+    first = ledger_on(tmp_path / "q", clock, budget=1)
+    second = ledger_on(tmp_path / "q", clock, budget=1)
+    with first.reserve(None, {"get_videos": 1}) as stale:
+        clock.now += timedelta(seconds=RESERVATION_LEASE_SECONDS)
+        with second.reserve(None, {"get_videos": 1}) as current:
+            with pytest.raises(YouTubeMcpError) as excinfo:
+                stale.charge("get_videos")
+            assert excinfo.value.info.category == ErrorCategory.QUOTA_EXCEEDED
+            assert stale.charged_units == 0 and stale.remaining == {"get_videos": 1}
+            assert second.status().spent_units == 0
+            current.charge("get_videos")
+    assert first.status().spent_units == 1
+
+
 def test_reservations_are_separate_per_ledger_name(tmp_path):
     clock = Clock(NOW)
     units = ledger_on(tmp_path / "q", clock)

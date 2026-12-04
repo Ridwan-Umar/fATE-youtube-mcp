@@ -1,7 +1,7 @@
 # SRS traceability and completion audit
 
-**4 December checkpoint:** Session 20 changes are committed on main through
-`71f567d`; references below to an uncommitted session describe the earlier audit.
+**4 December checkpoint.** Main includes the read-only OAuth demonstration and
+cross-process quota reservations through merge `b8303be`.
 The [Person 2 final review](person-2-submission.md) records 301 passing discovery
 tests, current demo outputs and 100/100 ranking runs under two seconds on an
 identified **16 GB** machine. Ridwan has reported TA approval to use that machine;
@@ -27,14 +27,15 @@ TQ-1, TQ-2, TQ-4, TQ-6, TQ-8, SK-1, SK-4 and the CI rules are implemented and te
 Nothing in the SRS is missing as code. **What keeps the SRS from being complete** are
 items that need live access, people or a client:
 
-1. **Live OAuth and the client** (FR-3, FR-4, FR-5 live; AT-03/04/06 live; Stage 4 demo):
-   no OAuth test user and no MCP client demonstration yet. Playlist writes stay disabled
-   until the client's confirmation dialog has been checked (FR-5.6).
+1. **Live demonstrations.** Public discovery and both personal tools have live
+   stdio evidence. The team still needs to demonstrate the workflows in its selected
+   client, exercise consent denial, refresh and disconnect, and confirm the exact
+   playlist proposal before a live private write. [Read-only OAuth run](evidence/live-oauth-2026-12-04.md)
 2. **Selected client to record in the setup guide** (2.4, NFR-Q3). NFR-P1 now
    passes using the approved 16 GB reference machine and unchanged timing thresholds.
 3. **Process artifacts**: GitHub Issues links (SE-5), stage reviews (SB-2), human
-   evaluators on the skill records (SK-6, TQ-7), a release tag (Stage 4), and a reviewed PR
-   for this session's uncommitted changes (SB-5).
+   evaluators on the skill records (SK-6, TQ-7), review evidence (SB-5) and a
+   release tag after Stage 4 acceptance.
 
 ## Functional requirements (Section 4)
 
@@ -75,7 +76,7 @@ items that need live access, people or a client:
 | NFR-S3 | Verified disconnect deletion (`test_disconnect.py`); 24 h cache retention (≤ 30 days); `logout` now states that YouTube data is not deleted (added 2 Dec) | **Done** |
 | NFR-Q1 | Negative tests return defined errors; recovery after a failed read (`test_fake_failures.py`) | **Done** |
 | NFR-Q2 | Layer separation (ADR-001); CI without live access | **Done** |
-| NFR-Q3 | Setup guide, `local-check` PASS on Windows 11 | **Done** for Windows; a teammate's clean setup is still to be recorded |
+| NFR-Q3 | Codex cloned `b8303be` into a fresh directory on Windows 11, installed all 64 locked packages and passed all nine offline local-check steps with Python 3.12.16 | Clean setup verified by automation. A teammate's independent setup confirmation remains open |
 | 5.5 Business rules | Reserve before first call, concurrency-safe ledger, separate search ledger | **Done**. Live use under the Developer Policies has been reviewed only in brain notes |
 
 ## Skills (6.1), Second Brain and engineering (6.2)
@@ -87,11 +88,11 @@ items that need live access, people or a client:
 | SK-3 brain-query | same | **Offline**; live in-client demonstration open (Srijan) |
 | SK-4 local-check | Live run PASS, 2 Dec; forced-failure tests in `test_local_check.py` | **Done** |
 | SK-5 video-to-playlist | [evaluation](video-to-playlist-evaluation.md) | **Offline**; end-to-end Stage 4 run open (Aditya) |
-| SK-6 / TQ-7 evaluation records | Four evidence files | **Open**: human evaluator names and the "due in later stages" listing |
+| SK-6 / TQ-7 evaluation records | [Stage-by-stage evaluation index](#stage-review-and-skill-evidence) | Human evaluator sign-off and evidence of review at each submission remain open |
 | SKILL.md structure; each skill cites a note | `check_repository.py --strict` PASS | **Done** |
 | SB-1, SB-3, SB-4, SB-6 | wikilinks; ADRs and skills cite notes; `AGENTS.md`; notes by all four members | **Done** |
-| SB-2 stage reviews | None found | **Open** (everyone) |
-| SB-5 / SE-5 reviewed PRs and issue links | PRs #1–#12 merged; issue links not recorded here | **Open**: add issue links and review this session's changes |
+| SB-2 stage reviews | [Team retrospective](#stage-review-and-skill-evidence) and [Person 2 review](person-2-submission.md) | Owners still need to confirm the retrospective and original submission dates |
+| SB-5 / SE-5 reviewed PRs and issue links | Git history includes merges through PR #15 | Issue links and human review evidence remain open |
 | SE-1, SE-3, SE-4, SE-6, SE-7 | this SRS; `docs/adr/`; work distribution; provider interface; tool and resource docs | **Done** |
 | SE-2 UML/ER diagrams | [architecture](architecture.md#uml-and-er-diagrams-se-2): class, ER and sequence diagrams (added 2 Dec) | **Done** |
 | CI rules (build, lint, tests, secret scan, skill and brain validation) | `.github/workflows/ci.yml` | **Done** |
@@ -101,9 +102,9 @@ items that need live access, people or a client:
 
 | ID | Evidence | Status |
 |---|---|---|
-| TQ-1 | Unit tests incl. `test_similarity.py`, `test_parse_duration`, `test_constraints.py` — 1,031 passing | **Done** |
+| TQ-1 | 1,045 passed on clean main. With the reclaimed-lease regression, 1,046 passed and five live tests skipped. [Final local check](evidence/srijan-final-local-check.md) | **Done** offline |
 | TQ-2 | `test_youtube_provider.py` (scripted Google client), `test_fake_integration.py`, playlist/discovery integration | **Done** |
-| TQ-3 | MCP-driven tests for FR-1–FR-5 (in-process and stdio); FR-1/FR-2 also live over stdio | **Done** offline; FR-3–5 live open |
+| TQ-3 | MCP-driven tests for FR-1–FR-5 and recorded live stdio runs for FR-1–FR-4 | **Done** offline. FR-5 live confirmation and write remain open |
 | TQ-4 | malformed IDs, private/deleted videos, missing tags, `quotaExceeded`, `youtubeSignupRequired` (now also the channel preflight), expired tokens, rate limiting | **Done** |
 | TQ-5 | CI on fixtures; scheduled [live workflow](../.github/workflows/live.yml) capped at 40 units / 3 searches | **Done** locally. Add the `YOUTUBE_API_KEY` repository secret; the SRS also wants an authorised test account for live tests |
 | TQ-6 | Per-request cost table; zero-call refusal tests | **Done** |
@@ -116,11 +117,23 @@ items that need live access, people or a client:
 
 ## Stage deliverables (6.5)
 
+### Stage review and skill evidence
+
+Codex compiled this retrospective on 4 December from the linked runs. The team
+still needs to confirm what it reviewed at each original submission.
+
+| Stage | Skill due and observed outcome | What failed or remains, and what to change |
+|---|---|---|
+| 1 Requirements | SK-1 produced ten sourced notes with an input ledger. [Ingestion evaluation](evidence/ridwan-ingestion.md) | Ingestion arrived after initial development. Keep the actual intake dates and review the ledger at the milestone. |
+| 2 Design | SK-2 repaired a misplaced note, duplicates and a broken link. SK-3 answered a sourced question and identified a missing measurement. SK-4 has success and forced-failure cases. [Knowledge skills](evidence/srijan-personalisation.md) · [Local checks](evidence/kkshiteej-acceptance.md) | The vault index omitted two notes during evaluation. The repaired index now lists both. Include index validation in the design review. |
+| 3 Testing and CI | SK-5 exercised preview, decline, partial creation and recovery with fixtures. [Playlist evaluation](video-to-playlist-evaluation.md) | Live discovery exposed a narrow search query and noisy explanations. Keep the regression tests linked in the [defect log](defect-log.md). |
+| 4 Review | SK-3, SK-4 and SK-5 are due for demonstration. Public and personal reads have live stdio evidence. [Public run](evidence/live-public-2026-12-02.md) · [Personal run](evidence/live-oauth-2026-12-04.md) | Record the client/version, demonstrate the skills and verify the exact approval display before the private playlist write. Record the human evaluator and the release tag after acceptance. |
+
 | Stage | Status |
 |---|---|
 | 1 Requirements | Done |
 | 2 Design | Done (diagrams added 2 Dec) |
-| 3 Testing and CI | Done, apart from stage review notes |
+| 3 Testing and CI | Automated checks and retrospective recorded. Team review confirmation remains open. |
 | 4 Review | **Open**: live demo of all FRs in a client; video-to-playlist, local-check and brain-query live; trace one requirement end to end; release tag |
 
 ## Requirement → issue → PR → test → skill → note (6.4)
@@ -133,6 +146,12 @@ items that need live access, people or a client:
 | FR-4 | #11 | AT-04 | SK-3/4 | [[saved-video-statistics]], [[playlist-addition-evidence]] |
 | FR-5 | #4, #5, #6, #10 | AT-05/06 | SK-5 | [[mcp-human-confirmation]], [[playlist-write-reconciliation]] |
 | Interfaces, NFR-P, NFR-S | #8 | AT-07/08/09 | SK-4 | [[mcp-stdio-provider-boundary]], [[youtube-quota-and-cache-policy]], [[oauth-scopes-and-revocation]] |
-| Session 20 changes | not yet opened | AT-06/07/09, TQ-5 | SK-4/5 | [[live-integration-session]] |
+| Session 20 changes | Main commits `ca6b2d9`, `acd5f81`, `c09fce6`, `c26171e`, `a74f7ac` | AT-06/07/09, TQ-5 | SK-4/5 | [[live-integration-session]] |
 
 Issue links are still to be added by each owner.
+
+For the Stage 4 walkthrough, trace FR-4.4 from the [playlist addition note](../brain/resources/playlist-addition-evidence.md)
+through [ADR-003](adr/003-personal-interest-model.md) to [the period comparison](../src/youtube_mcp/personalisation/periods.py).
+Run `uv run --locked pytest tests/personalisation/test_personal_tools.py::test_hand_calculated_report`.
+The January fixture contributes one distinct video and February contributes two, giving a change of +1.
+The 4 December personalisation rerun passed all 158 tests, including this assertion.

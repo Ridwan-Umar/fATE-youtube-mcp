@@ -165,14 +165,20 @@ class QuotaStore:
     def charge(self, reservation_id: str, day: date, now: datetime, units: int) -> int:
         """Move ``units`` from the reservation to the day's spending; renew its lease.
 
-        The spending is recorded even if the lease has already expired. Returns the new total.
+        An expired lease can renew until a reservation has reclaimed it. Returns the new total.
         """
         with self._lock, self._write():
-            self._connection.execute(
+            updated = self._connection.execute(
                 "UPDATE quota_reservations SET held_units = MAX(held_units - ?, 0),"
-                " lease_expires = ? WHERE id = ?",
-                (units, now.timestamp() + RESERVATION_LEASE_SECONDS, reservation_id),
+                " lease_expires = ? WHERE id = ? AND ledger = ?",
+                (units, now.timestamp() + RESERVATION_LEASE_SECONDS, reservation_id, self._name),
             )
+            if updated.rowcount == 0:
+                raise YouTubeMcpError(
+                    ErrorCategory.QUOTA_EXCEEDED,
+                    "The workflow's quota reservation expired and was reclaimed.",
+                    "Reserve the remaining work before sending another request.",
+                )
             self._add(day, units)
             return self._spent(day)
 
@@ -424,9 +430,9 @@ class QuotaReservation:
                     f"The reservation has no remaining attempt of {operation!r}.",
                     "Reserve a new plan that includes this attempt.",
                 )
+            self._ledger._charge(units, self._store_id)
             self._remaining[operation] -= 1
             self._charged_units += units
-            self._ledger._charge(units, self._store_id)
 
     def release(self) -> int:
         """Close the reservation and return its uncharged units. Repeat calls return 0."""

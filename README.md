@@ -6,6 +6,12 @@ A Software Engineering (CSE 303) project by **Team fATE** at IIIT Bangalore to c
 
 ## Project status
 
+All five feature groups are implemented. Live stdio runs cover public discovery,
+personal recommendations and saved-interest analysis. Playlist creation and recovery
+have fixture coverage. Final acceptance still requires a human-confirmed private
+playlist in the selected client, the remaining OAuth checks and team sign-off.
+[SRS acceptance matrix](docs/srs-traceability.md)
+
 For the 4 December submission, [Ridwan's Person 2 package](docs/person-2-submission.md)
 contains the complete deliverable checklist, discovery review, demo commands and
 performance evidence. The [current handoff](docs/workflow-session-14-handoff-kkshiteej.md)

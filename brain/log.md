@@ -82,3 +82,9 @@
   cannot overspend one budget. Live OAuth, personal live reads and real-client playlist
   confirmation still need the owner's credentials and a chosen client. See
   [[youtube-quota-and-cache-policy]].
+
+- Codex checked the merged personal-tool evidence on Srijan and ran the full suite.
+  A two-connection regression exposed a stale quota lease that could spend another
+  workflow's unit. The fix rejects the charge before the provider call. The stage
+  retrospective and FR-4 walkthrough record the evidence available for human review.
+  See [defect D-08](../docs/defect-log.md) and [personal tool evidence](../docs/evidence/srijan-personalisation.md).

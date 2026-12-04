@@ -77,7 +77,8 @@ Use one `QuotaLedger(YOUTUBE_UNIT_COSTS)` and one
   together exceed the budget. `status()` reports the holds of all processes.
 - Each stored reservation has a 15-minute lease (`RESERVATION_LEASE_SECONDS`), renewed by every
   charge. A process that crashes without releasing returns its uncharged units when the lease
-  ends. A charge made after its lease expired is still recorded as spent.
+  ends. A charge may renew an expired lease until another reservation reclaims it.
+  After reclamation the old workflow receives `quota_exceeded` before the request.
 - `QuotaStatus` adds `quota_day` and `persistent`.
 
 Reads still do not take a reservation inside the provider. A workflow that wants its reads
