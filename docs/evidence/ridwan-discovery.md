@@ -1,5 +1,10 @@
 # Person 2 discovery evidence — Ridwan
 
+**Final update, 4 December 2026:** use the [Person 2 submission package](../person-2-submission.md)
+for current status, review, demo outputs and hardware measurements. The figures below
+are the original Session 16 record. Public live evidence was subsequently recorded
+on 2 December; channel discovery and ingestion are now implemented.
+
 - Date: 29 November 2026
 - Evaluator: Ridwan with AI assistance; human review pending
 - Base: main `8f1406d`; work branch `ridwan/channel-discovery`

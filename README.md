@@ -6,6 +6,11 @@ A Software Engineering (CSE 303) project by **Team fATE** at IIIT Bangalore to c
 
 ## Project status
 
+For the 4 December submission, [Ridwan's Person 2 package](docs/person-2-submission.md)
+contains the complete deliverable checklist, discovery review, demo commands and
+performance evidence. The [current handoff](docs/workflow-session-14-handoff-kkshiteej.md)
+lists the remaining team acceptance gates. Earlier session entries below are historical.
+
 The Software Requirements Specification (SRS) and initial work distribution have been prepared. The shared Python package, data contracts, provider signatures and an MCP server skeleton are available. Ridwan's Session 2 adds a reusable offline metadata scorer. Srijan's Session 3 adds account-bound interest profiles and offline recommendation ranking with two-account fixtures. Kkshiteej's Session 4 adds a configurable [fake provider](docs/fake-provider.md) for offline reads and initial CI. Srijan's Session 5 adds bounded personal-source collection through those read interfaces. Ridwan's Session 6 adds [bounded public video-candidate retrieval](docs/discovery-candidates.md). Srijan's Session 7 connects collection, explicit-topic retrieval and recommendations in one offline workflow.
 
 Aditya's Session 8 adds read-only playlist previews from supplied videos, with topic, duration and spoken-language constraints. Run `uv run --locked python examples/preview_playlist_fixture.py` for the 40-minute fixture. [Playlist selection](docs/playlists.md)
