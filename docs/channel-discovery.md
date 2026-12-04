@@ -1,7 +1,8 @@
 # Similar-channel discovery
 
-Ridwan — Person 2, Session 16, 29 November 2026. AI-assisted implementation; human review
-and live verification remain outstanding. Covers FR-2 and offline AT-02.
+Ridwan — Person 2, Session 16, 29 November 2026; status updated 4 December.
+Covers FR-2 and AT-02, with [public live evidence](evidence/live-public-2026-12-02.md).
+Final human/client/reference-hardware acceptance is tracked in [Person 2 submission](person-2-submission.md).
 
 ## Entry points and reference parsing
 
@@ -108,7 +109,7 @@ before resolution, concurrent requests, deadline stops and actual MCP error/resu
 A scripted Google-client test follows handle resolution through uploads, metadata and ranking.
 The example is included in CI; no live credentials are used.
 
-Person 2 still owns `brain-ingest`, its note template/output/evaluation requirements and final
-live/client/reference-hardware acceptance evidence. Channel discovery implementation is not
-proof of those deliverables. See [Person 2 evidence](evidence/ridwan-discovery.md) and the
+Person 2 has completed `brain-ingest`, its template, ten actual sourced outputs and
+evaluations. Public live discovery evidence is recorded separately. The final
+client/reference-hardware requirements must not be inferred from fixture tests. See [Person 2 evidence](evidence/ridwan-discovery.md) and the
 [current handoff](workflow-session-14-handoff-kkshiteej.md).

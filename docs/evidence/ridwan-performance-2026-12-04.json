@@ -1,0 +1,27 @@
+{
+  "validation_quota_runs_at_or_below_half_second": 100,
+  "validation_quota_p95_seconds": 4.149999585933983e-05,
+  "purpose": "Informational scoring measurement, not final NFR-P1 acceptance",
+  "python": "3.12.16",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "scikit_learn": "1.9.1",
+  "reference_8gb_hardware_verified": false,
+  "fixture_sha256": "e431d2a1226f1f7e27e78170925cfdda3150ab2fdb8ff77abf1ed49ab95f2083",
+  "query": "python lists loops",
+  "candidate_count": 100,
+  "warmups": 5,
+  "measured_runs": 100,
+  "concurrent_requests": 1,
+  "runs_at_or_below_two_seconds": 100,
+  "p95_seconds": 0.006187100021634251,
+  "max_seconds": 0.006557399989105761,
+  "measured_at_utc": "2026-12-04T15:56:26.179660+00:00",
+  "source_commit": "71f567dd3b36beadc3e9df8927bd83c1d6791d30",
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "installed_memory_bytes": 16849256448,
+    "nominal_ram_gb": 16,
+    "measurement_source": "Windows Win32_ComputerSystem and Win32_Processor via CIM"
+  },
+  "network_or_client_latency_included": false
+}

@@ -57,8 +57,9 @@ There are no refill searches. For example, four search rows `[A, B, C, C]` with
 
 At most two provider method invocations occur per successful retrieval. This is
 not a claim about HTTP request count, pagination cost or quota units: the provider
-owns those details. Live workflows still need the future shared quota-reservation
-and access policy before calling the service.
+owns those details. The video/channel workflow services now reserve their complete
+read plans before calling retrieval. Account-bound recommendation workflows enforce
+their access policy separately; this low-level helper does not replace either guard.
 
 ## Result fields
 
