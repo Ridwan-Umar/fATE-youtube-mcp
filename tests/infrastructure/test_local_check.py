@@ -178,6 +178,24 @@ def test_personal_call_reports_counts_never_titles():
     assert "Private" not in detail and "secretid001" not in detail
 
 
+def test_personal_call_reads_nested_recommendations():
+    body = {
+        "status": "ranked",
+        "topic_origin": "inferred",
+        "recommendations": {
+            "items": [{"video": {"title": "Private"}}, {"video": {"title": "Also private"}}],
+            "source_coverage": {"source_counts": {"likes": 4}, "truncated_sources": ["likes"]},
+        },
+    }
+    detail = local_check.call_personal(
+        CannedSession({"structuredContent": body}), "recommend_videos", {}
+    )
+    assert detail == (
+        "recommend_videos status=ranked topic_origin=inferred sources=likes:4 truncated=likes "
+        "recommendations=2"
+    )
+
+
 def test_personal_call_failure_names_the_category():
     error = {"error": {"category": "auth_required", "message": "Sign in first."}}
     with pytest.raises(local_check.CheckFailed, match="auth_required"):

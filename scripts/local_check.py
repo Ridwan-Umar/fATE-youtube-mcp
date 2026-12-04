@@ -276,15 +276,21 @@ def call_personal(session: StdioSession, name: str, arguments: dict) -> str:
     if result.get("isError") or body.get("error"):
         error = body.get("error") or {}
         raise CheckFailed(f"{name} failed: {error.get('category')}: {error.get('message')}")
-    coverage = body.get("coverage") or body.get("source_coverage") or {}
+    # recommend_videos nests its ranking under "recommendations".
+    ranking = body.get("recommendations") if isinstance(body.get("recommendations"), dict) else body
+    coverage = body.get("coverage") or ranking.get("source_coverage") or {}
     counts = coverage.get("source_counts")
     parts = [f"status={body.get('status', 'n/a')}"]
+    if body.get("topic_origin"):
+        parts.append(f"topic_origin={body['topic_origin']}")
     if counts is not None:
         parts.append("sources=" + ",".join(f"{k}:{v}" for k, v in sorted(counts.items())))
+    if coverage.get("truncated_sources"):
+        parts.append("truncated=" + ",".join(sorted(coverage["truncated_sources"])))
     if "unique_video_count" in body:
         parts.append(f"unique_videos={body['unique_video_count']}")
-    if "items" in body:
-        parts.append(f"recommendations={len(body['items'])}")
+    if "items" in ranking:
+        parts.append(f"recommendations={len(ranking['items'])}")
     return f"{name} " + " ".join(parts)
 
 
