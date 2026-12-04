@@ -36,6 +36,9 @@ are now closed; everything left for Person 1 needs a Google test user or a chose
   `recommend_videos`, reporting counts and statuses only.
 - local-check on this branch: 9 PASS, 0 FAIL, 2 SKIPPED (both live steps: no credentials in
   this session); **1,042 tests passed, 5 live skipped**.
+- Live public re-run on this branch (API key from the environment only): `live-tool` PASS
+  for `rfscVS0vtbw`, and `pytest -m live tests/live` **5 passed** within the fixed
+  40-unit / 3-search budget. `live-personal` still needs the OAuth client.
 
 ### Runbook for the remaining Person 1 live gates
 
