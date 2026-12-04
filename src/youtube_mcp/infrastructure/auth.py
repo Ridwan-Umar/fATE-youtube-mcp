@@ -386,16 +386,25 @@ class AuthManager:
                 try:
                     credentials.refresh(self._request())
                 except Exception as error:  # google.auth.exceptions.RefreshError and transport
-                    if _is_revocation(error):
-                        self.tokens.mark(account_id, StoredState.REVOKED)
-                        raise _expired() from None
-                    raise YouTubeMcpError(
-                        ErrorCategory.RATE_LIMITED,
-                        "Access could not be refreshed right now.",
-                        "Try again shortly.",
-                    ) from None
+                    raise self.refresh_failure(account_id, error) from None
                 self.tokens.save(account_id, credentials.to_json())
             return credentials
+
+    def refresh_failure(self, account_id: str, error: Exception) -> YouTubeMcpError:
+        """The error to raise when Google refuses or cannot complete a refresh.
+
+        ``invalid_grant`` means the grant was revoked or expired: the account is marked
+        revoked and gets EXPIRED_ACCESS. Anything else is temporary and keeps the token.
+        Used before a request and by the provider when a refresh fails mid-request.
+        """
+        if _is_revocation(error):
+            self.tokens.mark(account_id, StoredState.REVOKED)
+            return _expired()
+        return YouTubeMcpError(
+            ErrorCategory.RATE_LIMITED,
+            "Access could not be refreshed right now.",
+            "Try again shortly.",
+        )
 
     # Disconnection
 

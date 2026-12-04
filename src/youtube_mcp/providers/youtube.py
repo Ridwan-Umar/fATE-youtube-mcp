@@ -104,7 +104,6 @@ class GoogleServices:
         )
 
     def personal(self, account: AccountContext, access: Access) -> Any:
-        from google_auth_httplib2 import AuthorizedHttp
         from googleapiclient.discovery import build
 
         if self._auth is None:
@@ -114,8 +113,28 @@ class GoogleServices:
                 "Set YOUTUBE_MCP_CLIENT_SECRETS and run `youtube-mcp-auth login`.",
             )
         credentials = self._auth.credentials_for(account, access)
-        http = AuthorizedHttp(credentials, http=self._http())
+        http = refresh_guarded_http(credentials, self._http(), self._auth, account.account_id)
         return build("youtube", "v3", http=http, cache_discovery=False, static_discovery=True)
+
+
+def refresh_guarded_http(credentials: Any, http: Any, auth: Any, account_id: str) -> Any:
+    """An authorised HTTP client whose mid-request refresh failures become defined errors.
+
+    A stored access token can look valid after Google has revoked the grant. The request
+    is then refused with 401, the client refreshes, and Google answers ``invalid_grant``.
+    Without this guard that ``RefreshError`` escaped as an unexpected tool error (D-08).
+    """
+    from google.auth.exceptions import RefreshError
+    from google_auth_httplib2 import AuthorizedHttp
+
+    class RefreshGuardedHttp(AuthorizedHttp):
+        def request(self, *args: Any, **kwargs: Any) -> Any:
+            try:
+                return super().request(*args, **kwargs)
+            except RefreshError as error:
+                raise auth.refresh_failure(account_id, error) from None
+
+    return RefreshGuardedHttp(credentials, http=http)
 
 
 # Error mapping
@@ -575,6 +594,10 @@ class YouTubeApiProvider(YouTubeProvider):
         """Exactly one write request; the outcome is returned, never raised or retried."""
         try:
             response = request.execute(num_retries=0)
+        except YouTubeMcpError as error:
+            # Raised only when access could not be refreshed: the write was refused or
+            # never sent, so nothing was applied.
+            return WriteResult(status=WriteStatus.FAILED, error=error.info)
         except Exception as error:
             if _is_http_error(error):
                 status = http_status(error)
