@@ -20,15 +20,15 @@ measurement, transcripts, scraping and video downloads are outside the project s
 
 ## Project status (4 December 2026)
 
-All five feature groups are implemented and tested offline (1,046 tests).
+All five feature groups are implemented and tested offline (1,050 tests).
 
 | Area | Live evidence |
 |---|---|
 | Summaries, similar videos, similar channels | Live over stdio with an API key ([2 Dec](docs/evidence/live-public-2026-12-02.md)) |
-| Recommendations, saved-interest analysis | Live over stdio with read-only OAuth ([4 Dec](docs/evidence/live-oauth-2026-12-04.md)) |
+| Recommendations, saved-interest analysis | Live over stdio with read-only OAuth, including token refresh, revocation and verified disconnect ([4 Dec](docs/evidence/live-oauth-2026-12-04.md)) |
 | Playlist proposals and creation | Offline only; writes stay disabled until a client's confirmation dialog is verified |
 
-Still open for final acceptance: OAuth refresh, denial and disconnect evidence; a
+Still open for final acceptance: a live consent denial (covered offline); a
 human-confirmed private playlist in the selected client; human review and Stage 4 items.
 See the [SRS acceptance matrix](docs/srs-traceability.md) and the
 [current team handoff](docs/workflow-session-14-handoff-kkshiteej.md).

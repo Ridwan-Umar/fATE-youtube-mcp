@@ -97,7 +97,7 @@ Related skill and brain note: skills/local-check; [[mcp-stdio-provider-boundary]
 
 ## Final local-check run
 
-Recorded after all changes in this session (working tree uncommitted at the time):
+Recorded on 29 November, before that session was committed (a historical run):
 
 - Run at: 2026-11-29T16:33:29+00:00
 - Commit: a906d6a (uncommitted changes)
